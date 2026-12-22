@@ -234,11 +234,6 @@
   color: rgba(148, 163, 184, 0.8) !important;
 }
 
-/* Dark filter for terrain basemap tiles — only affects tile pane, not overlaid markers/tooltips */
-.leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-}
-
 /* Map tooltip styling */
 .leaflet-tooltip {
   background: rgba(15, 10, 26, 0.92) !important;

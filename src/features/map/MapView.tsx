@@ -31,6 +31,9 @@ import { NotablePeopleLayer } from './layers/NotablePeopleLayer'
 import { AtlasLayer } from './layers/AtlasLayer'
 import { DATASET_REGISTRY } from '@/data/datasetRegistry'
 import { BASE_SOURCES, type AttributionKey } from '@/lib/attribution'
+import { GROUND } from './ground/palette'
+import { LandGround } from './ground/LandGround'
+import { WaterGround } from './ground/WaterGround'
 import { MapControls } from './MapControls'
 import { SitesLegend } from './controls/SettlementLegend'
 import { ScaleLegend } from './controls/ScaleLegend'
@@ -255,58 +258,20 @@ if (L.Browser.mobile) {
   /* eslint-enable @typescript-eslint/no-explicit-any */
 }
 
-const STADIA_KEY = import.meta.env.VITE_STADIA_API_KEY || ''
-const TERRAIN_TILE_URL = `https://tiles.stadiamaps.com/tiles/stamen_terrain_background/{z}/{x}/{y}{r}.png${STADIA_KEY ? `?api_key=${STADIA_KEY}` : ''}`
 const BASE_ATTRIBUTION =
-  'Map tiles by <a href="https://stamen.com">Stamen Design</a>, hosted by <a href="https://stadiamaps.com">Stadia Maps</a>, under <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>. Data by <a href="https://openstreetmap.org">OpenStreetMap</a>' +
-  ' | Places: <a href="https://pleiades.stoa.org">Pleiades</a> (CC BY), <a href="https://github.com/AWMC/geodata">AWMC</a> (ODbL), <a href="https://vici.org">Vici.org</a> (CC BY-SA), <a href="https://www.wikidata.org">Wikidata</a> (CC0)'
+  'Ancient coast, lakes, rivers: <a href="https://github.com/AWMC/geodata">AWMC</a> (ODbL), <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>' +
+  ' | Relief: <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, <a href="https://www.naturalearthdata.com">Natural Earth</a>' +
+  ' | Places: <a href="https://pleiades.stoa.org">Pleiades</a> (CC BY), <a href="https://vici.org">Vici.org</a> (CC BY-SA), <a href="https://www.wikidata.org">Wikidata</a> (CC0)'
 
-/** Terrain tiles, tuned so phone panning never reveals bare squares:
- *  - updateWhenIdle=false: Leaflet's mobile default postpones ALL tile
- *    requests until the pan gesture ends — tiles now stream in mid-pan
- *  - keepBuffer=6: retain a wide ring of already-seen tiles
- *  - on mobile, an edge buffer (leaflet-edgebuffer pattern) pads the
- *    tile-fetch bounds by one tile, so the ring past the phone's border
- *    is ALREADY loaded when the pan reveals it. Desktop skips the pad —
- *    a 1680px viewport already shows the world, and it would double the
- *    Stadia quota for nothing. */
-const EdgeBufferedTileLayer = L.TileLayer.extend({
-  _getTiledPixelBounds(center: L.LatLng): L.Bounds {
-    const proto = L.TileLayer.prototype as unknown as {
-      _getTiledPixelBounds: (c: L.LatLng) => L.Bounds
-    }
-    const b = proto._getTiledPixelBounds.call(this, center)
-    // two tile-rings past the border: one ring evaporated on a fast swipe
-    // and the pop-in stayed visible; three rings cost ~180 tiles (~4MB)
-    // on first load — too much cellular tax for the last few px of swipe
-    const pad = L.Browser.mobile ? 512 : 0
-    return new L.Bounds(b.min!.subtract([pad, pad]), b.max!.add([pad, pad]))
-  },
-}) as unknown as new (url: string, options?: L.TileLayerOptions) => L.TileLayer
-
-function TerrainTiles({ attribution }: { attribution: string }) {
+/** Credits are layer-dependent (DARE/ORBIS/... join as layers toggle). */
+function Attribution({ html }: { html: string }) {
   const map = useMap()
   useEffect(() => {
-    const layer = new EdgeBufferedTileLayer(TERRAIN_TILE_URL, {
-      updateWhenIdle: false,
-      updateInterval: 80, // default 200ms lagged behind fast swipes
-      keepBuffer: 8,
-      errorTileUrl:
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==',
-    })
-    layer.addTo(map)
+    map.attributionControl?.addAttribution(html)
     return () => {
-      map.removeLayer(layer)
+      map.attributionControl?.removeAttribution(html)
     }
-  }, [map])
-  // attribution is layer-dependent (DARE/ORBIS/... credits join as layers
-  // toggle) — sync it like react-leaflet's <TileLayer attribution> did
-  useEffect(() => {
-    map.attributionControl?.addAttribution(attribution)
-    return () => {
-      map.attributionControl?.removeAttribution(attribution)
-    }
-  }, [map, attribution])
+  }, [map, html])
   return null
 }
 
@@ -454,11 +419,10 @@ export function MapView() {
         <MapContainer
           center={ROME_CENTER}
           zoom={DEFAULT_ZOOM}
-          // Background = the tiles' post-filter sea tone, NOT house dark: this
-          // color is what shows wherever a pan outruns tile loading (fast
-          // multi-swipe on cellular), and open sea is invisible pop-in — the
-          // house-dark boot frame stays on the wrapper div above.
-          style={{ width: '100%', height: '100%', background: '#40566a' }}
+          // Background = the sea: it is what shows wherever a pan outruns the
+          // tiles, and open sea is invisible pop-in — the house-dark boot
+          // frame stays on the wrapper div above.
+          style={{ width: '100%', height: '100%', background: GROUND.sea }}
           zoomControl={false}
           preferCanvas
           // no 200ms tile fade on phones: with the edge buffer the tiles are
@@ -466,8 +430,10 @@ export function MapView() {
           fadeAnimation={!L.Browser.mobile}
           ref={mapRef}
         >
-          <TerrainTiles attribution={attribution} />
+          <Attribution html={attribution} />
           <BasePane />
+          <LandGround />
+          <WaterGround />
           <MapNavHandler />
 
           {/* Render order: base layers -> overlays -> point layers */}
