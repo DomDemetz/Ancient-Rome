@@ -18,6 +18,7 @@ Row format (compact, ships to the client per-category):
   st  subtype where present (circus, amphora cargo, gold, ...)
   la/lo  coords
   s/e attestation window (omitted when unknown)
+  f/u implied window where s or e is unknown (floor-roman-kinds.py)
   w   true spot unknown: within so many km (place-grid-squares.py)
   t   tier: 1 knowledge-bearing, 2 named, 3 unnamed survey texture
 """
@@ -120,6 +121,31 @@ BLDG_PATH = DATA / "registry" / "building-kinds.json"
 BLDG_KINDS = json.load(open(BLDG_PATH)) if BLDG_PATH.exists() else {}
 
 
+def kind_of(e, struct_row=None):
+    """ONE kind resolution (the taxonomy is the only vocabulary)."""
+    kind = resolve_kind(e["kind"])
+    if e["kind"] == "building":
+        kind = (resolve_kind(BLDG_KINDS.get(e["id"]))
+                or resolve_kind(SRC_BUILDING.get(e.get("subtype")))
+                or "building")
+    elif e["kind"] == "port":
+        kind = resolve_kind(SRC_PORT.get(e.get("subtype"))) or "port"
+    elif e["kind"] == "other":
+        # vici survey points with no source type: adjudicated kinds from
+        # the mining swarm (registry/vici-other-kinds.json); else dropped
+        kind = None
+        for src in e["sources"]:
+            if src.startswith("vici:"):
+                kind = resolve_kind(MINED_KINDS.get(src[len("vici:"):]))
+                if kind:
+                    break
+    if kind == "building" and e["id"] in BLDG_KINDS:  # also of a mined "building"
+        kind = resolve_kind(BLDG_KINDS[e["id"]]) or kind
+    if struct_row and (kind is None or kind == "settlement"):
+        kind = struct_row
+    return kind
+
+
 def main():
     table = json.load(open(DATA / "entities" / "entity-table.json"))
     cr = json.load(open(DATA / "wiki" / "cross-reference.json"))
@@ -168,27 +194,7 @@ def main():
             if struct_row is None and e["kind"] in ("settlement", "other"):
                 skipped["lay of the land (NatureNames)"] += 1
                 continue
-        # ── ONE kind resolution (the taxonomy is the only vocabulary) ──
-        kind = resolve_kind(e["kind"])
-        if e["kind"] == "building":
-            kind = (resolve_kind(BLDG_KINDS.get(e["id"]))
-                    or resolve_kind(SRC_BUILDING.get(e.get("subtype")))
-                    or "building")
-        elif e["kind"] == "port":
-            kind = resolve_kind(SRC_PORT.get(e.get("subtype"))) or "port"
-        elif e["kind"] == "other":
-            # vici survey points with no source type: adjudicated kinds from
-            # the mining swarm (registry/vici-other-kinds.json); else dropped
-            kind = None
-            for src in e["sources"]:
-                if src.startswith("vici:"):
-                    kind = resolve_kind(MINED_KINDS.get(src[len("vici:"):]))
-                    if kind:
-                        break
-        if kind == "building" and e["id"] in BLDG_KINDS:
-            kind = resolve_kind(BLDG_KINDS[e["id"]]) or kind
-        if struct_row and (kind is None or kind == "settlement"):
-            kind = struct_row
+        kind = kind_of(e, struct_row)
         if kind is None:
             skipped["dropped: no canonical kind"] += 1
             continue
@@ -220,6 +226,9 @@ def main():
             row["s"] = e["attestedFrom"]
         if e.get("attestedTo") is not None:
             row["e"] = min(e["attestedTo"], 1500)
+        for key, field in (("f", "impliedFrom"), ("u", "impliedTo")):
+            if e.get(field) is not None:
+                row[key] = e[field]
         if struct_row:
             # structural place nodes resolve knowledge through the places
             # store (knowledge/places.json is keyed by node id) — d carries

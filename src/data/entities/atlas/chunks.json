@@ -6,7 +6,7 @@
    "1": 262,
    "2": 26
   },
-  "kb": 39
+  "kb": 40
  },
  "aqueduct": {
   "file": "aqueduct.json",
@@ -16,7 +16,7 @@
    "2": 1377,
    "3": 42
   },
-  "kb": 179
+  "kb": 192
  },
  "basilica": {
   "file": "basilica.json",
@@ -36,7 +36,7 @@
    "2": 1201,
    "3": 2
   },
-  "kb": 137
+  "kb": 148
  },
  "bridge": {
   "file": "bridge.json",
@@ -46,7 +46,7 @@
    "2": 3106,
    "3": 84
   },
-  "kb": 360
+  "kb": 371
  },
  "building": {
   "file": "building.json",
@@ -65,7 +65,7 @@
    "1": 14,
    "2": 1117
   },
-  "kb": 120
+  "kb": 134
  },
  "cemetery": {
   "file": "cemetery.json",
@@ -117,7 +117,7 @@
   "tiers": {
    "2": 428
   },
-  "kb": 42
+  "kb": 45
  },
  "fort": {
   "file": "fort.json",
@@ -127,7 +127,7 @@
    "2": 9517,
    "3": 50
   },
-  "kb": 1008
+  "kb": 1029
  },
  "fortification": {
   "file": "fortification.json",
@@ -145,7 +145,7 @@
    "1": 98,
    "2": 135
   },
-  "kb": 24
+  "kb": 26
  },
  "gate": {
   "file": "gate.json",
@@ -235,7 +235,7 @@
   "tiers": {
    "2": 64
   },
-  "kb": 6
+  "kb": 7
  },
  "pyramid": {
   "file": "pyramid.json",
@@ -262,7 +262,7 @@
    "1": 26,
    "2": 2086
   },
-  "kb": 254
+  "kb": 262
  },
  "sanctuary": {
   "file": "sanctuary.json",
@@ -300,7 +300,7 @@
    "2": 5979,
    "3": 9
   },
-  "kb": 743
+  "kb": 774
  },
  "theater": {
   "file": "theater.json",
@@ -309,7 +309,7 @@
    "1": 395,
    "2": 729
   },
-  "kb": 123
+  "kb": 132
  },
  "tomb": {
   "file": "tomb.json",
@@ -348,7 +348,7 @@
    "2": 8382,
    "3": 309
   },
-  "kb": 1038
+  "kb": 1120
  },
  "wall": {
   "file": "wall.json",
@@ -365,7 +365,7 @@
    "1": 69,
    "2": 8514
   },
-  "kb": 1006
+  "kb": 1015
  },
  "workshop": {
   "file": "workshop.json",
@@ -375,6 +375,6 @@
    "2": 679,
    "3": 1
   },
-  "kb": 81
+  "kb": 85
  }
 }

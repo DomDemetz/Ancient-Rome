@@ -71,7 +71,7 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
       if (zoom < Math.max(config.minZoom, TIER_MIN_ZOOM[e.t])) return false
       // THE temporal policy (layers/temporal.ts): absent dates = unknown,
       // undated archaeology rides with its zoom tier
-      if (!inWindow(e.s, e.e, currentYear)) return false
+      if (!inWindow(e.s ?? e.f, e.e ?? e.u, currentYear)) return false
       return e.la >= s && e.la <= n && e.lo >= w && e.lo <= e2
     })
 

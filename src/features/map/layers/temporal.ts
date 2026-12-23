@@ -13,6 +13,9 @@
  * Documented exceptions (the ONLY places these rules may live):
  *   - DARE_HORIZON: DARE-only settlement nodes without an attested end stop
  *     at the archaeological data horizon (~800 AD) — PlacesLayer.
+ *   - implied windows (AtlasLayer, `f`/`u`): a villa, a Roman fort or a bath
+ *     without a start or an end keeps to the centuries Rome held the spot
+ *     (scripts/floor-roman-kinds.py); its popup still gives no date.
  *   - TERRITORY_LAG: undated vici sites correlated to a territory become
  *     visible 20y after conquest, fade 50y after loss.
  *   - ROMAN_ROAD_DAWN: never-dated Roman roads dawn with the Via Appia

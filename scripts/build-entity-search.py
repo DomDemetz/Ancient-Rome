@@ -111,6 +111,9 @@ def main():
             # Pleiades attestation reaches the modern period (2100); the
             # atlas timeline ends at 1500 — clamp for display and timeline
             row["e"] = min(e["attestedTo"], 1500)
+        for key, field in (("f", "impliedFrom"), ("u", "impliedTo")):
+            if e.get(field) is not None:
+                row[key] = e[field]
         alt = set()
         for src_key in e["sources"]:
             xr = cr.get(src_key)

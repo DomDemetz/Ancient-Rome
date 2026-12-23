@@ -22,6 +22,11 @@ export interface AtlasEntity {
   /** attestation window — only when a source attests it */
   s?: number
   e?: number
+  /** implied window where s or e is unknown: what kind of thing it is says it
+   *  cannot have been there before or after. Keeps it off the map; never shown
+   *  as a date (scripts/floor-roman-kinds.py) */
+  f?: number
+  u?: number
   /** true spot unknown: within so many km of la/lo (layers/approximate.ts) */
   w?: number
   /** 1 knowledge-bearing · 2 named · 3 unnamed texture */

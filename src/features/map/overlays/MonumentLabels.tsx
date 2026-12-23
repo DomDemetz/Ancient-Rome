@@ -31,6 +31,7 @@ interface ManifestEntry {
   lo: number
   s?: number
   e?: number
+  u?: number
   w?: number
 }
 
@@ -113,7 +114,8 @@ export function MonumentLabels() {
       // 'The "Auditorium site" at the Auditorium Parco della Musica (Rome)'
       // spanned a whole phone screen
       if (e.n.length > 28) return false
-      if (e.e != null && e.e !== 0 && e.e < currentYear) return false
+      const end = e.e ?? e.u
+      if (end != null && end !== 0 && end < currentYear) return false
       if (e.la < bounds.getSouth() || e.la > bounds.getNorth()) return false
       if (e.lo < bounds.getWest() || e.lo > bounds.getEast()) return false
       return !!knowledge[e.k]?.extract

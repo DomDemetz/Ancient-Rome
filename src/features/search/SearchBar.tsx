@@ -61,6 +61,8 @@ interface SiteSearchEntry {
   lo: number
   s?: number
   e?: number
+  f?: number
+  u?: number
   a?: string
 }
 const EMPEROR_SEARCH = emperorsSearchJson as EmperorSearchEntry[]
@@ -416,9 +418,12 @@ export function SearchBar() {
       }
       // attestation window: lets selection jump the timeline so the
       // marker is actually visible on arrival (sites lacked this before)
+      const from = s.s ?? s.f
+      if (from != null) {
+        entry.year = from
+        entry.lifespan = [from, s.e ?? s.u ?? 1500]
+      }
       if (s.s != null) {
-        entry.year = s.s
-        entry.lifespan = [s.s, s.e ?? 1500]
         entry.sub = s.e != null ? `${formatYear(s.s)} – ${formatYear(s.e)}` : formatYear(s.s)
       }
       items.push(entry)

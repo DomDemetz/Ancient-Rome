@@ -14,6 +14,7 @@ echo "  STEP 1 · Build canonical place nodes"
 echo "══════════════════════════════════════════"
 python3 scripts/build-entities.py
 python3 scripts/clean-places.py
+python3 scripts/floor-roman-kinds.py places
 python3 scripts/place-grid-squares.py places
 echo ""
 
@@ -104,6 +105,7 @@ echo "════════════════════════�
 # MonumentLabels reads entity-search.json (stale dates kept labeling
 # 100 AD Rome with Villa Maxentii after the chunks were fixed, 2026-07-10)
 python3 scripts/build-entity-table.py
+python3 scripts/floor-roman-kinds.py entities
 python3 scripts/place-grid-squares.py entities
 python3 scripts/build-entity-search.py
 python3 scripts/build-knowledge.py
