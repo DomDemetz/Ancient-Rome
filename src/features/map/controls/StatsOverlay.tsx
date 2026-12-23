@@ -4,6 +4,8 @@ import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { battleVisibilityWindow } from '@/features/map/layers/battleWindow'
+import { useMapNavStore } from '@/stores/useMapNavStore'
+import { CITY_PLANS } from '@/data/city-plans'
 
 function interpolateRomePopulation(
   populations: { year: number; population: number }[],
@@ -85,14 +87,24 @@ export function StatsOverlay() {
     }).length
   }, [shipwreckDs, currentYear])
 
+  // in the streets of another city Rome's number would be taken for that city's
+  const elsewhere = useMapNavStore(
+    ({ mapView: v }) =>
+      !!v &&
+      v.zoom >= 12 &&
+      CITY_PLANS.some(
+        ({ id, box: [s, w, n, e] }) =>
+          id !== 'rome' && v.lat > s && v.lat < n && v.lng > w && v.lng < e,
+      ),
+  )
   const romePopulation = useMemo(() => {
-    if (!showCities || !placesData) return null
+    if (!showCities || !placesData || elsewhere) return null
     // Canonical entity node: Rome is pl-423025 (see ENTITY-MODEL.md)
     const rome =
       placesData.find((p) => p.id === 'pl-423025') ?? placesData.find((p) => p.name === 'Rome')
     if (!rome?.populations) return null
     return interpolateRomePopulation(rome.populations, currentYear)
-  }, [showCities, placesData, currentYear])
+  }, [showCities, placesData, currentYear, elsewhere])
 
   const stats: {
     Icon: React.ComponentType<{ className?: string }>
