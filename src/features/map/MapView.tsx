@@ -42,10 +42,12 @@ import { SitesLegend } from './controls/SettlementLegend'
 import { ScaleLegend } from './controls/ScaleLegend'
 import { EmperorBanner } from './controls/EmperorBanner'
 import { StatsOverlay } from './controls/StatsOverlay'
+import { Chronicle, ChronicleRing } from '@/features/timeline/Chronicle'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
-import { coveredNow, LAYERS_WIDTH, PAGE_WIDTH, usePage } from '@/features/shell/room'
+import { coveredNow, LAYERS_WIDTH, usePage } from '@/features/shell/room'
 import { centerFor, reveal, seenMiddle } from './seen'
 import { usePlaceNode } from '@/hooks/usePlaceNode'
+import { useSliced } from '@/hooks/useSliced'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapNavStore, viewFromParams } from '@/stores/useMapNavStore'
 import { useUIStore } from '@/stores/useUIStore'
@@ -158,16 +160,34 @@ function MapNavHandler() {
 }
 
 /** The open record's place wears a ring. Its popup has done its work and goes. */
-function OpenRecord() {
+function OpenRecord({ linked }: { linked: { id: string | null; year: boolean } }) {
   const map = useMap()
   const id = useFeatureDetailStore((s) => s.featureId)
   const told = useFeatureDetailStore((s) => s.featureFallback?.at)
   const place = usePlaceNode(id ?? '')
+  const site = useSliced('sites', id?.includes(':') ? id : null)
   // a link only names the record: the place itself knows where it is
-  const at = useMemo(
-    () => told ?? (place && ([place.lat, place.lng] as [number, number])),
-    [told, place],
-  )
+  const at = useMemo((): [number, number] | undefined => {
+    if (told) return told
+    if (place) return [place.lat, place.lng]
+    return site?.la === undefined || site.lo === undefined ? undefined : [site.la, site.lo]
+  }, [told, place, site])
+
+  // and if it names nothing else, the map goes there, into a year that has it
+  const wanted = useRef(linked.id)
+  useEffect(() => {
+    if (wanted.current !== id) wanted.current = null
+    if (!wanted.current || !at) return
+    wanted.current = null
+    useMapNavStore.getState().flyTo(at[0], at[1], place ? 8 : 11)
+    if (linked.year) return
+    const { currentYear, setYear } = useTimelineStore.getState()
+    const from = place?.startYear || site?.s
+    const to = place?.endYear || site?.e
+    if (from && currentYear < from) setYear(from)
+    else if (to && currentYear > to) setYear(to)
+  }, [id, at, place, site, linked])
+
   useEffect(() => {
     if (!id) return
     const popup = (map as unknown as { _popup?: L.Popup })._popup
@@ -374,12 +394,17 @@ export function MapView() {
   const isMobile = useUIStore((s) => s.isMobile)
   const layersOpen = useUIStore((s) => s.layersPanelOpen)
   const page = usePage()
+  useUIStore((s) => s.sheet)
+  const { left, bottom: underSheet } = coveredNow()
   // where a shared link points; the URL also remembers the view across lenses
   const [start] = useState(() => {
-    const { lat, lng, zoom } =
-      viewFromParams(new URLSearchParams(window.location.search)) ??
-      (isMobile ? FIRST_VIEW_PHONE : FIRST_VIEW)
-    return { center: centerFor(lat, lng, zoom), zoom }
+    const params = new URLSearchParams(window.location.search)
+    const asked = viewFromParams(params)
+    const { lat, lng, zoom } = asked ?? (isMobile ? FIRST_VIEW_PHONE : FIRST_VIEW)
+    // a record without a view: the map will look for it (OpenRecord)
+    const id = asked ? null : useFeatureDetailStore.getState().featureId
+    const linked = { id, year: params.has('year') }
+    return { center: centerFor(lat, lng, zoom), zoom, linked }
   })
 
   const initRef = useRef(false)
@@ -539,7 +564,7 @@ export function MapView() {
         <LandGround />
         <WaterGround />
         <MapNavHandler />
-        <OpenRecord />
+        <OpenRecord linked={start.linked} />
         <FitContainer />
         <SettleNames />
 
@@ -626,6 +651,7 @@ export function MapView() {
               own pivotal sieges (Constantinople 674, 717, 1204, 1453; Manzikert). */}
         {showBattles && battlesData && <BattleLayer data={battlesData} />}
         {rulerActive && <Ruler />}
+        <ChronicleRing />
       </MapContainer>
 
       {/* atlas-plate vignette: sits over the map, under the UI */}
@@ -633,13 +659,21 @@ export function MapView() {
 
       {/* bottom-left keys: site colors, distances, then the numbers of the year */}
       <div
-        className="pointer-events-none absolute bottom-3 left-3 z-[1000] flex flex-col items-start gap-2"
-        style={{ marginLeft: page && !isMobile ? PAGE_WIDTH : 0 }}
+        className="pointer-events-none absolute left-3 z-[1000] flex flex-col items-start gap-2"
+        style={{
+          // on a phone over the sheet, or over the credits
+          bottom: isMobile ? (underSheet ? underSheet + 28 : 44) : 12,
+          marginLeft: left,
+          // over the shade of the start page
+          zIndex: page === 'start' && !isMobile ? 1006 : undefined,
+        }}
       >
-        {(showEpigraphy || DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show)) && (
-          <SitesLegend />
-        )}
-        <ScaleLegend />
+        {!underSheet &&
+          (showEpigraphy || DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show)) && (
+            <SitesLegend />
+          )}
+        {!underSheet && <ScaleLegend />}
+        {page !== 'story' && <Chronicle />}
         {!isMobile && page !== 'start' && page !== 'story' && <StatsOverlay />}
       </div>
 

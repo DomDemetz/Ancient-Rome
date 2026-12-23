@@ -40,6 +40,21 @@ const journeys = {
     h.ok('is not called unnamed', !/Unnamed site|No record|NaN/.test(await h.text()))
   },
 
+  'a link that only names a place': async (h) => {
+    await h.goto('/?place=pl-79574')
+    h.ok('opens its page', await h.waitForText(/Londinium/))
+    await h.page.waitForTimeout(3000)
+    const c = await h.view()
+    h.ok('and the map goes there', near(c, 51.51, -0.09, 0.2) && c.z === 8, JSON.stringify(c))
+    await h.goto('/?place=battle:battle-of-manzikert-1071')
+    await h.page.waitForTimeout(4000)
+    h.ok('a battle in its year', (await h.year()) === 1071, `year=${await h.year()}`)
+    h.ok('and at its field', near(await h.view(), 39.15, 42.54, 0.2), h.page.url())
+    // whoever sends a view has chosen it
+    await h.goto('/?place=pl-79574&year=300&lat=42&lng=14&z=5')
+    await h.page.waitForTimeout(3000)
+    h.ok('a view in the link stays', near(await h.view(), 42, 14, 0.2), h.page.url())
+  },
   // ── the start ──────────────────────────────────────────────────────
   'start page': async (h) => {
     await h.goto('/')
@@ -56,6 +71,27 @@ const journeys = {
     await h.button('About and sources').click()
     h.ok('names the data', await h.waitForText(/Pleiades/))
     h.ok('names the paintings', /Vercingetorix throws down his arms/.test(await h.text()))
+  },
+  'what happened in a year': async (h) => {
+    const line = h.page.locator('.chronicle')
+    await h.goto('/?year=-210&lat=42&lng=14&z=5')
+    h.ok('is said', await h.waitForText(/216 BC\s*Hannibal destroys a Roman army/))
+    await line.click()
+    h.ok('leads to the battle', await h.waitForText(/key engagement|Combatants/))
+    h.ok('and into its year', (await h.year()) === -216, `year=${await h.year()}`)
+    h.ok('the page says it now', (await line.count()) === 0)
+    await h.goto('/?year=-40&lat=42&lng=14&z=5')
+    h.ok('or a story tells it', await h.waitForText(/44 BC\s*Caesar is stabbed/))
+    await line.click()
+    h.ok('at the right step', await h.waitForText(/The Ides of March/))
+    await h.goto('/?year=-300&lat=42&lng=14&z=5')
+    await h.waitForText(/312 BC/)
+    await h.page.getByRole('button', { name: 'Play' }).click()
+    h.ok('the years tell as they run', await h.waitForText(/146 BC\s*Rome destroys Carthage/))
+    await h.page.getByRole('button', { name: 'Pause' }).click()
+    const stopped = await line.innerText()
+    await h.page.waitForTimeout(800)
+    h.ok('stopped, the line stays', (await line.innerText()) === stopped, stopped)
   },
   // ── the search ─────────────────────────────────────────────────────
   'names everybody types': async (h) => {

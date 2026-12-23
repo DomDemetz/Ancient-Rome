@@ -698,6 +698,43 @@
   transform: translate(-50%, 12px);
 }
 
+/* what happens in a year (Chronicle.tsx): the line comes in softly, and a ring
+   goes out from the place */
+.chronicle {
+  animation: name-in 0.3s ease;
+}
+.chronicle-ring-wrap {
+  background: transparent;
+  border: none;
+}
+.chronicle-ring {
+  position: absolute;
+  inset: -22px auto auto -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-ivory);
+  opacity: 0;
+  animation: ring-out 1.1s ease-out 3;
+}
+@keyframes ring-out {
+  from {
+    transform: scale(0.15);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chronicle-ring {
+    animation: none;
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+}
+
 /* minor place names at detail zooms — quieter than the great cities */
 .city-label--minor {
   font-size: 10px;
