@@ -354,14 +354,12 @@
   border-radius: 4px;
   margin: 0 0 4px 8px;
 }
+/* one sentence, whole: the data has it cut to that (scripts/lib/prose.py) */
 .map-tooltip-extract {
-  font-size: 10px;
+  margin-top: 4px;
+  font-size: 11px;
   color: #b4b4c4;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.45;
 }
 /* a line or two of the atlas's own, never cut short */
 .map-tooltip-text {

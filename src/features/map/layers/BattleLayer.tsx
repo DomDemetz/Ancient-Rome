@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import type { Battle } from '@/data/battles'
 import { useTimelineStore } from '@/stores/useTimelineStore'
+import { useUIStore } from '@/stores/useUIStore'
 import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { appendWikiTooltip, appendCrossRefTooltip, buildPopup } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
@@ -90,6 +91,17 @@ export function BattleLayer({ data }: BattleLayerProps) {
   const baseRadius = zoom >= 7 ? 6 : zoom >= 5 ? 5 : 4
   const offsets = useMemo(() => battleOffsets(visible, baseRadius * 3), [visible, baseRadius])
 
+  // Somebody searched for a battle and has just arrived: open its card. Not
+  // before the knowledge is there, whose coming puts a new popup in place.
+  const markers = useRef(new Map<string, L.Marker>())
+  const target = useUIStore((s) => s.battleTarget)
+  useEffect(() => {
+    const marker = target && featKnowledge && zoom >= 7 ? markers.current.get(target) : undefined
+    if (!marker || !bounds.contains(marker.getLatLng())) return
+    marker.openPopup()
+    useUIStore.getState().setBattleTarget(null)
+  }, [target, featKnowledge, visible, zoom, bounds])
+
   return (
     <>
       {visible.map((b) => {
@@ -105,6 +117,10 @@ export function BattleLayer({ data }: BattleLayerProps) {
         return (
           <Marker
             key={b.id}
+            ref={(marker) => {
+              if (marker) markers.current.set(b.id, marker)
+              else markers.current.delete(b.id)
+            }}
             position={[b.lat, b.lng]}
             icon={L.divIcon({
               className: '',

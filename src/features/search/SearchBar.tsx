@@ -783,6 +783,9 @@ export function SearchBar() {
       })
 
     useUIStore.getState().setPlanTarget(item.id.startsWith('plan-') ? item.name : null)
+    useUIStore
+      .getState()
+      .setBattleTarget(item.category === 'Battle' ? item.id.replace('battle-', '') : null)
 
     // If it has coordinates, fly there
     if (item.lat != null && item.lng != null) {
