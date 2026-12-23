@@ -62,8 +62,8 @@ networks by the year their land became Roman; rerun it after a change to `territ
 
 ## City plans (`src/data/city-plans/`)
 
-`city-plans/rome.py` and `constantinople.py` are tables: what stood in the city, from when to when,
-with a line about each.
+`city-plans/rome.py`, `constantinople.py` and `pompeii.py` are tables: what stood in the city, from
+when to when, with a line about each.
 Outlines are the surveyed remains in OpenStreetMap, or drawn from published dimensions where
 nothing is left (`rect`, `ellipse`, `theater`…; the app says which). `plan.py` holds the tools.
 
@@ -72,6 +72,9 @@ nothing is left (`rect`, `ellipse`, `theater`…; the app says which). `plan.py`
 
 A new city: a box in `fetch.py`, its own table, an entry in `src/data/city-plans/index.ts`, and
 a few dated facts in `city-plans.test.ts`. Where the shore has moved, `coast` draws the old one.
+Pompeii also has the walls inside the houses (`rooms`) and buildings nobody has dated (`seen`: known
+only as standing when the city was buried). Each run also writes the city's rows in `names.json`,
+the buildings the search can find on the plans.
 
 ## Ingest tools (`ingest-*`, `generate-*`, `process-*`)
 

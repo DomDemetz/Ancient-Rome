@@ -764,6 +764,123 @@
     ]
   },
   {
+    "id": "pompeii",
+    "title": "The Town Under the Ash",
+    "description": "Pompeii, from a wall around fields to the day it was forgotten: one small town at eight moments.",
+    "tags": ["pompeii", "daily life", "buildings"],
+    "steps": [
+      {
+        "id": "pompeii-wall",
+        "title": "A Wall Around Fields",
+        "content": "A small town on a spur of old lava, above the mouth of a river. The people speak Oscan. Greek ships call here, Etruscans have a say, and the two temples show it: one for Apollo beside the market, one in the Greek style at the edge of the cliff.\n\nThe strange thing is the wall. It is three kilometers long and goes around several times more land than the houses need. Inside it are fields. It will be more than two centuries before the town begins to fill them.",
+        "entityIds": ["pompeii"],
+        "year": -550,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7505, 14.4872],
+        "mapZoom": 16,
+        "phoneZoom": 15
+      },
+      {
+        "id": "pompeii-rich",
+        "title": "Rich Before the Romans",
+        "content": "Now the fields are streets and blocks. Rome has been conquering the Greek world, and its Italian allies earned well from it. Pompeii has a covered hall for the law court, a theater of stone and a public bath with a heated floor. Rome will not have a stone theater for another sixty years.\n\nThe owner of the House of the Faun has a whole block to himself, 3,000 square meters. On the floor of one room lies Alexander the Great in more than a million small stones, chasing the king of Persia.",
+        "entityIds": ["pompeii"],
+        "year": -120,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7506, 14.4855],
+        "mapZoom": 17,
+        "phoneZoom": 15
+      },
+      {
+        "id": "pompeii-sulla",
+        "title": "The Losing Side",
+        "content": "In 91 BC the Italian allies rose against Rome because they wanted to be citizens. Pompeii joined them. In 89 Sulla stood outside with his artillery, and the holes his stone shot made are still in the wall on the north side.\n\nThe town lost, and got its citizenship. In 80 BC it also got Sulla's veterans as new neighbors, a new name with his family in it, and Latin on every inscription. Two magistrates of the new order paid for the small theater. Later they added a place for gladiators in the corner by the wall. It is the oldest amphitheater of stone that we know.",
+        "entityIds": ["sulla", "pompeii"],
+        "year": -70,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7507, 14.4882],
+        "mapZoom": 16,
+        "phoneZoom": 15,
+        "marks": [
+          {
+            "name": "Sulla's shot",
+            "at": [40.75262, 14.48262],
+            "side": "top"
+          }
+        ]
+      },
+      {
+        "id": "pompeii-street",
+        "title": "Bread, Wine and Votes",
+        "content": "Around eleven thousand people live here. Everything on the map in gray-brown is a shop, a bar, a bakery or a workshop, and many are no wider than their door. An aqueduct fills the tower at the highest gate. From there lead pipes run to the baths, to the street fountains and to those who pay.\n\nThe walls along the main street are covered with painted notices, because the town elects its officials every year. The fruit sellers recommend one man, the mule drivers another. For Marcus Cerrinius Vatia there is a notice signed by \"all the late drinkers\".",
+        "entityIds": ["pompeii"],
+        "year": 50,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7504, 14.4893],
+        "mapZoom": 17,
+        "phoneZoom": 16
+      },
+      {
+        "id": "pompeii-riot",
+        "title": "Insults, Stones, Swords",
+        "content": "Gladiators are in town, and people from Nuceria have come over to watch. Tacitus tells what happened: first they shouted insults at each other, as small towns do, then they threw stones, and then they drew swords. The home crowd got the better of it. Many of the visitors were carried away wounded, and some families lost a child or a parent.\n\nThe case went up to Nero, who passed it to the senate. Pompeii was forbidden such shows for ten years. Someone in town had the fight painted on the wall of his garden, half a kilometer from where it happened.",
+        "entityIds": ["nero", "pompeii"],
+        "year": 59,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7507, 14.4925],
+        "mapZoom": 17,
+        "phoneZoom": 15,
+        "marks": [
+          {
+            "name": "The painting of the fight",
+            "at": [40.7496, 14.4893],
+            "side": "bottom"
+          }
+        ]
+      },
+      {
+        "id": "pompeii-quake",
+        "title": "The Building Site",
+        "content": "On 5 February 62 the ground shook, and much of the town came down. Eight years later people are still at it. The temple of Jupiter on the forum lies in pieces. A block of houses has been cleared for modern baths with big windows. Only one set of public baths is open.\n\nThe temple of Isis is finished. The inscription names the man who paid for it: Numerius Popidius Celsinus, aged six. His father had been a slave and could never sit on the town council, so he gave the money in the name of his son, and the council took the boy.\n\nThe banker Caecilius Iucundus kept receipts on wax tablets. The last ones are from a few days before the earthquake.",
+        "entityIds": ["pompeii"],
+        "year": 70,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7503, 14.486],
+        "mapZoom": 17,
+        "phoneZoom": 15
+      },
+      {
+        "id": "pompeii-eruption",
+        "title": "Two Days in 79",
+        "content": "It began around midday. For some eighteen hours small light stones fell on the town until they lay three meters deep and roofs gave way. Most people left. Those who stayed, or waited too long, died the next day, when clouds of hot ash and gas ran down the mountain and over the walls.\n\nAbout 1,150 bodies have been found so far. Thirteen of them were on their way to the Nuceria Gate, walking on top of the stones. In the House of Menander ten people had lamps and picks with them.\n\nThe date in the books is 24 August. A line in charcoal, warm clothes and autumn fruit speak for late October.",
+        "entityIds": ["eruption-of-vesuvius", "pompeii"],
+        "year": 79,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7499, 14.4897],
+        "mapZoom": 16,
+        "phoneZoom": 15,
+        "marks": [
+          {
+            "name": "Thirteen people",
+            "at": [40.7495, 14.4927],
+            "side": "bottom"
+          }
+        ]
+      },
+      {
+        "id": "pompeii-ash",
+        "title": "Civita",
+        "content": "At first the tops of the larger buildings stuck out of the ash. People came back and dug for statues, marble and money. A few lived among the ruins for another three or four centuries. Then the name was lost. Farmers called the place Civita, the town, and did not know which.\n\nIn 1592 an architect cut a water tunnel right through it, hit painted walls, and kept quiet. Digging began in 1748, in search of treasure for the king of Naples. Fifteen years later an inscription gave the town its name back.\n\nA third of it is still underground. On this map those are the empty parts inside the wall.",
+        "entityIds": ["pompeii"],
+        "year": 100,
+        "layers": ["showRoads"],
+        "mapCenter": [40.7505, 14.4872],
+        "mapZoom": 15,
+        "phoneZoom": 14
+      }
+    ]
+  },
+  {
     "id": "engineering-a-civilization",
     "title": "Engineering a Civilization",
     "description": "Water, roads and concrete: what Roman builders could do, and why some of it still stands.",

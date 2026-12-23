@@ -10,7 +10,7 @@ import { useUIStore } from '@/stores/useUIStore'
 import type { StoryMark } from '@/types'
 import { GROUND } from '../ground/palette'
 import { labelProjector } from './labelCollision'
-import { anchorOf, distanceToPath, inArea, shift } from './planGeometry'
+import { anchorOf, distanceToPath, inArea, roomLines, shift } from './planGeometry'
 import { useCityPlan } from './useCityPlan'
 
 const PANE = 'cityPlan'
@@ -45,11 +45,17 @@ const KIND: Record<PlanKind, [word: string, color: string]> = {
   aqueduct: ['Aqueduct', '#8fc0d8'],
   street: ['Street', '#efd9a2'],
   chain: ['Harbor chain', '#e8dcc0'],
+  ash: ['Ash and pumice', '#a39a8c'],
 }
 /** what lies under everything else, however small */
-const FLAT = new Set<PlanKind>(['garden', 'square', 'water', 'harbor', 'hill', 'camp'])
+const FLAT = new Set<PlanKind>(['garden', 'square', 'water', 'harbor', 'hill', 'camp', 'ash'])
 const LINES = new Set<PlanKind>(['street', 'aqueduct', 'wall', 'chain'])
 const ORDER: PlanKind[] = ['street', 'aqueduct', 'chain', 'wall', 'bridge', 'gate']
+
+/** from here on the walls inside the houses can be told apart */
+const ROOMS_MIN_ZOOM = 16
+
+const ADDRESS_ONLY = / [IVX]+\.\d+\.\w+$/
 
 const inRuins = (f: PlanFeature, year: number) => f.ruin != null && year >= f.ruin
 
@@ -88,16 +94,22 @@ function styleOf(f: PlanFeature, year: number, zoom: number): L.PathOptions {
   }
 }
 
-function popupOf(f: PlanFeature, year: number): string {
+function popupOf(f: PlanFeature, year: number, buried?: number): string {
   const until = f.to
-    ? `gone by ${formatYear(f.to)}`
+    ? buried && f.to === buried + 1
+      ? `buried in ${formatYear(buried)}`
+      : `gone by ${formatYear(f.to)}`
     : inRuins(f, year)
       ? `in ruins since about ${formatYear(f.ruin!)}`
       : ''
   return buildPopup({
     title: f.name,
     sub: f.latin,
-    details: [[KIND[f.kind][0], `from ${formatYear(f.from)}`, until].filter(Boolean).join(', ')],
+    details: [
+      [KIND[f.kind][0], f.seen ? '' : `from ${formatYear(f.from)}`, until]
+        .filter(Boolean)
+        .join(', '),
+    ],
     bodyHtml:
       (f.text ? `<div class="map-tooltip-text">${esc(f.text)}</div>` : '') +
       (f.drawn
@@ -170,14 +182,24 @@ function namesFor(
     for (const [text, lng, lat, from, to = Infinity] of plan.labels)
       if (year >= from && year < to)
         put(
-          { key: text, text, at: [lng, lat], css: 'plan-label plan-label--hill', angle: 0 },
+          {
+            key: `${text}${lng}`,
+            text,
+            at: [lng, lat],
+            css: 'plan-label plan-label--hill',
+            angle: 0,
+          },
           text.length * 6.2,
         )
-  // a name longer than its building by more than this would point nowhere
+  // a name longer than its building by more than this would point nowhere;
+  // one that is only an address ("Shop VII.5.28") can wait until there is room
   buildings
     .filter((b) => {
       const px = Math.max(b.size[0], b.size[1]) * pxPerDegX
-      return b.f.kind === 'gate' || b.f.kind === 'bridge' ? zoom >= 15 : px > 22 || zoom >= 17
+      if (ADDRESS_ONLY.test(b.f.name) && zoom < 19) return false
+      return b.f.kind === 'gate' || b.f.kind === 'bridge'
+        ? zoom >= 15
+        : px > 22 || zoom >= (b.f.text ? 17 : 18)
     })
     .forEach(building)
   if (zoom >= 14) {
@@ -259,6 +281,18 @@ export function CityPlanLayer() {
     // standing buildings throw a short shadow to the southeast
     const px = 1.6 / labelProjector(zoom).pxPerDegX
     let shadows = zoom >= 14
+    const rooms =
+      plan.rooms && zoom >= ROOMS_MIN_ZOOM && plan.rooms.from <= year && year < plan.rooms.to
+        ? L.polyline(roomLines(plan.rooms.lines), {
+            pane: PANE,
+            renderer: canvas,
+            interactive: false,
+            color: INK,
+            weight: zoom >= 18 ? 1.6 : 0.8,
+            opacity: 0.55,
+            smoothFactor: 0.5,
+          })
+        : null
     for (const f of sorted) {
       if (shadows && rank(f) === 1) {
         shadows = false
@@ -268,6 +302,7 @@ export function CityPlanLayer() {
       }
       draw(f.geometry, styleOf(f, year, zoom))
     }
+    rooms?.addTo(group)
     group.addTo(map)
     return () => {
       group.remove()
@@ -303,7 +338,7 @@ export function CityPlanLayer() {
       setTimeout(() => {
         L.popup({ closeButton: false })
           .setLatLng(ev.latlng)
-          .setContent(popupOf(f, year))
+          .setContent(popupOf(f, year, plan?.buried))
           .openOn(map)
       })
     }
@@ -318,7 +353,21 @@ export function CityPlanLayer() {
       map.off('mousemove', onMove)
       box.classList.remove('over-plan')
     }
-  }, [map, shown, year])
+  }, [map, plan, shown, year])
+
+  // Somebody searched for a building and has just arrived: say what it is
+  const target = useUIStore((s) => s.planTarget)
+  useEffect(() => {
+    const f = target && zoom >= 15 ? shown.find((s) => s.name === target) : undefined
+    if (!f) return
+    const [lng, lat] = anchorOf(f.geometry).at
+    if (!bounds.contains([lat, lng])) return
+    L.popup({ closeButton: false })
+      .setLatLng([lat, lng])
+      .setContent(popupOf(f, year, plan?.buried))
+      .openOn(map)
+    useUIStore.getState().setPlanTarget(null)
+  }, [map, plan, shown, target, year, zoom, bounds])
 
   // "See the city" in the popup of the city's dot
   useEffect(() => {

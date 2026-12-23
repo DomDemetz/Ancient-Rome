@@ -11,6 +11,8 @@ interface UIState {
   /** what the current story step points at on the map */
   storyMarks: StoryMark[]
   storyDots: [number, number][]
+  /** a building somebody searched for: its city plan opens it on arrival */
+  planTarget: string | null
   // Measurement aids. They live here, not in the layer store: presets and
   // story steps rewrite the layer set, and a classroom's grid must survive that.
   showGraticule: boolean
@@ -25,6 +27,7 @@ interface UIActions {
   setMobile: (isMobile: boolean) => void
   setActiveStoryId: (id: string | null) => void
   setStoryMarks: (marks?: StoryMark[], dots?: [number, number][]) => void
+  setPlanTarget: (name: string | null) => void
   toggleGraticule: () => void
   toggleScaleBar: () => void
   toggleRuler: () => void
@@ -48,6 +51,7 @@ const initialState: UIState = {
   activeStoryId: null,
   storyMarks: [],
   storyDots: [],
+  planTarget: null,
   showGraticule: false,
   showScaleBar: false,
   rulerActive: false,
@@ -67,6 +71,8 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   setActiveStoryId: (id) => set({ activeStoryId: id }),
 
   setStoryMarks: (storyMarks = [], storyDots = []) => set({ storyMarks, storyDots }),
+
+  setPlanTarget: (planTarget) => set({ planTarget }),
 
   toggleGraticule: () => set((state) => ({ showGraticule: !state.showGraticule })),
 

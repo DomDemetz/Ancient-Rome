@@ -33,7 +33,25 @@ const FACTS: Record<string, Array<[year: number, there: string[], not: string[]]
     [1100, ['Palace of Blachernae', 'Holy Apostles', 'Harbor chain'], ['Galata Tower']],
     [1400, ['Hagia Sophia', 'Galata Tower', 'Theodosian Walls'], ['Hippodrome', 'Great Palace']],
   ],
+  pompeii: [
+    [-500, ['City wall', 'Doric Temple', 'Temple of Apollo'], ['Forum Baths']],
+    [-120, ['Basilica', 'Stabian Baths', 'Large Theater'], ['Amphitheater', 'Small Theater']],
+    [-60, ['Amphitheater', 'Small Theater', 'Forum Baths'], ['Water tower', 'Central Baths']],
+    [62, ['Water tower', 'Building of Eumachia'], ['Temple of Jupiter', 'Temple of Isis']],
+    [79, ['Temple of Isis', 'Central Baths', 'House of the Vettii'], ['Buried by Vesuvius']],
+    [80, ['Buried by Vesuvius'], ['Forum', 'Amphitheater', 'City wall', 'Via Stabiana']],
+  ],
 }
+
+/** the rows of names.json, by the id of their plan */
+const offered = Object.fromEntries(
+  Object.entries(
+    JSON.parse(readFileSync(join(__dirname, 'names.json'), 'utf8')) as Record<
+      string,
+      Array<[string, string, number, number, number, number]>
+    >,
+  ).map(([city, rows]) => [city.toLowerCase(), rows]),
+)
 
 describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) => {
   const plan: CityPlan = JSON.parse(readFileSync(join(__dirname, `${id}.json`), 'utf8'))
@@ -74,6 +92,16 @@ describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) =>
     expect(plan.years).toEqual(years)
     for (const node of own) expect(nodes.has(node), node).toBe(true)
     for (const f of plan.features) if (f.record) expect(known.has(f.record), f.record).toBe(true)
+  })
+
+  it('has every building the search offers, in every year it offers it', () => {
+    const [s, w, n, e] = box
+    expect(offered[id]!.length).toBeGreaterThan(10)
+    for (const [name, , lat, lng, from, to] of offered[id]!) {
+      expect(standing(from), name).toContain(name)
+      expect(standing(to), name).toContain(name)
+      expect(lat > s && lat < n && lng > w && lng < e, name).toBe(true)
+    }
   })
 
   it('names nothing twice in the same year', () => {

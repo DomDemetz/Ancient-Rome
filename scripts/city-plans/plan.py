@@ -63,6 +63,11 @@ class Plan:
         self.features, self.labels, self.extent, self.frame = [], [], [], None
         self.major = ()  # names shown first
         self.sea = None
+        self.seen = set()  # names of what is only known as it was found, without a date
+        self.qids = {}  # of what has no English article
+        self.buried = None  # the year that ended it all
+        self.rooms = None  # (from, to, lines): the walls inside the houses
+        self.grain = 4  # meters: how coarse the outline of the houses may be
         self.elements, self.streets = {}, []
         for part in ("", "-streets", "-water"):
             for e in json.loads((Path(sys.argv[1]) / f"{id}{part}.json").read_text())["elements"]:
@@ -211,10 +216,36 @@ class Plan:
             g = unary_union([x for x in g.geoms if x.geom_type.endswith("Polygon")])
 
         def degrees(c):
-            return list(self.degrees(*c)) if isinstance(c[0], (int, float)) else [degrees(x) for x in c]
+            return list(self.degrees(*c)) if c and isinstance(c[0], (int, float)) else [degrees(x) for x in c]
 
         m = mapping(g)
         return {"type": m["type"], "coordinates": degrees(m["coordinates"])}
+
+    def _steps(self, line):
+        """A line as its first point and the steps from there, in millionths of a degree."""
+        at, out = (0, 0), []
+        for c in line.coords:
+            here = tuple(round(v * 1e6) for v in self.degrees(*c))
+            out += [here[0] - at[0], here[1] - at[1]]
+            at = here
+        return out
+
+    def _names(self, features):
+        """For the search, in names.json: what the atlas has no record of, by city.
+        A house with only an address and a side street stay out."""
+        rows, known = {}, {f["name"] for f in features if f.get("record")}
+        for f, (*_, shape) in zip(features, self.features):
+            if f["name"] in known or re.search(r" [IVX]+\.\d+\.\w+$", f["name"]) or (f["kind"] == "street" and not f.get("text")):
+                continue
+            line = shape.g.geom_type == "LineString"
+            at = shape.g.interpolate(0.5, normalized=True) if line else max(shapely.get_parts(shape.g), key=lambda g: g.area).representative_point()
+            lon, lat = self.degrees(at.x, at.y)
+            rows[f["name"]] = [f["name"], f["latin"], round(lat, 5), round(lon, 5), f["from"], min(f.get("to", 9999) - 1, f.get("ruin", 9999) - 1, self.years[1])]
+        path = DATA / "city-plans/names.json"
+        names = json.loads(path.read_text()) if path.exists() else {}
+        names[self.name] = list(rows.values())
+        lines = [f" {json.dumps(k)}: [\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in v) + "\n ]" for k, v in names.items()]
+        path.write_text("{\n" + ",\n".join(lines) + "\n}\n")
 
     def write(self, river=None):
         records = {}
@@ -236,12 +267,16 @@ class Plan:
                 f["text"] = text
             if name in self.major:
                 f["major"] = 1
+            if name in self.seen:
+                f["seen"] = 1
             if not shape.surveyed and kind not in ("street", "gate", "garden"):
                 f["drawn"] = 1
             if article:
                 f["wp"], f["qid"] = article["title"], article["qid"]
-                if article["qid"] in records:
-                    f["record"] = records[article["qid"]]
+            elif name in self.qids:
+                f["qid"] = self.qids[name]
+            if f.get("qid") in records:
+                f["record"] = records[f["qid"]]
             f["area"] = round(shape.g.area)
             f["geometry"] = self._json(shape.g, 0.4)
             out.append(f)
@@ -249,15 +284,18 @@ class Plan:
             "id": self.id,
             "name": self.name,
             "years": self.years,
+            **({"buried": self.buried} if self.buried else {}),
             "frame": self.frame,
             "river": river and self._json(river.g, 1),
             **({"sea": {"shore": self._json(self.sea[0], 1), "area": self._json(self.sea[1], 1)}} if self.sea else {}),
-            "settled": [{"from": a, "to": b, "geometry": self._json(g, 4)} for a, b, g in self.extent],
+            "settled": [{"from": a, "to": b, "geometry": self._json(g, self.grain)} for a, b, g in self.extent],
+            **({"rooms": {"from": self.rooms[0], "to": self.rooms[1], "lines": [self._steps(r) for r in self.rooms[2]]}} if self.rooms else {}),
             "labels": self.labels,
             "features": out,
         }
         path = DATA / f"city-plans/{self.id}.json"
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(plan, ensure_ascii=False, separators=(",", ":")) + "\n")
+        self._names(out)
         print(f"{path.name}: {len(out)} features, {path.stat().st_size // 1024} KB,",
               sum("record" in f for f in out), "with a record in the atlas")

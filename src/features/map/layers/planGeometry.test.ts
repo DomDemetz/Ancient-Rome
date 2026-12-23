@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anchorOf, cutOut, distanceToPath, inArea } from './planGeometry'
+import { anchorOf, cutOut, distanceToPath, inArea, roomLines } from './planGeometry'
 
 const square: Array<[number, number]> = [
   [0, 0],
@@ -98,4 +98,14 @@ it('names a line at its middle, readable from the left', () => {
   })
   expect(at).toEqual([5, 0])
   expect(Math.abs(angle)).toBeLessThan(1)
+})
+
+it('reads the walls of rooms from their steps', () => {
+  expect(roomLines([[14484612, 40749512, 10, -20, 0, 5]])).toEqual([
+    [
+      [40.749512, 14.484612],
+      [40.749492, 14.484622],
+      [40.749497, 14.484622],
+    ],
+  ])
 })

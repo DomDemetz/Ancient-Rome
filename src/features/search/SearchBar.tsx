@@ -75,13 +75,24 @@ let _siteSearchPromise: Promise<SiteSearchEntry[]> | null = null
 function loadSiteSearch(): Promise<SiteSearchEntry[]> {
   if (_siteSearchCache) return Promise.resolve(_siteSearchCache)
   if (!_siteSearchPromise) {
-    _siteSearchPromise = import('@/data/registry/entity-search.json').then((m) => {
-      _siteSearchCache = m.default as SiteSearchEntry[]
+    _siteSearchPromise = Promise.all([
+      import('@/data/registry/entity-search.json'),
+      import('@/data/city-plans/names.json'),
+    ]).then(([sites, names]) => {
+      _planNames = names.default as unknown as PlanNames
+      _siteSearchCache = sites.default as SiteSearchEntry[]
       return _siteSearchCache
     })
   }
   return _siteSearchPromise
 }
+// Buildings on the city plans that have no record of their own, by city
+// (scripts/city-plans/plan.py)
+type PlanNames = Record<
+  string,
+  Array<[name: string, latin: string, lat: number, lng: number, from: number, to: number]>
+>
+let _planNames: PlanNames = {}
 // NOT eagerly loaded: the 2.4 MB entity manifest waits for the first
 // search interaction instead of taxing every visitor's boot
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -106,12 +117,17 @@ import {
   SETTLEMENT_DARE_TYPES,
 } from '@/features/map/layers/settlementStyles'
 import { commonName } from '@/data/emperors/names'
+import { CITY_PLANS } from '@/data/city-plans'
 import { natureName } from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
 import { Input } from '@/ui/input'
 import type { Entity } from '@/types'
 
 const MAX_RESULTS = 8
+
+/** Where a city has a plan, a building is best seen from close by. */
+const onPlan = (lat: number, lng: number) =>
+  CITY_PLANS.some(({ box: [s, w, n, e] }) => lat > s && lat < n && lng > w && lng < e)
 
 /** Names everybody types that the records of these cities do not carry. */
 const CITY_ALSO: Record<string, string> = { Constantinople: 'Istanbul', Ilium: 'Troy' }
@@ -413,7 +429,7 @@ export function SearchBar() {
         // one anonymous pixel inside its city's dot cluster (Circus Maximus
         // "found but I can't see it on the map"). z12 separates the dot,
         // and MonumentLabels prints its name right there.
-        zoom: 12,
+        zoom: onPlan(s.la, s.lo) ? 16 : 12,
         siteType: s.t,
       }
       // attestation window: lets selection jump the timeline so the
@@ -428,6 +444,22 @@ export function SearchBar() {
       }
       items.push(entry)
     }
+
+    for (const [city, rows] of Object.entries(siteSearch.length ? _planNames : {}))
+      for (const [name, latin, lat, lng, from, to] of rows)
+        items.push({
+          id: `plan-${city}-${name}`,
+          name,
+          category: city,
+          color: CATEGORY_COLORS.building!,
+          lat,
+          lng,
+          alt: latin,
+          sub: latin,
+          year: from,
+          lifespan: [from, to],
+          zoom: 17,
+        })
 
     // Major cities (Chandler) — always searchable; the manifest is tiny
     const modernOf = new Map(
@@ -756,6 +788,8 @@ export function SearchBar() {
         useFeatureDetailStore.getState().openFeature(crKey, 'crossref')
       }
     }
+
+    useUIStore.getState().setPlanTarget(item.id.startsWith('plan-') ? item.name : null)
 
     // Settlements: the item id embeds the cross-ref detail key
     // (settlement:<dareId> | pleiades:<pid> | wd-Q<id>) from index build

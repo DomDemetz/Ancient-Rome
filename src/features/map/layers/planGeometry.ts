@@ -116,3 +116,18 @@ export function shift<G extends Polygon | MultiPolygon | LineString>(
       : (c as unknown[]).map(move)
   return { ...g, coordinates: move(g.coordinates) } as G
 }
+
+/** The walls of rooms as Leaflet wants them, from a first point and steps in
+ *  millionths of a degree: [lng, lat, dLng, dLat, …] */
+export function roomLines(lines: number[][]): Array<Array<[lat: number, lng: number]>> {
+  return lines.map((steps) => {
+    const out: Array<[number, number]> = []
+    let [lng, lat] = [0, 0]
+    for (let i = 1; i < steps.length; i += 2) {
+      lng += steps[i - 1]!
+      lat += steps[i]!
+      out.push([lat / 1e6, lng / 1e6])
+    }
+    return out
+  })
+}

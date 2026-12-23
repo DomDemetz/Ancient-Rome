@@ -28,6 +28,7 @@ export type PlanKind =
   | 'aqueduct'
   | 'chain'
   | 'street'
+  | 'ash'
 
 export interface PlanFeature {
   name: string
@@ -46,6 +47,8 @@ export interface PlanFeature {
   qid?: string
   /** the atlas's own record of it */
   record?: string
+  /** known only as it was found: nobody can say when it was built */
+  seen?: 1
   /** named before all others */
   major?: 1
   /** m² */
@@ -57,6 +60,8 @@ export interface CityPlan {
   id: string
   name: string
   years: [number, number]
+  /** the year a disaster ended everything on it */
+  buried?: number
   /** inside, the plan's streets replace the long-distance roads */
   frame: Array<[lng: number, lat: number]>
   river: Polygon | MultiPolygon | null
@@ -64,6 +69,9 @@ export interface CityPlan {
   sea?: { shore: LineString; area: Polygon | MultiPolygon }
   /** how far the houses reached, roughly */
   settled: Array<{ from: number; to: number; geometry: Polygon | MultiPolygon }>
+  /** the walls of rooms, each as a first point and the steps from there, in
+   *  millionths of a degree (see roomLines) */
+  rooms?: { from: number; to: number; lines: number[][] }
   labels: Array<[name: string, lng: number, lat: number, from: number, to?: number]>
   features: PlanFeature[]
 }
@@ -95,6 +103,24 @@ export const CITY_PLANS: Array<{
     years: [-657, 1453],
     nodes: ['pl-520998', 'pl-77402394', 'pl-520985'],
     load: () => import('./constantinople.json?raw'),
+  },
+  {
+    id: 'pompeii',
+    box: [40.744, 14.475, 40.757, 14.502],
+    view: [40.7505, 14.4872, 16],
+    years: [-600, 1453],
+    nodes: [
+      'pl-433032',
+      'pl-222138654',
+      'pl-456321707',
+      'pl-538911200',
+      'pl-599902893',
+      'pl-680072866',
+      'pl-762217869',
+      'pl-984330149',
+      'pl-984330151',
+    ],
+    load: () => import('./pompeii.json?raw'),
   },
 ]
 
