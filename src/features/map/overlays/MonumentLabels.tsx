@@ -9,6 +9,7 @@ import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { labelProjector } from '../layers/labelCollision'
 import { SITE_TYPE_TO_LAYER } from '../layers/siteTypeLayers'
 import { useCityPlan } from '../layers/useCityPlan'
+import type { CityPlan } from '@/data/city-plans'
 import citiesSearchJson from '@/data/registry/cities-search.json'
 
 // labeled cities are obstacles — a monument name through "Rome" is
@@ -71,6 +72,36 @@ const CHURCH_NAME =
   /^(S\.|Ss\.|SS\.|San |Santa |Santi |Santissim|Sant'|Church|Basilica|Chiesa|Cappella)/i
 const EDICT_OF_MILAN = 313
 
+type Box = [south: number, west: number, north: number, east: number]
+
+/** a gazetteer's point stands a little beside the building */
+const BESIDE = 0.0002
+
+const covers = ([s, w, n, e]: Box, at: { la: number; lo: number }) =>
+  at.la > s - BESIDE && at.la < n + BESIDE && at.lo > w - BESIDE && at.lo < e + BESIDE
+
+/** ground, not buildings */
+const GROUND = new Set(['ash', 'hill', 'wall', 'street', 'harbor', 'garden', 'camp'])
+
+interface Drawn {
+  name: string
+  record?: string
+  box?: Box
+}
+
+/** The named buildings of a city's plan that year, and what they cover. */
+function drawnOn(plan: CityPlan, year: number): Drawn[] {
+  return plan.features.flatMap(({ name, record, kind, from, to, geometry }): Drawn[] => {
+    if (!name || from > year || (to ?? Infinity) <= year) return []
+    if (GROUND.has(kind) || geometry.type === 'LineString') return record ? [{ name, record }] : []
+    const flat = (geometry.coordinates as unknown[]).flat(Infinity) as number[]
+    const lng = flat.filter((_, i) => i % 2 === 0)
+    const lat = flat.filter((_, i) => i % 2 === 1)
+    const box: Box = [Math.min(...lat), Math.min(...lng), Math.max(...lat), Math.max(...lng)]
+    return [{ name, record, box }]
+  })
+}
+
 export function MonumentLabels() {
   // a limited number of names: none may go to a place out of sight
   const { zoom, view } = useMapViewport()
@@ -90,7 +121,7 @@ export function MonumentLabels() {
   }, [labelZoom])
 
   const plan = useCityPlan()
-  const onPlan = useMemo(() => new Set(plan?.features.map((f) => f.record)), [plan])
+  const drawn = useMemo(() => (plan ? drawnOn(plan, currentYear) : []), [plan, currentYear])
 
   const labeled = useMemo(() => {
     if (!labelZoom || !knowledge || manifest.length === 0) return []
@@ -102,7 +133,11 @@ export function MonumentLabels() {
       return false
     }
     const candidates = manifest.filter((e) => {
-      if (onPlan.has(e.k)) return false // named on the city's plan already
+      if (e.la < view.getSouth() || e.la > view.getNorth()) return false
+      if (e.lo < view.getWest() || e.lo > view.getEast()) return false
+      // the city's plan has a drawing here, and names it as far as there is room
+      const here = drawn.filter((d) => d.record === e.k || (d.box && covers(d.box, e)))
+      if (here.some((d) => e.k !== focusedKey || d.record === e.k || d.name === e.n)) return false
       if (!typeActive(e.t)) return false
       // undated entries stay unlabeled: a dot is a quiet maybe, a NAME is a
       // claim — the first cut printed "Cinecittà" and a carpet of churches
@@ -117,8 +152,6 @@ export function MonumentLabels() {
       if (e.n.length > 28) return false
       const end = e.e ?? e.u
       if (end != null && end !== 0 && end < currentYear) return false
-      if (e.la < view.getSouth() || e.la > view.getNorth()) return false
-      if (e.lo < view.getWest() || e.lo > view.getEast()) return false
       return !!knowledge[e.k]?.extract
     })
     // fame proxy: longer articles are the better-documented sites; the
@@ -149,7 +182,7 @@ export function MonumentLabels() {
     return out
   }, [
     labelZoom,
-    onPlan,
+    drawn,
     zoom,
     view,
     currentYear,

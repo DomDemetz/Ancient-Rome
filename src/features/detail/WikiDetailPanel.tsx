@@ -23,6 +23,7 @@ import { roleOf } from '@/data/people-layer/role'
 import { useWikipedia } from '@/hooks/useWikipedia'
 import { Nearby } from './Nearby'
 import { InStories, PersonInStories } from './InStories'
+import { wordsOf } from './article'
 import { StatePage } from './StatePage'
 import { usePlaceNode } from '@/hooks/usePlaceNode'
 import { useTimelineStore } from '@/stores/useTimelineStore'
@@ -445,7 +446,10 @@ function WikiDetailContent({
           caption: wiki.thumbnail.caption ?? wiki.wikiTitle,
           license: '',
         }
-      : null)
+      : // a town that was left without one has only pictures of today
+        cr?.imageUrl && !place
+        ? { url: cr.imageUrl, caption: undefined, license: '' }
+        : null)
 
   // Build structured facts — academic cross-reference first, then Wikidata supplement
   const facts: DetailFact[] = []
@@ -517,19 +521,23 @@ function WikiDetailContent({
   // 18 E3 Bern" says nothing, and used to keep the article off the panel
   // nor does a text written for the atlas need them before it
   const written = ['custom', 'curated'].includes(wiki.descriptionSource ?? '')
-  const pleiades =
+  const ownLine =
     written || cr?.pleiadesDescription?.startsWith('An ancient place, cited:')
       ? undefined
       : cr?.pleiadesDescription
 
   // slot 4 — warnings, one-line hook, narrative, additional images
-  // the article's text, unless it is the wrong article or Pleiades covers it
-  const narrative =
-    wiki.wrongArticle || (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) || pleiades
+  // the article's text, unless it is the wrong article
+  const { line: pleiades, article: narrative } = wordsOf(
+    title,
+    ownLine,
+    wiki.wrongArticle || (wiki.romanRelevance != null && wiki.romanRelevance < 0.1)
       ? null
-      : // the source was cut between two paragraphs: nothing is missing here
-        (wiki.romanEraExtract || wiki.extract)?.replace(/\n+…$/, '')
+      : wiki.romanEraExtract || wiki.extract,
+    wiki,
+  )
   const hook = (() => {
+    if (ownLine && wiki.descriptionSource === 'pleiades') return null
     const source = wiki.description ?? wiki.romanEraExtract ?? wiki.extract
     const first = source && firstSentence(source).replace(/\.$/, '')
     // not when the text below opens with the same words

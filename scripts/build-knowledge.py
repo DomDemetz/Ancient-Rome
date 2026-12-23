@@ -316,6 +316,13 @@ for key, e in k_feat.items():
     if cr.get("imageUrl") and not pictures.is_of(key, e, cr["imageUrl"], row_of.get(key, {})):
         e["crossRef"] = {f: v for f, v in cr.items() if f != "imageUrl"}
 
+# the page of a site falls back on it, and so does the one of a town without a text
+for store in (k_places, k_feat):
+    for e in store.values():
+        cr = e.get("crossRef") or {}
+        if cr.get("imageUrl") and not pictures.item_picture(cr["imageUrl"]):
+            e["crossRef"] = {f: v for f, v in cr.items() if f != "imageUrl"}
+
 # ---- the pictures of the towns ----
 # chosen by eye where the rules below went wrong (city-pictures.json): a
 # building or a find of the ancient town; null where only today's town is to be had

@@ -360,3 +360,20 @@ describe('knowledge/features.json', () => {
     expect(features['shipwreck:sw-004']?.descriptionSource).toBe('record')
   })
 })
+
+describe('the pictures of Wikidata', () => {
+  const pictures = ['places', 'features'].flatMap((store) =>
+    Object.values(
+      JSON.parse(readFileSync(join(__dirname, `${store}-detail.json`), 'utf8')) as WikiLookup,
+    ).flatMap((e) => e.crossRef?.imageUrl?.split('/').pop()?.toLowerCase() ?? []),
+  )
+
+  it('are not the town hall or the station of today', () => {
+    expect(pictures.length).toBeGreaterThan(1000)
+    expect(
+      pictures.filter((p) =>
+        /mairie|rathaus|municipio|ayuntamiento|bahnhof|train_station|skyline/.test(p),
+      ),
+    ).toEqual([])
+  })
+})

@@ -75,8 +75,8 @@
     {
       "file": "src/data/knowledge/features.json",
       "records": 15404,
-      "bytes": 3945749,
-      "sha256_12": "ce6914bcfee8",
+      "bytes": 3939489,
+      "sha256_12": "2f2501d53f63",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",
@@ -95,8 +95,8 @@
     {
       "file": "src/data/knowledge/places.json",
       "records": 27629,
-      "bytes": 4587308,
-      "sha256_12": "0387a71b7c6f",
+      "bytes": 4548546,
+      "sha256_12": "8bbacf49199f",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",

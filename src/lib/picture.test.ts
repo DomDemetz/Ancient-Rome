@@ -19,5 +19,8 @@ describe('the pictures of the records', () => {
 
   it('come in the width of the header', () => {
     expect(wide(thumb)).toMatch(/\/960px-Colosseo_2020\.jpg$/)
+    expect(
+      wide('https://commons.wikimedia.org/wiki/Special:FilePath/Colosseo_2020.jpg?width=400'),
+    ).toMatch(/Colosseo_2020\.jpg\?width=960$/)
   })
 })

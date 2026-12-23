@@ -14,14 +14,14 @@ from urllib.parse import unquote
 import prose
 
 ANCIENT = re.compile(
-    r"roman(?!ia)|r[öo]misch|anci|antik|antic|antiq|ruin|temple|tempio|templo\b|theat|teatro (?!stab)|amphi|anfit|\barch\b|\barco\b"
+    r"roman(?!ia)|r[öo]misch|anci(?!en(?:ne)? (?:gare|mairie|[eé]cole|h[oô]tel|h[oô]pital))|antik|antic|antiq|ruin|temple|tempio|templo\b|theat|teatro (?!stab)|amphi|anfit|\barch\b|\barco\b"
     r"|\barena|coloss|frigidar|agora|forum|foro\b|acrop|museum|museo|mosa[ií]|archaeo|archeo|arqueo|arch[äa]o|scavi|excav|nymph|baths|mithr"
     r"|\btermas?\b|\bterme (?:rom|di|vesp)|thermes|column|coin|stele|inscri|relief|aqued|acued|city wall|necrop|pyram|stadium of|odeon"
-    r"|bouleut|hippod|circus of|tomb|mausol|obelisk|sanctuary|site of|triomph|triumph|tetrapyl",
+    r"|bouleut|hippod|circus of|tomb|mausol|obelis[kq]|sanctuary|site of|triomph|triumph|tetrapyl",
     re.I,
 )
 MODERN = re.compile(
-    r"skyline|collage|kolaj|montage|station|train|tram|railway|hotel|clock|town ?hall|city ?hall|mairie|rathaus|municipio"
+    r"skyline|collage|kolaj|montage|station|\bgare\b|bahnhof|stazione|estaci[oó]n|bombeiros|feuerwehr|pompiers|train|tram|railway|hotel|clock|town ?hall|city ?hall|mairie|rathaus|municipio"
     r"|ayuntamiento|casino|beach|plage|playa|night|nocturn|de nuit|sign in|airport|destruct|images of war|downtown"
     r"|city.cent|centre.?ville|shops|street|\brue\b|boulevard|marina\b|skyscraper|new abdali|new akhmim|from space"
     r"|iss\d|linux|railway|kranh|trevi fountain|plaza|pla[çc]a|pra[çc]a|piazza|place de|(?<!registan)square|meydan|sazova|maidan",
@@ -78,6 +78,23 @@ def usable(thumb):
     if isinstance(thumb, str):
         thumb = {"url": thumb}
     return thumb if thumb and not NO_PICTURE.search(file_name(thumb["url"])) else None
+
+
+# modern whatever the town is called: the mairie of Saint-Paul-lès-Romans
+TOWN_HALL = re.compile(r"mairie|rathaus|municipio|ayuntamiento|bahnhof", re.I)
+
+
+def item_picture(url):
+    """Can Wikidata's picture head a page? Not a map or a coat of arms, and not
+    the town hall or the station of today. Commons turns a TIFF into a JPEG where
+    it is asked for by its name and a width. The plan of Cannae is called
+    "destruction", which is the Romans' and not Gaza's."""
+    name = file_name(url)
+    if "Special:FilePath" in url:
+        name = re.sub(r"\.tiff?$", ".jpg", name, flags=re.I)
+    shown = name.replace("_", " ")
+    return not NO_PICTURE.search(name) and not TOWN_HALL.search(shown) and bool(
+        ANCIENT.search(shown) or "battle" in shown.lower() or not MODERN.search(shown))
 
 
 # These lists were joined with Wikidata by the town, so the picture was often of
