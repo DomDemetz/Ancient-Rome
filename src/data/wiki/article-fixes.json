@@ -134,6 +134,9 @@
   "aqueduct:aq-tyre": {
     "not": ["Aqueduct of the Gier", "Q11794916", "Q3067", "Siege of Tyre (586–573 BC)"]
   },
+  "aqueduct:aq-vienna": {
+    "in": ["Vindobona", "Q871525"]
+  },
   "aqueduct:aq-zaghouan": {
     "in": ["Q28151514"]
   },
@@ -2187,6 +2190,9 @@
   "port:apa-zancle-zankle-messana-messene-1734": {
     "not": ["Q4244801"]
   },
+  "religion:218039420": {
+    "in": ["Aliphera (Greece)", "Q38281053"]
+  },
   "religion:413085": {
     "in": ["Q3632908"],
     "picture": false
@@ -2198,12 +2204,18 @@
   "religion:599610": {
     "in": ["Q6758809"]
   },
+  "religion:678073": {
+    "in": ["Bosra", "Q272680"]
+  },
   "religion:767632326": {
     "not": ["Siege of Aleppo (1980)", "Q7509799"],
     "picture": false
   },
   "religion:rel-107": {
     "in": ["Q1803125"]
+  },
+  "religion:rel-112": {
+    "in": ["Caesarea Maritima", "Q319242"]
   },
   "religion:rel-116": {
     "in": ["Fertőrákos", "Q766583"]

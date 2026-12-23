@@ -104,7 +104,8 @@
       "prettier --write"
     ],
     "src/data/**/*.json": [
-      "npm run validate"
+      "npm run validate",
+      "npm run validate:entities"
     ]
   }
 }

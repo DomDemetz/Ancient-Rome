@@ -75,8 +75,8 @@
     {
       "file": "src/data/knowledge/features.json",
       "records": 9653,
-      "bytes": 3000994,
-      "sha256_12": "c511032669be",
+      "bytes": 2999577,
+      "sha256_12": "7e62bd9e72d5",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",
@@ -235,8 +235,8 @@
     {
       "file": "src/data/unified/aqueduct.json",
       "records": 526,
-      "bytes": 258412,
-      "sha256_12": "7d7289a09d56",
+      "bytes": 258423,
+      "sha256_12": "926e954e1a3c",
       "source": "unified migration of per-layer sources",
       "license": "see DATA-SOURCES.md",
       "version": "build-time",
@@ -325,8 +325,8 @@
     {
       "file": "src/data/unified/religious-site.json",
       "records": 1803,
-      "bytes": 858665,
-      "sha256_12": "6fa2051d8e49",
+      "bytes": 858687,
+      "sha256_12": "50de3b5570e7",
       "source": "unified migration of per-layer sources",
       "license": "see DATA-SOURCES.md",
       "version": "build-time",

@@ -617,6 +617,14 @@
   "label": "Tigran Honents Church"
  },
  {
+  "qid": "Q1190639",
+  "keys": [
+   "shipwreck:sw-014",
+   "shipwreck:darmc-wreck-465"
+  ],
+  "label": "Nemi ships"
+ },
+ {
   "qid": "Q11918634",
   "keys": [
    "religion:246472",
@@ -817,6 +825,14 @@
    "pleiades:256436"
   ],
   "label": "Frigidarium de  El Santiscal"
+ },
+ {
+  "qid": "Q12627051",
+  "keys": [
+   "port:apa-sikuli-siculi-2197",
+   "wd-Q12627051"
+  ],
+  "label": "Sikuli (Siculi)"
  },
  {
   "qid": "Q126903073",
@@ -1892,6 +1908,14 @@
   "label": "Woodeaton Cross"
  },
  {
+  "qid": "Q17631096",
+  "keys": [
+   "port:apa-spalauthra-spalathra-2585",
+   "wd-Q17631096"
+  ],
+  "label": "Spalauthra"
+ },
+ {
   "qid": "Q17641996",
   "keys": [
    "building:79581",
@@ -2332,6 +2356,14 @@
   "label": "San Lussorio"
  },
  {
+  "qid": "Q2131172",
+  "keys": [
+   "port:apa-tera-ranuli-3500",
+   "wd-Q2131172"
+  ],
+  "label": "Tera (Ranuli)"
+ },
+ {
   "qid": "Q2142541",
   "keys": [
    "pleiades:874739",
@@ -2616,6 +2648,14 @@
    "religion:rel-038"
   ],
   "label": "Erechtheion"
+ },
+ {
+  "qid": "Q243133",
+  "keys": [
+   "settlement:16776",
+   "pleiades:423013"
+  ],
+  "label": "Praeneste"
  },
  {
   "qid": "Q2448404",
@@ -3160,6 +3200,14 @@
    "religion:795823945"
   ],
   "label": "Abini nuragic sanctuary"
+ },
+ {
+  "qid": "Q3485394",
+  "keys": [
+   "pleiades:503005367",
+   "religion:503005367"
+  ],
+  "label": "Capitolium at Mactaris"
  },
  {
   "qid": "Q3485401",
@@ -4071,6 +4119,14 @@
   "label": "Arthur's O'on temple"
  },
  {
+  "qid": "Q48075573",
+  "keys": [
+   "port:apa-ancone-ankon-1957",
+   "wd-Q48075573"
+  ],
+  "label": "Ankon (Ancona)"
+ },
+ {
   "qid": "Q481660",
   "keys": [
    "pleiades:579500116",
@@ -4792,6 +4848,14 @@
   "label": "Vagniacis"
  },
  {
+  "qid": "Q681427",
+  "keys": [
+   "settlement:25244",
+   "wd-Q681427"
+  ],
+  "label": "Tusa"
+ },
+ {
   "qid": "Q689104",
   "keys": [
    "pleiades:472015",
@@ -5197,6 +5261,14 @@
   "label": "Gandzasar monastery"
  },
  {
+  "qid": "Q962184",
+  "keys": [
+   "port:apa-motye-motya-1802",
+   "port:apa-motye-motya-1803"
+  ],
+  "label": "Motya"
+ },
+ {
   "qid": "Q962846",
   "keys": [
    "building:66861929",
@@ -5292,45 +5364,5 @@
    "religion:rel-008"
   ],
   "label": "Pantheon"
- },
- {
-  "qid": "Q2131172",
-  "keys": [
-   "port:apa-tera-ranuli-3500",
-   "wd-Q2131172"
-  ],
-  "label": "Tera (Ranuli)"
- },
- {
-  "qid": "Q12627051",
-  "keys": [
-   "port:apa-sikuli-siculi-2197",
-   "wd-Q12627051"
-  ],
-  "label": "Sikuli (Siculi)"
- },
- {
-  "qid": "Q17631096",
-  "keys": [
-   "port:apa-spalauthra-spalathra-2585",
-   "wd-Q17631096"
-  ],
-  "label": "Spalauthra"
- },
- {
-  "qid": "Q48075573",
-  "keys": [
-   "port:apa-ancone-ankon-1957",
-   "wd-Q48075573"
-  ],
-  "label": "Ankon (Ancona)"
- },
- {
-  "qid": "Q3485394",
-  "keys": [
-   "pleiades:503005367",
-   "religion:503005367"
-  ],
-  "label": "Capitolium at Mactaris"
  }
 ]
