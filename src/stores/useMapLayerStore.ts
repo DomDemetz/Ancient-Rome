@@ -6,7 +6,10 @@ import type { ProvinceLabel, ProvinceChange } from '@/data/dare'
 import type { PlaceNode } from '@/data/places'
 import type { EmpireShape } from '@/data/empires'
 import type { PresenceGrid } from '@/features/map/layers/PresenceLayer'
-import type { SettlementCategory } from '@/features/map/layers/settlementStyles'
+import {
+  SETTLEMENT_DARE_TYPES,
+  type SettlementCategory,
+} from '@/features/map/layers/settlementStyles'
 import type { Battle } from '@/data/battles'
 import type { Emperor } from '@/data/emperors'
 import type { Legion } from '@/data/legions'
@@ -445,9 +448,8 @@ interface MapLayerActions {
 // Settlements draws only true settlement types — every structural DARE
 // type (villa, sanctuary, mine, fort...) renders through the entity atlas
 // so the panel has ONE taxonomy for structures (see settlementStyles.ts)
-const ALL_SETTLEMENT_TYPES = [11, 12, 13, 15, 31] as const
 const defaultSettlementTypes: Record<number, boolean> = Object.fromEntries(
-  ALL_SETTLEMENT_TYPES.map((t) => [t, true]),
+  [...SETTLEMENT_DARE_TYPES].map((t) => [t, true]),
 )
 
 // Helper to create a standard lazy-loading toggle.

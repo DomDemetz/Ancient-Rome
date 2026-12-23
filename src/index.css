@@ -951,6 +951,38 @@ input[type='range']::-moz-range-thumb {
   white-space: nowrap;
 }
 
+/* mountains, islands, capes by their ancient names: lettering, not sites */
+.nature-name-wrap {
+  background: transparent;
+  border: none;
+}
+.nature-name {
+  width: max-content;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: #efdcae;
+  opacity: 0.92;
+  text-shadow:
+    0 0 3px rgba(20, 12, 6, 0.95),
+    0 1px 2px rgba(20, 12, 6, 0.9);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nature-name--water {
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #b9d0df;
+}
+.nature-name:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 /* names on a city plan */
 .leaflet-container.over-plan:not(.leaflet-drag-target),
 .over-plan .leaflet-interactive {

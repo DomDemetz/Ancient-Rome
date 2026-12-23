@@ -10,13 +10,13 @@
  },
  "aqueduct": {
   "file": "aqueduct.json",
-  "count": 1839,
+  "count": 1576,
   "tiers": {
-   "1": 174,
-   "2": 1623,
+   "1": 157,
+   "2": 1377,
    "3": 42
   },
-  "kb": 212
+  "kb": 179
  },
  "basilica": {
   "file": "basilica.json",
@@ -30,13 +30,13 @@
  },
  "bath": {
   "file": "bath.json",
-  "count": 1667,
+  "count": 1311,
   "tiers": {
-   "1": 152,
-   "2": 1513,
+   "1": 108,
+   "2": 1201,
    "3": 2
   },
-  "kb": 179
+  "kb": 137
  },
  "bridge": {
   "file": "bridge.json",
@@ -60,11 +60,12 @@
  },
  "camp": {
   "file": "camp.json",
-  "count": 853,
+  "count": 1131,
   "tiers": {
-   "2": 853
+   "1": 14,
+   "2": 1117
   },
-  "kb": 90
+  "kb": 120
  },
  "cemetery": {
   "file": "cemetery.json",
@@ -104,20 +105,19 @@
  },
  "dam": {
   "file": "dam.json",
-  "count": 172,
+  "count": 77,
   "tiers": {
-   "1": 18,
-   "2": 154
+   "2": 77
   },
-  "kb": 18
+  "kb": 7
  },
  "farm": {
   "file": "farm.json",
-  "count": 434,
+  "count": 428,
   "tiers": {
-   "2": 434
+   "2": 428
   },
-  "kb": 43
+  "kb": 42
  },
  "fort": {
   "file": "fort.json",
@@ -166,12 +166,11 @@
  },
  "mausoleum": {
   "file": "mausoleum.json",
-  "count": 297,
+  "count": 7,
   "tiers": {
-   "1": 11,
-   "2": 286
+   "2": 7
   },
-  "kb": 36
+  "kb": 0
  },
  "mine": {
   "file": "mine.json",
@@ -194,13 +193,13 @@
  },
  "monument": {
   "file": "monument.json",
-  "count": 695,
+  "count": 524,
   "tiers": {
-   "1": 170,
-   "2": 523,
+   "1": 157,
+   "2": 365,
    "3": 2
   },
-  "kb": 82
+  "kb": 63
  },
  "palace": {
   "file": "palace.json",
@@ -224,11 +223,11 @@
   "file": "port.json",
   "count": 5926,
   "tiers": {
-   "1": 547,
-   "2": 5377,
+   "1": 553,
+   "2": 5371,
    "3": 2
   },
-  "kb": 745
+  "kb": 746
  },
  "press": {
   "file": "press.json",
@@ -295,13 +294,13 @@
  },
  "temple": {
   "file": "temple.json",
-  "count": 6475,
+  "count": 6469,
   "tiers": {
    "1": 481,
-   "2": 5985,
+   "2": 5979,
    "3": 9
   },
-  "kb": 744
+  "kb": 743
  },
  "theater": {
   "file": "theater.json",
@@ -363,8 +362,8 @@
   "file": "watchtower.json",
   "count": 8583,
   "tiers": {
-   "1": 70,
-   "2": 8513
+   "1": 69,
+   "2": 8514
   },
   "kb": 1006
  },

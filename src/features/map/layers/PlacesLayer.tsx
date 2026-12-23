@@ -17,6 +17,7 @@ import {
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { CITY_PLANS } from '@/data/city-plans'
 import { useCityPlan } from './useCityPlan'
+import { NatureNames } from './NatureNames'
 import { baseTooltipHtml, displayName } from './placeTooltip'
 import empiresSearchJson from '@/data/registry/empires-search.json'
 import { approximateStyle } from './approximate'
@@ -307,6 +308,18 @@ export function PlacesLayer({
     return out
   }, [visible, zoom, currentYear, cityLabels, storyMarks])
 
+  // what the names of mountains and islands must leave room for
+  const taken = useMemo(() => {
+    const { x, y } = labelProjector(zoom)
+    const out: Array<[x: number, y: number, half: number]> = [...cityLabels.values()]
+    for (const p of visible)
+      if (minorLabelIds.has(p.id)) out.push([x(p.lng), y(p.lat) - 9, p.name.length * 3])
+    for (const { at, name } of storyMarks) out.push([x(at[1]), y(at[0]), name.length * 4 + 12])
+    const imperial = imperialNameAnchors(currentYear)
+    for (const at of Object.values(imperial)) if (at) out.push([x(at[1]), y(at[0]), 130])
+    return out
+  }, [cityLabels, minorLabelIds, visible, storyMarks, currentYear, zoom])
+
   // --- imperative marker management (diff against previous visible set) ---
   const markersRef = useRef(new Map<string, MarkerEntry>())
 
@@ -424,5 +437,5 @@ export function PlacesLayer({
     }
   }, [])
 
-  return null
+  return plan ? null : <NatureNames places={data} taken={taken} onOpen={openPopup} />
 }

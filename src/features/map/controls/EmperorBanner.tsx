@@ -1,31 +1,13 @@
 import { useMemo } from 'react'
 import type { Emperor } from '@/data/emperors'
 import { rulersOf } from '@/data/emperors'
+import { commonName } from '@/data/emperors/names'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { formatYear } from '@/lib/geo'
 
 interface EmperorBannerProps {
   emperors: Emperor[]
-}
-
-/** 60 emperors carry full titulature as `name` ("Caesar Nerva Traianus Divi
- *  Nervae Filius Augustus") — on a phone, or beside a second one, that is too
- *  much. The id is the common-name slug ("trajan", "justinian-i-527"): strip
- *  the disambiguating year, title-case words, uppercase regnal numerals. */
-const NUMERAL = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii)$/
-function commonName(e: Emperor): string {
-  return e.id
-    .replace(/-\d+$/, '')
-    .split('-')
-    .map((w) =>
-      NUMERAL.test(w)
-        ? w.toUpperCase()
-        : w === 'and' || w === 'the'
-          ? w
-          : w.charAt(0).toUpperCase() + w.slice(1),
-    )
-    .join(' ')
 }
 
 const DYNASTY_COLORS: Record<string, string> = {
@@ -81,7 +63,10 @@ export function EmperorBanner({ emperors }: EmperorBannerProps) {
             />
             <div className="flex flex-col min-w-0 whitespace-nowrap">
               <span className="text-sm font-semibold font-serif italic text-white/90 truncate max-w-[210px] sm:max-w-none">
-                {isMobile || pair ? commonName(e) : e.name}
+                {commonName(e)}
+                {!isMobile && !pair && commonName(e) !== e.name && (
+                  <span className="ml-2 text-[11px] font-normal text-slate-400">{e.name}</span>
+                )}
                 {pair && isMobile && (
                   <span className="text-[10px] not-italic font-sans font-normal text-slate-400">
                     {e.half === 'west' ? ' · West' : ' · East'}

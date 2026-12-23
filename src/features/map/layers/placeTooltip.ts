@@ -2,7 +2,12 @@ import type { PlaceNode } from '@/data/places'
 import { esc } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
 import { approximateNote } from './approximate'
-import { DARE_TYPE_LABELS, DARE_TYPE_TO_CATEGORY, CATEGORY_STYLES } from './settlementStyles'
+import {
+  DARE_TYPE_LABELS,
+  DARE_TYPE_TO_CATEGORY,
+  CATEGORY_STYLES,
+  NATURE_DARE_TYPES,
+} from './settlementStyles'
 
 /** 14,525 -> "15,000": an estimate should not look like a census. */
 function roundPeople(n: number): string {
@@ -29,10 +34,21 @@ export function fmtPop(pop: number): string {
 const PROVINCE_SUFFIX =
   / \((?:Achaea|Aegyptus|Africa Proconsularis|Alpes|Arabia|Asia|Baetica|Bithynia|Britannia|Cappadocia|Cilicia|Corsica|Creta|Dacia|Dalmatia|Gallia|Germania|Hispania|Italia|Lusitania|Lycia|Macedonia|Mauretania|Moesia|Noricum|Numidia|Pannonia|Raetia|Sicilia|Silicia|Syria|Thracia)\b.*\)$/
 
+/** "Karambis? Pr." -> "Karambis": an atlas abbreviates what kind of thing it is
+ *  and marks its doubts; on the map the shore and the hills say the first. */
+export function natureName(name: string): string {
+  return name
+    .replace(/[?*[\]‘’]/g, '')
+    .replace(/ (Inss?\.|Insula|Nesoi|Pr\.)$/, '')
+    .replace(/ M\.$/, ' Mons')
+    .trim()
+}
+
 /** What the place is called on a map of that year. */
 export function displayName(p: PlaceNode, year: number): string {
   if (p.name === 'Constantinople' && year < 330) return 'Byzantium'
   if (p.ancient && year < p.ancient[1]) return p.ancient[0]
+  if (p.dare?.type != null && NATURE_DARE_TYPES.has(p.dare.type)) return natureName(p.name)
   return p.name.replace(PROVINCE_SUFFIX, '')
 }
 
@@ -61,7 +77,9 @@ export function baseTooltipHtml(
   if (pop != null && pop > 0) details.push(`Pop: ~${fmtPop(pop)}`)
   else if (p.est && year >= -100 && year <= 476)
     details.push(`Perhaps ${roundPeople(p.est)} people at its Roman height, judging by its area`)
-  if (p.startYear !== 0 || p.endYear !== 0) {
+  // the years say when the name was in use; a mountain is older
+  const nature = t != null && NATURE_DARE_TYPES.has(t)
+  if (!nature && (p.startYear !== 0 || p.endYear !== 0)) {
     const start = p.startYear !== 0 ? formatYear(p.startYear) : '?'
     const end = p.endYear !== 0 ? formatYear(Math.min(p.endYear, 1453)) : '?'
     details.push(`${start} – ${end}`)

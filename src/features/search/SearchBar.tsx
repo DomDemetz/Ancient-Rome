@@ -100,13 +100,19 @@ const KIND_COLORS: Record<string, string> = Object.fromEntries(
 import {
   DARE_TYPE_LABELS,
   DARE_TYPE_TO_SITE_TYPE,
+  NATURE_DARE_TYPES,
   SETTLEMENT_DARE_TYPES,
 } from '@/features/map/layers/settlementStyles'
+import { commonName } from '@/data/emperors/names'
+import { natureName } from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
 import { Input } from '@/ui/input'
 import type { Entity } from '@/types'
 
 const MAX_RESULTS = 8
+
+/** Names everybody types that the records of these cities do not carry. */
+const CITY_ALSO: Record<string, string> = { Constantinople: 'Istanbul', Ilium: 'Troy' }
 
 // Maps search categories to their layer visibility flag and toggle action.
 // `dataset` entries use the registry-driven datasetState system.
@@ -133,6 +139,11 @@ const LAYER_MAP: Record<string, { show?: string; toggle?: string; dataset?: stri
   Temple: { dataset: 'temple' },
   Bridge: { dataset: 'bridge' },
   Tomb: { dataset: 'tomb' },
+  // lettered by the place layer (NatureNames)
+  Mountain: { show: 'showSettlements', toggle: 'toggleSettlements' },
+  Island: { show: 'showSettlements', toggle: 'toggleSettlements' },
+  Cape: { show: 'showSettlements', toggle: 'toggleSettlements' },
+  Rapids: { show: 'showSettlements', toggle: 'toggleSettlements' },
 }
 
 interface SearchItem {
@@ -156,6 +167,7 @@ interface SearchItem {
 const CATEGORY_COLORS: Record<string, string> = {
   road: '#d4a74a',
   settlement: '#5b8dd9',
+  nature: '#b9d0df',
   city: '#f59e0b',
   emperor: '#d4af37',
   empire: '#818cf8',
@@ -180,6 +192,15 @@ const CATEGORY_COLORS: Record<string, string> = {
   villa: '#84cc16',
   temple: '#d946ef',
   bridge: '#38bdf8',
+}
+
+/** lower case, without accents: Zürich, Málaga, İzmir as people type them */
+function plain(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i')
+    .toLowerCase()
 }
 
 export function SearchBar() {
@@ -287,7 +308,8 @@ export function SearchBar() {
     for (const e of EMPEROR_SEARCH) {
       items.push({
         id: `emperor-${e.id}`,
-        name: e.n,
+        name: commonName({ id: e.id, name: e.n }),
+        alt: e.n,
         category: 'Emperor',
         color: CATEGORY_COLORS.emperor,
         year: Math.round((e.s + e.e) / 2), // mid-reign, so the banner shows them
@@ -403,7 +425,11 @@ export function SearchBar() {
     }
 
     // Major cities (Chandler) — always searchable; the manifest is tiny
+    const modernOf = new Map(
+      layerData.placesData?.flatMap((p) => (p.populations && p.modern ? [[p.id, p.modern]] : [])),
+    )
     for (const c of CITY_SEARCH) {
+      const modern = CITY_ALSO[c.n] ?? modernOf.get(c.id)
       items.push({
         id: `city-${c.id}`,
         name: c.n,
@@ -413,8 +439,11 @@ export function SearchBar() {
         lng: c.lng,
         year: c.p,
         lifespan: [c.s, c.e],
+        alt: modern,
+        sub: c.a ?? (modern !== c.n ? modern : undefined),
       })
-      if (c.a) items.push({ ...items[items.length - 1], id: `city-${c.id}-ancient`, name: c.a })
+      if (c.a)
+        items.push({ ...items[items.length - 1], id: `city-${c.id}-ancient`, name: c.a, sub: c.n })
     }
 
     // Canonical places (minor settlements; major cities come from the
@@ -442,13 +471,21 @@ export function SearchBar() {
           color: CATEGORY_COLORS.settlement,
           lat: p.lat,
           lng: p.lng,
+          alt: p.modern,
         }
-        if (structural) {
+        const nature = p.dare?.type != null && NATURE_DARE_TYPES.has(p.dare.type)
+        if (nature) {
+          entry.name = natureName(p.name)
+          entry.category = DARE_TYPE_LABELS[p.dare!.type!]!
+          entry.color = CATEGORY_COLORS.nature!
+          entry.sub = p.modern
+        } else if (structural) {
           const label = DARE_TYPE_LABELS[p.dare!.type!]
           entry.siteType = DARE_TYPE_TO_SITE_TYPE[p.dare!.type!]
-          if (label) entry.sub = label
+          if (label) entry.category = label
+          entry.color = KIND_COLORS[entry.siteType ?? ''] ?? entry.color
         }
-        if (p.startYear !== 0) {
+        if (p.startYear !== 0 && !nature) {
           entry.year = p.startYear
           if (p.endYear !== 0) {
             entry.lifespan = [p.startYear, p.endYear]
@@ -492,6 +529,7 @@ export function SearchBar() {
           { name: 'alt', weight: 1 },
         ],
         threshold: 0.3,
+        ignoreDiacritics: true,
       }),
     [searchItems],
   )
@@ -519,13 +557,12 @@ export function SearchBar() {
       alexandira: 'alexandria',
       antiochia: 'antioch',
     }
-    const normalized = query
-      .toLowerCase()
+    const normalized = plain(query)
       .split(/\s+/)
       .map((w) => ALIASES[w] ?? w)
       .join(' ')
-    const raw = fuse.search(normalized, { limit: MAX_RESULTS * 4 })
-    const q = query.trim().toLowerCase()
+    const raw = fuse.search(normalized, { limit: 200 })
+    const q = plain(query.trim())
     const PRIORITY: Record<string, number> = {
       City: 0,
       // legacy graph markers rank below cities: same name+coords dedupe
@@ -547,27 +584,43 @@ export function SearchBar() {
       Mine: 4,
       Aqueduct: 4,
       Settlement: 5,
+      Mountain: 3,
+      Island: 3,
+      Cape: 5,
+      Rapids: 5,
     }
     // Rank against the alias-normalized query too: "ceasar" normalizes to
     // "caesar", and "Julius Caesar" contains it as a WHOLE WORD — that must
     // beat Caesarea's substring match, or the most famous Roman loses his
     // own misspelled name to a port city.
     const nq = normalized
-    const wordRe = new RegExp(`(^|[^a-z])${nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z])`)
+    const wordRe = new RegExp(`(^|[^a-z])${nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z'’])`)
+    // how well one name answers: exact, whole word (exact-grade: "caesar" IS
+    // one of Julius Caesar's name tokens; a category edge must not hand him to
+    // the port city Caesarea), beginning
+    const grade = (name: string) => {
+      const n = plain(name)
+      if (n === q || n === nq) return -6
+      if (wordRe.test(n)) return -4
+      return n.startsWith(q) || n.startsWith(nq) ? -1 : 0
+    }
+    // "Etna" is Aetna Mons, "Bregenz" is Brigantium: today's name counts as
+    // well, though a mere word of it (every emperor was a Caesar) counts less
+    const altGrade = (name: string) => {
+      const g = grade(name)
+      return g === -4 ? -2.5 : g / 1.1
+    }
+    const rank = (item: SearchItem) =>
+      Math.min(grade(item.name), item.alt ? altGrade(item.alt) : 0) + (PRIORITY[item.category] ?? 4)
     raw.sort((a, b) => {
-      const an = a.item.name.toLowerCase()
-      const bn = b.item.name.toLowerCase()
-      const aExact = an === q || an === nq ? -6 : 0
-      const bExact = bn === q || bn === nq ? -6 : 0
-      const aPrefix = !aExact && (an.startsWith(q) || an.startsWith(nq)) ? -1 : 0
-      const bPrefix = !bExact && (bn.startsWith(q) || bn.startsWith(nq)) ? -1 : 0
-      // exact-grade: "caesar" IS one of Julius Caesar's name tokens; a
-      // category edge must not hand him to the port city Caesarea
-      const aWord = !aExact && !aPrefix && wordRe.test(an) ? -4 : 0
-      const bWord = !bExact && !bPrefix && wordRe.test(bn) ? -4 : 0
-      const aRank = aExact + aPrefix + aWord + (PRIORITY[a.item.category] ?? 4)
-      const bRank = bExact + bPrefix + bWord + (PRIORITY[b.item.category] ?? 4)
+      const aRank = rank(a.item)
+      const bRank = rank(b.item)
       if (aRank !== bRank) return aRank - bRank
+      // the manifests are in order: emperors as they ruled (eleven Constantines),
+      // people by fame (Julius Caesar before Gaius)
+      const cat = a.item.category
+      if (cat === b.item.category && (cat === 'Emperor' || cat === 'Person'))
+        return a.refIndex - b.refIndex
       return (a.score ?? 1) - (b.score ?? 1)
     })
     const seen = new Set<string>()
@@ -577,12 +630,15 @@ export function SearchBar() {
       const dedup = `${r.item.name}|${r.item.lat?.toFixed(2)},${r.item.lng?.toFixed(2)}`
       if (seen.has(dedup)) continue
       seen.add(dedup)
-      const isExactish = r.item.name.toLowerCase().startsWith(q)
+      const inName = grade(r.item.name) < 0
+      const inAlt = !!r.item.alt && grade(r.item.alt) < 0
+      const isExactish = inAlt || plain(r.item.name).startsWith(q)
       const cat = r.item.category
       const cc = catCount[cat] ?? 0
-      if (!isExactish && cc >= 2) continue
+      if (cc >= (isExactish ? 4 : 2)) continue
       catCount[cat] = cc + 1
-      out.push(r.item)
+      // say why it is here: the name that was typed
+      out.push(inAlt && !inName ? { ...r.item, sub: r.item.alt } : r.item)
       if (out.length >= MAX_RESULTS) break
     }
     return out

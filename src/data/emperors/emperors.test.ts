@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { loadEmperors, rulersOf } from '.'
+import { commonName } from './names'
 
 describe('the emperors', async () => {
   const emperors = await loadEmperors()
@@ -18,5 +19,13 @@ describe('the emperors', async () => {
     expect(who(200)).toEqual(['septimius-severus'])
     expect(who(930)).toEqual(['romanos-i'])
     expect(who(950)).toEqual(['constantine-vii'])
+  })
+
+  it('go by the names everybody knows', () => {
+    const names = emperors.map(commonName)
+    for (const n of ['Augustus', 'Caligula', 'Hadrian', 'Philip the Arab', 'Theodosius II'])
+      expect(names).toContain(n)
+    expect(names).toContain('Zoe and Theodora')
+    expect(names.filter((n) => /Augustus .|. Augustus|\d|\(/.test(n))).toEqual([])
   })
 })

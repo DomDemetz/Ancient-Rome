@@ -163,8 +163,10 @@ def main():
                 skipped["settlement node (PlacesLayer)"] += 1
                 continue
             struct_row = resolve_kind(SRC_DARE.get(types[0]))
-            if struct_row is None:
-                skipped["dropped: unmapped dare type"] += 1
+            # a mountain, island or cape is lettering (NatureNames.tsx), unless
+            # another source knows a harbor or a temple by the same name there
+            if struct_row is None and e["kind"] in ("settlement", "other"):
+                skipped["lay of the land (NatureNames)"] += 1
                 continue
         # ── ONE kind resolution (the taxonomy is the only vocabulary) ──
         kind = resolve_kind(e["kind"])

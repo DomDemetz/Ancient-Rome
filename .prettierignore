@@ -23,6 +23,7 @@ src/data/registry/*.json
 src/data/review/*.json
 src/data/unified/*.json
 src/data/buildings/*.json
+src/data/vici/*.json
 
 # built map tiles (scripts/build-water-tiles.py, build-ground-tiles.ts)
 public/ground/

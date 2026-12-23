@@ -1,72 +1,65 @@
+import taxonomyJson from '@/data/taxonomy.json'
+
+const TAXONOMY = taxonomyJson as unknown as {
+  categories: Record<string, { label: string; color: string; fill: string }>
+  kinds: Record<string, { category: SettlementCategory | 'settlement' }>
+  sources: { dare: Record<string, string | null> }
+}
+
+/** What DARE's type codes say, in words. Codes and kinds are matched in
+ *  taxonomy.json; nothing here may disagree with it (settlementStyles.test.ts). */
 export const DARE_TYPE_LABELS: Record<number, string> = {
-  11: 'Major Settlement',
-  12: 'Settlement',
-  13: 'Civitas Capital',
+  11: 'City',
+  12: 'Town or village',
+  13: 'Civitas capital',
   14: 'Villa',
-  15: 'Village',
-  16: 'Road Station',
-  17: 'Legionary Fortress',
+  15: 'Camp',
+  16: 'Road station',
+  17: 'Legionary fortress',
   18: 'Fort',
-  19: 'Farm / Rural',
+  19: 'Oasis',
   21: 'Monastery',
   24: 'Church',
-  31: 'Iron Age Oppidum',
+  31: 'Iron Age oppidum',
   32: 'Tumulus',
-  34: 'Arch / Trophy',
-  35: 'Late Roman Fortification',
-  43: 'Temple',
-  46: 'Bath',
-  47: 'Aqueduct',
+  34: 'Rural settlement',
+  35: 'Fortified hilltop',
+  43: 'Rapids',
+  46: 'Mountain',
+  47: 'Island',
   49: 'Pass',
-  50: 'Mausoleum',
+  50: 'Cape',
   51: 'Bridge',
-  52: 'Dam / Reservoir',
-  53: 'Fortlet / Tower',
-  55: 'Road / Milestone',
-  57: 'Mine / Quarry',
-  58: 'Kiln / Workshop',
+  52: 'Aqueduct',
+  53: 'Fortlet or tower',
+  55: 'Road or milestone',
+  57: 'Mine or quarry',
+  58: 'Workshop',
   61: 'Sanctuary',
   63: 'Cemetery',
   64: 'Monument',
-  66: 'Findspot',
+  66: 'Bath',
   76: 'Lighthouse',
 }
 
-/** DARE types that ARE settlements — the only types PlacesLayer renders.
- *  Every other DARE type is a structure and renders through the entity
- *  atlas (Sites categories); build-entity-atlas.py mirrors this set. */
-export const SETTLEMENT_DARE_TYPES = new Set([11, 12, 13, 15, 31])
+/** Rapids, mountains, islands, capes: not sites but the lay of the land.
+ *  NatureNames letters them on the map. */
+export const NATURE_DARE_TYPES = new Set([43, 46, 47, 50])
 
-/** structural DARE type → siteType slug for SITE_TYPE_TO_LAYER routing
+const dareKinds = Object.entries(TAXONOMY.sources.dare)
+
+/** DARE types that ARE settlements — the only types PlacesLayer renders.
+ *  Every other built thing renders through the entity atlas (Sites
+ *  categories); build-entity-atlas.py reads the same table. */
+export const SETTLEMENT_DARE_TYPES = new Set(
+  dareKinds.filter(([, kind]) => kind === 'settlement').map(([t]) => Number(t)),
+)
+
+/** structural DARE type → kind for SITE_TYPE_TO_LAYER routing
  *  (search selects a node → the matching Sites category toggles on) */
-export const DARE_TYPE_TO_SITE_TYPE: Record<number, string> = {
-  14: 'villa',
-  19: 'farm',
-  16: 'road-station',
-  49: 'pass',
-  51: 'bridge',
-  55: 'road',
-  46: 'bath',
-  47: 'aqueduct',
-  52: 'dam',
-  76: 'lighthouse',
-  17: 'legionary-fortress',
-  18: 'fort',
-  35: 'fortification',
-  53: 'watchtower',
-  21: 'monastery',
-  24: 'church',
-  43: 'temple',
-  61: 'sanctuary',
-  57: 'mine',
-  58: 'workshop',
-  66: 'findspot',
-  32: 'tumulus',
-  34: 'monument',
-  50: 'mausoleum',
-  63: 'cemetery',
-  64: 'monument',
-}
+export const DARE_TYPE_TO_SITE_TYPE: Record<number, string> = Object.fromEntries(
+  dareKinds.filter((d): d is [string, string] => !!d[1] && d[1] !== 'settlement'),
+)
 
 export type SettlementCategory =
   | 'cities'
@@ -77,52 +70,17 @@ export type SettlementCategory =
   | 'production'
   | 'funerary'
 
-export const DARE_TYPE_TO_CATEGORY: Record<number, SettlementCategory> = {
-  11: 'cities',
-  12: 'cities',
-  13: 'cities',
-  15: 'cities',
-  14: 'rural',
-  19: 'rural',
-  17: 'military',
-  18: 'military',
-  53: 'military',
-  16: 'infrastructure',
-  49: 'infrastructure',
-  51: 'infrastructure',
-  55: 'infrastructure',
-  21: 'religious',
-  24: 'religious',
-  61: 'religious',
-  43: 'religious',
-  57: 'production',
-  58: 'production',
-  // 52 is aqueduct infrastructure, not production — every type-52 row in the
-  // data is an aqueduct, spring source, or aqueduct bridge (Jouy-aux-Arches,
-  // Grüner Pütz, Fontaine d'Eure). Audited 2026-07-08.
-  52: 'infrastructure',
-  66: 'production',
-  35: 'military', // Late Roman Fortification
-  46: 'infrastructure', // Bath
-  47: 'infrastructure', // Aqueduct
-  76: 'infrastructure', // Lighthouse
-  32: 'funerary', // Tumulus
-  50: 'funerary', // Mausoleum
-  34: 'funerary', // Arch / Trophy
-  63: 'funerary', // Cemetery
-  64: 'funerary', // Monument
-  31: 'cities', // Iron Age Oppidum → cities
-}
+export const DARE_TYPE_TO_CATEGORY: Record<number, SettlementCategory> = Object.fromEntries(
+  dareKinds
+    .filter((d): d is [string, string] => !!d[1])
+    .map(([t, kind]) => {
+      const { category } = TAXONOMY.kinds[kind]!
+      return [t, category === 'settlement' ? 'cities' : category]
+    }),
+)
 
 // THE palette lives in taxonomy.json — this map derives from it so the
 // legacy settlement categories can never drift from the atlas colors
-import taxonomyJson from '@/data/taxonomy.json'
-const TAX_CATEGORIES = (
-  taxonomyJson as unknown as {
-    categories: Record<string, { label: string; color: string; fill: string }>
-  }
-).categories
-
 export const CATEGORY_STYLES: Record<SettlementCategory, { color: string; label: string }> =
   Object.fromEntries(
     (
@@ -135,7 +93,7 @@ export const CATEGORY_STYLES: Record<SettlementCategory, { color: string; label:
         'production',
         'funerary',
       ] as const
-    ).map((c) => [c, { color: TAX_CATEGORIES[c].fill, label: TAX_CATEGORIES[c].label }]),
+    ).map((c) => [c, { color: TAXONOMY.categories[c].fill, label: TAXONOMY.categories[c].label }]),
   ) as Record<SettlementCategory, { color: string; label: string }>
 
 export const ALL_CATEGORIES: SettlementCategory[] = [

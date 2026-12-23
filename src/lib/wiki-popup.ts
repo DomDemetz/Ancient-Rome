@@ -77,7 +77,7 @@ export function appendWikiTooltip(
   // Source quality indicator — cross-ref is always academic
   if (cr?.sources?.length) {
     if (!opts?.noBadge)
-      wikiHtml += `<span class="map-tooltip-badge map-tooltip-badge--academic">${cr.sources.length} sources</span>`
+      wikiHtml += `<span class="map-tooltip-badge map-tooltip-badge--academic">${cr.sources.length} source${cr.sources.length > 1 ? 's' : ''}</span>`
   } else if (wiki.sourceQuality === 'academic') {
     if (!opts?.noBadge)
       wikiHtml += '<span class="map-tooltip-badge map-tooltip-badge--academic">Academic</span>'
