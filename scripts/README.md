@@ -39,6 +39,7 @@ from a tile service. Rebuild only when a source or the look changes:
 5. `extend-to-sea.py <dir>/water territories`, then `... empires` — lets the borders run
    out under the sea.
    Rerun after `clip-to-land.py` or any change to `territories.json`, then
+   `python3 scripts/correct-territories.py` (Numidia, 31 BC, the Antonine Wall) and
    `npx tsx scripts/pack-shapes.ts`
 
 `route-sea-lanes.py` lays ORBIS's sea lanes on the same water (after `enrich-temporal.ts`);

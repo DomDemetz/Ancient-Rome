@@ -27,16 +27,17 @@ The application code, the narrative/editorial content, and the interface are our
 
 ## Layer-specific data
 
-| Source                                                                            | Layer                  | License                                                         | Attribution                                                       |
-| --------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Itiner-e](https://zenodo.org/records/17122148)                                   | Roman roads (detailed) | **CC-BY-NC 4.0** ⚠️ _non-commercial_                            | Pau de Soto                                                       |
-| [OxREP](https://oxrep.classics.ox.ac.uk/)                                         | Mines, shipwrecks      | OxREP terms _(confirm)_ ⚠️                                      | Oxford Roman Economy Project                                      |
-| DARMC / OxREP                                                                     | Shipwrecks             | **CC-BY-NC-SA 4.0** (DARMC/MAPS) ✅ verified — _non-commercial_ | DARMC, Harvard / OxREP                                            |
-| [Roman-Battles-Droid](https://github.com/rharriso/Roman-Battles-Droid)            | Battles (classical)    | **no explicit license** ⚠️ verified 2026-07-04                  | rharriso — attribution given; plan: re-source from Wikidata (CC0) |
-| [roman-amphitheaters](https://github.com/roman-amphitheaters/roman-amphitheaters) | Amphitheaters          | **Unlicense** (public domain) ✅ verified                       | Sebastian Heath et al.                                            |
-| Sciences-Po cross-verified database                                               | Notable people         | **CC-BY-SA** ⚠️                                                 | Sciences-Po                                                       |
-| [Pelagios / Peripleo / Recogito](https://pelagios.org/)                           | Place gazetteer links  | CC-BY _(confirm)_ ⚠️                                            | Pelagios Network                                                  |
-| [iDAI.gazetteer](https://idai.world/)                                             | Archaeological sites   | DAI terms _(confirm)_ ⚠️                                        | Deutsches Archäologisches Institut                                |
+| Source                                                                            | Layer                  | License                                                         | Attribution                                                                                                                                         |
+| --------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Itiner-e](https://zenodo.org/records/17122148)                                   | Roman roads (detailed) | **CC-BY-NC 4.0** ⚠️ _non-commercial_                            | Pau de Soto                                                                                                                                         |
+| [OxREP](https://oxrep.classics.ox.ac.uk/)                                         | Mines, shipwrecks      | OxREP terms _(confirm)_ ⚠️                                      | Oxford Roman Economy Project                                                                                                                        |
+| [Epigraphic Database Heidelberg](https://edh.ub.uni-heidelberg.de/data)           | Inscriptions           | **CC-BY-SA 4.0** ✅ verified 2026-12-23                         | EDH, Heidelberg Academy of Sciences: counted per place and half century (`ingest-epigraphy.py`). Mostly Latin; Rome and Italy are far from complete |
+| DARMC / OxREP                                                                     | Shipwrecks             | **CC-BY-NC-SA 4.0** (DARMC/MAPS) ✅ verified — _non-commercial_ | DARMC, Harvard / OxREP                                                                                                                              |
+| [Roman-Battles-Droid](https://github.com/rharriso/Roman-Battles-Droid)            | Battles (classical)    | **no explicit license** ⚠️ verified 2026-07-04                  | rharriso — attribution given; plan: re-source from Wikidata (CC0)                                                                                   |
+| [roman-amphitheaters](https://github.com/roman-amphitheaters/roman-amphitheaters) | Amphitheaters          | **Unlicense** (public domain) ✅ verified                       | Sebastian Heath et al.                                                                                                                              |
+| Sciences-Po cross-verified database                                               | Notable people         | **CC-BY-SA** ⚠️                                                 | Sciences-Po                                                                                                                                         |
+| [Pelagios / Peripleo / Recogito](https://pelagios.org/)                           | Place gazetteer links  | CC-BY _(confirm)_ ⚠️                                            | Pelagios Network                                                                                                                                    |
+| [iDAI.gazetteer](https://idai.world/)                                             | Archaeological sites   | DAI terms _(confirm)_ ⚠️                                        | Deutsches Archäologisches Institut                                                                                                                  |
 
 ✅ = license verified 2026-07-01 against the source (or the source's own attribution string).
 ⚠️ = confirm the exact terms before relying on this layer commercially.
@@ -84,6 +85,9 @@ antiquity and dates five periods (archaic to 490 BC, classical to 330, hellenist
   close by that no other state holds (`scripts/extend-to-sea.py`). From 133 BC Rome also
   gets the outer Aegean islands, one island on from the next, and between 30 BC and AD 430,
   when no one else held a Mediterranean shore, those up to 100 km out.
+- **Borders, corrected** (`scripts/correct-territories.py`): Cliopatria counts Numidia, Rome's
+  ally, as Roman from 212 to 198 BC; it leaves out the East in 31 BC because Antony held it;
+  and it holds the line of the Antonine Wall from 154 to 183 instead of 142 to about 162.
 - **Sea lanes**: ORBIS's lanes follow a coarse mesh that crosses headlands and islands. We
   keep ports, corridor and ORBIS's distances and lay the line over water.
 

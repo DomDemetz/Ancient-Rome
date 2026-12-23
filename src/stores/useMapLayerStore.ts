@@ -11,7 +11,7 @@ import type { Battle } from '@/data/battles'
 import type { Emperor } from '@/data/emperors'
 import type { Legion } from '@/data/legions'
 import type { TradeNetwork } from '@/data/trade'
-import type { EpigraphyCluster } from '@/data/epigraphy'
+import type { EpigraphyPlace } from '@/data/epigraphy'
 import type { NotablePerson } from '@/data/people-layer'
 import type { AtlasEntity } from '@/data/entities/atlas'
 import { DATASET_REGISTRY } from '@/data/datasetRegistry'
@@ -235,7 +235,7 @@ export const LAYER_GROUPS: LayerGroup[] = [
       },
       {
         key: 'Epigraphy',
-        label: 'Epigraphy',
+        label: 'Inscriptions',
         activeClass: 'bg-yellow-900/80 border-yellow-700 text-yellow-100 hover:bg-yellow-800/80',
       },
       {
@@ -406,7 +406,7 @@ interface MapLayerState {
   tradeNetworkData: TradeNetwork | null
   tradeNetworkLoading: boolean
   showEpigraphy: boolean
-  epigraphyData: EpigraphyCluster[] | null
+  epigraphyData: EpigraphyPlace[] | null
   epigraphyLoading: boolean
   showNotablePeople: boolean
   notablePeopleData: NotablePerson[] | null
@@ -482,26 +482,24 @@ function makeToggle(
       set({ [showKey]: false, activePreset: 'custom' } as Partial<MapLayerState>)
       return
     }
-    if (data != null) {
-      set({ [showKey]: true, activePreset: 'custom' } as Partial<MapLayerState>)
-      return
-    }
-    if (loading) return
+    // on from the click, not from the arrival of the data: a preset chosen in
+    // between has the last word
+    set({ [showKey]: true, activePreset: 'custom' } as Partial<MapLayerState>)
+    if (data != null || loading) return
 
     set({ [loadingKey]: true } as Partial<MapLayerState>)
     try {
       const result = await loader()
       set({
         [dataKey]: result.data,
-        [showKey]: true,
         [loadingKey]: false,
-        activePreset: 'custom',
         ...result.extra,
       } as Partial<MapLayerState>)
     } catch (err) {
       console.error(`Failed to load ${String(showKey)}:`, err)
       const label = String(showKey).replace('show', '')
       set({
+        [showKey]: false,
         [loadingKey]: false,
         loadError: `Failed to load ${label} layer`,
       } as Partial<MapLayerState>)
@@ -684,8 +682,10 @@ async function loadDatasetInto(
 ): Promise<void> {
   const ds = get().datasetState[dsId]
   if (!ds || ds.data != null || ds.loading) return
+  // `show` is settled now: whoever switches the layer off while its file is on
+  // the way (another preset, a second click) must not find it back on
   set({
-    datasetState: { ...get().datasetState, [dsId]: { ...ds, loading: true } },
+    datasetState: { ...get().datasetState, [dsId]: { ...ds, show, loading: true } },
   } as Partial<MapLayerState>)
   try {
     const { loadAtlasCategory } = await import('@/data/entities/atlas')
@@ -695,7 +695,7 @@ async function loadDatasetInto(
     set({
       datasetState: {
         ...get().datasetState,
-        [dsId]: { show, data, loading: false },
+        [dsId]: { ...get().datasetState[dsId], data, loading: false },
       },
     } as Partial<MapLayerState>)
   } catch (err) {
@@ -703,7 +703,7 @@ async function loadDatasetInto(
     set({
       datasetState: {
         ...get().datasetState,
-        [dsId]: { ...get().datasetState[dsId], loading: false },
+        [dsId]: { ...get().datasetState[dsId], show: false, loading: false },
       },
       loadError: `Failed to load ${dsId} layer`,
     } as Partial<MapLayerState>)
@@ -930,14 +930,13 @@ export const useMapLayerStore = create<MapLayerState & MapLayerActions>((set, ge
       })
       return
     }
-    if (ds.data != null) {
+    if (ds.data != null || ds.loading) {
       set({
         datasetState: { ...get().datasetState, [id]: { ...ds, show: true } },
         activePreset: 'custom',
       })
       return
     }
-    if (ds.loading) return
 
     set({ activePreset: 'custom' })
     await loadDatasetInto(set, get, id, true)
