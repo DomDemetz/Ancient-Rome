@@ -165,6 +165,7 @@ def main():
     dare_type = {p["id"]: (p.get("dare") or {}).get("type")
                  for p in json.load(open(DATA / "places" / "places.json"))}
 
+    ports = json.load(open(DATA / "registry" / "ports.json"))
     by_cat = defaultdict(list)
     source_index = {}
     skipped = Counter()
@@ -256,10 +257,13 @@ def main():
             has_knowledge = bool(
                 any((knowledge.get(k) or {}).get("extract")
                     and knowledge[k].get("descriptionSource") != "record" for k in (e["id"], *cands))
+                or any((cr.get(k) or {}).get("wikidataDescription") for k in cands)
                 or richness(cr.get(detail)) >= 4)
             if detail != e["id"] and richness(cr.get(detail)) > 0:
                 row["d"] = detail
-        row["t"] = 1 if has_knowledge else (2 if not unnamed else 3)
+        # a harbor known only by today's name waits for the closer view
+        nameless = unnamed or (e["id"][5:] in ports and "name" not in ports[e["id"][5:]])
+        row["t"] = 1 if has_knowledge else 3 if nameless else 2
         linkable = [k for k in e["sources"]
                     if not k.startswith(("pleiades#", "dare#", "qid#"))]
         if linkable:

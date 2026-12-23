@@ -25,6 +25,8 @@ echo "════════════════════════�
 # estimatedTemporal…) by id-merge; the rerunnable passes then re-derive the
 # rest. Keep this order — it is what makes the chunks derivable again.
 npx tsx scripts/build-unified-entities.ts
+python3 scripts/check-wrecks.py
+python3 scripts/ports-catalogue.py apply
 python3 scripts/normalize-unified-qids.py
 python3 scripts/enforce-qid-tombstones.py
 python3 scripts/floor-estimated-dates.py

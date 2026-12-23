@@ -27,6 +27,9 @@ export interface WikiEnrichment {
   // Cross-reference data from academic sources (populated by enrich-cross-reference)
   crossRef?: CrossRefEnrichment
 
+  /** from the record's own database: who names a harbor, what a ship carried */
+  facts?: { label: string; value: string; source?: string }[]
+
   // Resolved at merge time — the single best text for display (custom Roman > Pleiades > generic)
   description?: string
   /** curated: written for the atlas (city-texts.json) */

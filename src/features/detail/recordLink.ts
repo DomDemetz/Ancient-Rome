@@ -27,7 +27,8 @@ export function linkFor(key: string): { label: string; url: string } | null {
   }
   if (prefix === 'port')
     return { label: 'Ancient Ports', url: 'https://www.ancientportsantiques.com/' }
-  if (isByHand(key)) return null
+  // the wrecks of our own list have their names and years from there as well
+  if (isByHand(key) && prefix !== 'shipwreck') return null
   if (prefix === 'shipwreck' || prefix === 'mine')
     return { label: 'OxREP', url: 'https://oxrep.classics.ox.ac.uk/databases/' }
   if (prefix === 'amphitheater')

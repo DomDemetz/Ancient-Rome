@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { SLICES, sliceOf } from './src/lib/slice.ts'
@@ -6,6 +6,29 @@ import { SLICES, sliceOf } from './src/lib/slice.ts'
 const STORES: Record<string, string[]> = {
   knowledge: ['knowledge/places-detail.json', 'knowledge/features-detail.json'],
   'cross-reference': ['wiki/cross-reference.json'],
+  sites: [],
+}
+
+const DATA = path.resolve(import.meta.dirname, 'src/data')
+const read = (file: string) => JSON.parse(readFileSync(path.join(DATA, file), 'utf8'))
+
+/** Every site of the map by the ids that its page can have, and the source
+ *  records behind it: what a page opened from a link knows of it. */
+function sites(): Record<string, object> {
+  const out: Record<string, object> = {}
+  const atlas = 'entities/atlas'
+  for (const file of readdirSync(path.join(DATA, atlas))) {
+    if (!file.endsWith('.json') || ['sources.json', 'chunks.json'].includes(file)) continue
+    for (const { i, d, n, k, st, la, lo, s, e, w } of read(`${atlas}/${file}`)) {
+      const site = { n, k, st, la, lo, s, e, w }
+      out[i] = site
+      if (d) out[d] ??= site
+    }
+  }
+  for (const [id, src] of Object.entries<string[]>(read(`${atlas}/sources.json`)))
+    // most sites have one source, which is the id itself
+    out[id] = src.length === 1 && src[0] === id && out[id] ? out[id] : { ...out[id], src }
+  return out
 }
 
 /**
@@ -19,10 +42,8 @@ export function slices(): Plugin {
     let parts = cut.get(store)
     if (!parts) {
       const rows = Array.from({ length: SLICES }, (): Record<string, unknown> => ({}))
-      for (const file of STORES[store]!) {
-        const whole = readFileSync(path.resolve(import.meta.dirname, 'src/data', file), 'utf8')
-        for (const [id, row] of Object.entries(JSON.parse(whole))) rows[sliceOf(id)]![id] = row
-      }
+      for (const whole of store === 'sites' ? [sites()] : STORES[store]!.map(read))
+        for (const [id, row] of Object.entries(whole)) rows[sliceOf(id)]![id] = row
       parts = rows.map((r) => JSON.stringify(r))
       cut.set(store, parts)
     }

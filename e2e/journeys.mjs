@@ -28,6 +28,18 @@ const near = (c, lat, lng, by) => Math.abs(c.lat - lat) < by && Math.abs(c.lng -
 const atRome = (c) => near(c, 41.9, 12.5, 0.6)
 
 const journeys = {
+  // ── links ──────────────────────────────────────────────────────────
+  'a link to a site': async (h) => {
+    await h.goto('/?place=port:apa-djar-zurai-surri-suru-tyr-tyre-tyros-arc-4750')
+    h.ok('has its name', await h.waitForText(/Tyre\s*Major port/))
+    h.ok('who names it', await h.waitForText(/the Amarna letters, Herodotus/))
+    h.ok('and where that is from', await h.waitForText(/Ancient Ports/))
+    // no text, no picture, only the dot on the map: the page still says what it is
+    await h.goto('/?place=vici:vici-22379')
+    h.ok('also one with nothing but a name', await h.waitForText(/Gournia/))
+    h.ok('is not called unnamed', !/Unnamed site|No record|NaN/.test(await h.text()))
+  },
+
   // ── the start ──────────────────────────────────────────────────────
   'start page': async (h) => {
     await h.goto('/')

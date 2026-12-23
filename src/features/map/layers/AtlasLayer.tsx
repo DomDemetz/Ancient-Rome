@@ -7,8 +7,8 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { appendCrossRefTooltip, appendWikiTooltip, buildPopup, esc } from '@/lib/wiki-popup'
 import { useEntityKnowledge } from '@/hooks/useEntityKnowledge'
-import { formatYear } from '@/lib/geo'
-import { approximateNote, approximateStyle } from './approximate'
+import { approximateStyle } from './approximate'
+import { siteCard } from './siteCard'
 import { raiseCities } from './lineOrder'
 import { inWindow } from './temporal'
 import { sampleSites } from './siteSampling'
@@ -27,10 +27,6 @@ import { sampleSites } from './siteSampling'
  * texture still waits for street level.
  */
 const TIER_MIN_ZOOM: Record<1 | 2 | 3, number> = { 1: 0, 2: 0, 3: 10 }
-
-function labelKind(raw: string): string {
-  return raw.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
 
 interface AtlasLayerProps {
   data: AtlasEntity[]
@@ -84,19 +80,7 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
   const openPopup = useCallback(
     (e: AtlasEntity) => {
       // ONE display contract (buildPopup slots) — content varies, structure never
-      const title = e.n || labelKind(e.k)
-      const sub: string[] = []
-      if (e.k && e.k !== 'other') sub.push(labelKind(e.k))
-      if (e.st && e.st !== 'unknown' && e.st !== e.k) sub.push(labelKind(e.st))
-      const details: string[] = []
-      if (e.s != null && e.s !== 0) {
-        details.push(
-          e.e != null && e.e !== 0 && e.e !== e.s
-            ? `${formatYear(e.s)} – ${formatYear(e.e)}`
-            : formatYear(e.s),
-        )
-      }
-      if (e.w) details.push(approximateNote(e.w))
+      const { title, kind, dates, position } = siteCard(e)
       // ONE knowledge lookup (useEntityKnowledge) — no keyspace branching here
       const { entry: kEntry, layerName, key: kKey } = knowledge.resolve(e.i, e.d)
       let bodyHtml: string | undefined
@@ -109,8 +93,8 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
       }
       const html = buildPopup({
         title,
-        sub: sub.join(', '),
-        details,
+        sub: kind,
+        details: [dates, position].filter((d) => d !== undefined),
         source: e.p
           ? [...e.p]
               .map((c) => SOURCE_LABELS[c])

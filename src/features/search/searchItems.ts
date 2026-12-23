@@ -126,7 +126,7 @@ import {
 import { commonName } from '@/data/emperors/names'
 import { CITY_PLANS } from '@/data/city-plans'
 import { natureName } from '@/features/map/layers/placeTooltip'
-import { formatYear } from '@/lib/geo'
+import { formatSpan, formatYear } from '@/lib/geo'
 import type { Entity } from '@/types'
 import { roleOf } from '@/data/people-layer/role'
 import { ENTITY_RECORDS, entityOfRecord } from '@/data/entities/records'
@@ -294,9 +294,7 @@ export function siteItem(s: SiteSearchEntry): SearchItem {
     entry.year = from
     entry.lifespan = [from, s.e ?? s.u ?? 1500]
   }
-  if (s.s != null) {
-    entry.sub = s.e != null ? `${formatYear(s.s)} – ${formatYear(s.e)}` : formatYear(s.s)
-  }
+  entry.sub = formatSpan(s.s, s.e)
   return entry
 }
 
@@ -654,12 +652,8 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
         }
         if (p.startYear !== 0 && !nature) {
           entry.year = p.startYear
-          if (p.endYear !== 0) {
-            entry.lifespan = [p.startYear, p.endYear]
-            entry.sub = `${formatYear(p.startYear)} – ${formatYear(p.endYear)}`
-          } else {
-            entry.sub = formatYear(p.startYear)
-          }
+          if (p.endYear !== 0) entry.lifespan = [p.startYear, p.endYear]
+          entry.sub = formatSpan(p.startYear, p.endYear)
         }
         // Pompeii, Ravenna, Delphi: cities, though no list counts their people
         if (!nature && !structural && p.dare?.major) {

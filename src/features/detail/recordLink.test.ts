@@ -11,17 +11,14 @@ describe('linkFor', () => {
   })
 
   it('names no database for the lists written by hand', () => {
-    for (const key of [
-      'shipwreck:sw-020',
-      'mine:mine-rio-tinto',
-      'mine:quarry-luna',
-      'religion:rel-020',
-    ])
+    for (const key of ['mine:mine-rio-tinto', 'mine:quarry-luna', 'religion:rel-020'])
       expect(linkFor(key)).toBeNull()
   })
 
   it('still names the ones that come from one', () => {
     expect(linkFor('shipwreck:darmc-wreck-465')?.label).toBe('OxREP')
+    // placed by hand, dated by Oxford
+    expect(linkFor('shipwreck:sw-004')?.label).toBe('OxREP')
     expect(linkFor('vici:vici-27418')?.url).toBe('https://vici.org/vici/27418/')
   })
 })

@@ -30,8 +30,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from shapely.geometry import Point, shape
-from shapely.prepared import prep
+import shapely
+from shapely.geometry import shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from atomic_json import dump_atomic
@@ -103,19 +103,35 @@ def snapshots():
         if s["id"] in ("rome", "eastern-empire") and s["status"] == "controlled":
             g = shape(s["boundaries"]["geometry"])
             g = g if g.is_valid else g.buffer(0)
-            out.append((s["year"], prep(g.buffer(0.08))))  # drawn borders are not surveyed ones
-    return sorted(out, key=lambda x: x[0])
+            out.append((s["year"], g.buffer(0.08)))  # drawn borders are not surveyed ones
+    out.sort(key=lambda x: x[0])
+    shapes = [g for _, g in out]
+    shapely.prepare(shapes)
+    return [y for y, _ in out], shapes
 
 
-SNAPS = snapshots()
+YEARS, SHAPES = snapshots()
+
+
+_first_last = {}
+
+
+def look_up(rows):
+    """The first and the last map that has each point inside, for all at once."""
+    points = sorted({(r["lng"], r["lat"]) for r in rows if r["lat"] is not None})
+    xy = shapely.points(points)
+    for year, g in zip(YEARS, SHAPES):
+        for i in shapely.contains(g, xy).nonzero()[0]:
+            _first_last[points[i]] = _first_last.get(points[i], (year,))[0], year
+
+
 _cache = {}
 
 
 def roman_since(lat, lng):
     k = (round(lat, 2), round(lng, 2))
     if k not in _cache:
-        p = Point(lng, lat)
-        y = next((y for y, g in SNAPS if g.contains(p)), None)
+        y = _first_last.get((lng, lat), (None,))[0]
         if lat > 54.9 and -8 < lng < -1:
             y = max(y or 79, 79)  # Agricola; the camps of Severus lie beyond any border
         _cache[k] = y
@@ -158,9 +174,8 @@ _held = {}
 def roman_until(lat, lng):
     k = (round(lat, 2), round(lng, 2))
     if k not in _held:
-        p = Point(lng, lat)
         # beyond every border only Scotland gets here: Severus's army left in 211
-        _held[k] = next((y for y, g in reversed(SNAPS) if g.contains(p)), 211)
+        _held[k] = _first_last.get((lng, lat), (211,))[-1]
     return _held[k]
 
 
@@ -197,11 +212,33 @@ def implied(kind, name, lat, lng, start, end, roman):
     return lo, hi
 
 
+# the opening of each period of the ports catalogue, and the end of its last one
+PORT_FROM = {"Gr": -750, "He": -330, "Ro": -100, "By": 300}
+PORT_TO = {"Li": -30, "Mi": -30, "My": -30, "Pn": -30, "Eg": -30, "Gr": -30, "He": -30, "Ro": HORIZON}
+
+
+def port_window(port):
+    """The catalogue says "Greek" or "Roman", which is no founding year."""
+    periods = port.get("periods", [])
+    if not periods:
+        return None, None
+    lo = None if port.get("from") else PORT_FROM.get(periods[0])
+    if "By" in periods:
+        return lo, None
+    return lo, HORIZON if port.get("authors") else max(PORT_TO[p] for p in periods)
+
+
+# lists written for this atlas: the years are estimates, and are not printed
+GUESSED = ("mine:mine-", "mine:quarry-")
+GUESSED_ENDS = ("religion:rel-",)
+
+
 def places():
     n = Counter()
     for f in ("places", "places-core", "places-detail"):
         p = DATA / "places" / f"{f}.json"
         rows = json.load(open(p))
+        look_up(rows)
         for r in rows:
             kind = DARE.get((r.get("dare") or {}).get("type"))
             if kind in (None, "settlement") or r.get("populations"):
@@ -224,8 +261,10 @@ def entities():
     spec.loader.exec_module(atlas)
     dare = {r["id"]: r["dare"]["type"]
             for r in json.load(open(DATA / "places" / "places.json")) if r.get("dare")}
+    ports = json.load(open(DATA / "registry" / "ports.json"))
     p = DATA / "entities" / "entity-table.json"
     rows = json.load(open(p))
+    look_up(rows)
     n = Counter()
     windows = Counter()
     for e in rows:
@@ -246,10 +285,17 @@ def entities():
             n[kind] += 1
         roman = any(DARE.get(t) in ARMY for t in types)
         lo, hi = implied(kind, e.get("name"), e["lat"], e["lng"], new, e.get("attestedTo"), roman)
+        port = next((ports[k[5:]] for k in e["sources"] if k[5:] in ports and k.startswith("port:")), None)
+        if port and kind in ("port", "lighthouse"):
+            lo, hi = port_window(port)
+        if e["sources"][0].startswith(GUESSED) and len(e["sources"]) == 1:
+            lo, hi = e.pop("attestedFrom", None), e.pop("attestedTo", None)
+        elif e["sources"][0].startswith(GUESSED_ENDS) and len(e["sources"]) == 1:
+            hi = e.pop("attestedTo", None)
         if lo is not None:
             e["impliedFrom"] = lo
             windows[kind, "from"] += 1
-        if hi is not None:
+        if hi is not None and not e.get("attestedTo") and hi > (e.get("attestedFrom") or -9999):
             e["impliedTo"] = hi
             windows[kind, "to"] += 1
     dump_atomic(rows, p, ensure_ascii=False, separators=(",", ":"))

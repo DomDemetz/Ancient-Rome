@@ -26,6 +26,13 @@ export function formatYear(year: number): string {
   return `${year} AD`
 }
 
+/** "43 AD – 410 AD", "from 43 AD", "until 410 AD": as much as a source knows. */
+export function formatSpan(from?: number | null, to?: number | null): string | undefined {
+  if (from && to) return from === to ? formatYear(from) : `${formatYear(from)} – ${formatYear(to)}`
+  if (from) return `from ${formatYear(from)}`
+  return to ? `until ${formatYear(to)}` : undefined
+}
+
 /** The distance between two places, near enough for a walk or a ride. */
 export function kmBetween(
   a: { lat: number; lng: number },

@@ -1,17 +1,24 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import type { AtlasEntity } from '@/data/entities/atlas'
 import type { CrossRefEnrichment, WikiEnrichment } from '@/data/wiki'
 import { sliceOf } from '@/lib/slice'
+
+/** A site as the map has it, and the source records it was joined from. */
+export type Site = Partial<AtlasEntity> & { src?: string[] }
 
 interface Stores {
   /** the full records of the places and of everything else, by id */
   knowledge: WikiEnrichment
   /** what the source databases say, by their own ids ("pleiades:423025") */
   'cross-reference': CrossRefEnrichment
+  /** what the map has under an id, and from which sources */
+  sites: Site
 }
 
 const LISTS = {
   knowledge: () => import('virtual:slices/knowledge'),
   'cross-reference': () => import('virtual:slices/cross-reference'),
+  sites: () => import('virtual:slices/sites'),
 }
 
 const slices = new Map<string, Record<string, unknown>>()

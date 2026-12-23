@@ -11,7 +11,7 @@ function cardOf(btn: HTMLElement): FeatureFallback {
     title: say('title'),
     kind: say('sub'),
     dates: say('detail')
-      ?.match(/(from )?\d+ (BC|AD)[^,]*/)?.[0]
+      ?.match(/((from|until) )?\d+ (BC|AD)[^,]*/)?.[0]
       .trim(),
   }
 }

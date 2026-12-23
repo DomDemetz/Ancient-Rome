@@ -1,9 +1,10 @@
 import { entities } from '@/data'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
-import { useSliced } from '@/hooks/useSliced'
+import { useSliced, type Site } from '@/hooks/useSliced'
+import { siteCard } from '@/features/map/layers/siteCard'
 import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { NODE_KEY } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
@@ -27,13 +28,6 @@ import type { PlaceNode } from '@/data/places'
 // Every variant below is a thin content-mapper feeding DetailShell slots —
 // ONE display contract for the whole panel (see DetailShell's docstring).
 
-/** Who stands behind a text that no database backs. */
-function SourceBadge({ quality }: { quality?: 'academic' | 'sourced' | 'unsourced' }) {
-  if (!quality) return null
-  const label = { academic: 'Academic', sourced: 'Sourced', unsourced: 'Community' }[quality]
-  return <span className="text-ivory-dim">({label.toLowerCase()})</span>
-}
-
 // --- Fact hygiene guards ---
 
 // Wikidata quantities were extracted without their units (SPARQL label
@@ -48,6 +42,9 @@ const inAtlasWindow = (y: number) => y >= -10000 && y <= 1500
 
 /** Facts that the line under a place's name and the map's own dates already say. */
 const SAID = new Set(['Province', 'Modern', 'Attested', 'Until', 'Dates', 'Greek', 'Trade role'])
+
+const siteAt = ({ la, lo }: Site): [number, number] | undefined =>
+  la !== undefined && lo !== undefined ? [la, lo] : undefined
 
 /** What a place's page has beyond the record: its people, what stands around it,
  *  and the stories that pass through. */
@@ -95,6 +92,7 @@ function CrossRefDetailContent({
   name,
   place,
   entityId,
+  more,
   onClose,
 }: {
   /** what the map calls it, so that the page is about what was clicked */
@@ -103,6 +101,8 @@ function CrossRefDetailContent({
   cr: import('@/data/wiki').CrossRefEnrichment
   crKey: string
   entityId?: string | null
+  /** what its own database says of it */
+  more?: DetailFact[]
   onClose: () => void
 }) {
   const clicked = useFeatureDetailStore((s) => s.featureFallback)
@@ -154,6 +154,7 @@ function CrossRefDetailContent({
   if (cr.combatants) facts.push({ label: 'Combatants', value: cr.combatants })
   if (cr.commander) facts.push({ label: 'Commander', value: cr.commander })
   if (cr.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
+  facts.push(...(more ?? []))
   const wd = cr.wdProps
   if (wd) {
     if (wd.inception && inAtlasWindow(wd.inception))
@@ -238,7 +239,7 @@ function CrossRefDetailContent({
           {dareId && <DetailLink href={`https://dare.ht.lu.se/places/${dareId}`} label="DARE" />}
           {/* per-record links from the entity's merged sources (vici.org etc.) */}
           <RecordSourceLinks
-            lookupKeys={[crKey]}
+            id={crKey}
             skipUrls={[
               ...(cr.qid ? [`https://www.wikidata.org/wiki/${cr.qid}`] : []),
               ...(pid ? [`https://pleiades.stoa.org/places/${pid}`] : []),
@@ -389,7 +390,7 @@ function WikiDetailContent({
   featureEntityId: string | null
 }) {
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
-  const fb = useFeatureDetailStore((s) => s.featureFallback)
+  const told = useFeatureDetailStore((s) => s.featureFallback)
   // these have a page of their own, further down
   const special = ['empires', 'people', 'emperors'].includes(featureLayer)
   const isRecord = featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
@@ -397,7 +398,17 @@ function WikiDetailContent({
     special || isRecord ? null : featureLayer === 'cities' ? 'settlements' : featureLayer
   const lookup = useWikiEnrichment(wikiLayer)
   const record = useSliced('knowledge', isRecord ? featureId : null)
+  const site = useSliced('sites', isRecord ? featureId : null)
   const place = usePlaceNode(featureId)
+  // a click on the map or in the search says what was opened; a link names it only
+  const linked = useMemo(
+    () => (site?.k ? { ...siteCard({ ...site, k: site.k }), at: siteAt(site) } : null),
+    [site],
+  )
+  const fb = told ?? linked
+  useEffect(() => {
+    if (!told && linked) useFeatureDetailStore.setState({ featureFallback: linked })
+  }, [told, linked])
   const onMap = useTimelineStore((s) => place && displayName(place, s.currentYear))
   const entityId = featureEntityId ?? entityOfRecord(featureId)
   // Colosseum, where the record says Amphitheatrum Flavium
@@ -405,7 +416,9 @@ function WikiDetailContent({
   // what the map already knows of the place, while its full record is on the way
   const quick = useWikiEnrichment(place ? 'knowledge-places' : null)
   const known = place && quick?.[place.id]
-  const loading = isRecord ? record === undefined : wikiLayer !== null && lookup === null
+  const loading = isRecord
+    ? record === undefined || (!fb && site === undefined)
+    : wikiLayer !== null && lookup === null
   const wiki = (isRecord ? record : lookup?.[featureId]) ?? known ?? null
   // without a text, what the source databases say of it
   const bare = !special && !loading && !wiki?.extract
@@ -437,6 +450,7 @@ function WikiDetailContent({
           place={place}
           crKey={featureId}
           entityId={entityId}
+          more={wiki?.facts}
           onClose={closeFeature}
         />
       )
@@ -452,9 +466,9 @@ function WikiDetailContent({
             place ? placeLine(place, name) : [fb?.kind, fb?.dates].filter(Boolean).join(', ')
           }
           more={place && <PlaceMore place={place} title={name} />}
-          facts={place && placeFacts(place)}
+          facts={[...(place ? placeFacts(place) : []), ...(wiki?.facts ?? [])]}
           onClose={closeFeature}
-          links={<RecordSourceLinks lookupKeys={[featureId]} />}
+          links={<RecordSourceLinks id={featureId} />}
         />
       )
     }
@@ -499,6 +513,7 @@ function WikiDetailContent({
   if (cr?.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
   if (cr?.tradeRole) facts.push({ label: 'Trade role', value: cr.tradeRole, source: 'ORBIS' })
   if (cr?.buildingType) facts.push({ label: 'Type', value: cr.buildingType, source: 'Pleiades' })
+  facts.push(...(wiki.facts ?? []))
   // Wikidata supplement — only sourced claims not already covered by cross-ref
   if (s?.materials?.length && !cr) facts.push({ label: 'Material', value: s.materials.join(', ') })
   if (s?.architect) facts.push({ label: 'Architect', value: s.architect })
@@ -608,41 +623,8 @@ function WikiDetailContent({
     </>
   )
 
-  // slot 6 extra — ancient text citations + Wikipedia resolution metadata
-  const sourcesExtra = (
-    <>
-      {s?.describedIn && s.describedIn.length > 0 && (
-        <div>
-          <h4 className="mb-1 text-ivory-dim">Described in</h4>
-          <ul className="space-y-1 text-ivory-soft">
-            {s.describedIn.map((src) => (
-              <li key={`${src.title}${src.passage}`}>
-                <cite>{src.title}</cite>
-                {src.author && `, ${src.author}`}
-                {src.passage && ` (${src.passage})`}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-ivory-soft">
-        <dt className="text-ivory-dim">Article found by</dt>
-        <dd>{wiki.resolvedVia}</dd>
-        <dt className="text-ivory-dim">Certainty of the match</dt>
-        <dd>{(wiki.confidence * 100).toFixed(0)}%</dd>
-        {wiki.romanRelevance != null && (
-          <>
-            <dt className="text-ivory-dim">Of it about Roman times</dt>
-            <dd>{(wiki.romanRelevance * 100).toFixed(0)}%</dd>
-          </>
-        )}
-      </dl>
-    </>
-  )
-
   return (
     <DetailShell
-      badge={!cr?.sources?.length && <SourceBadge quality={wiki.sourceQuality} />}
       onClose={closeFeature}
       hero={
         heroImage
@@ -666,16 +648,18 @@ function WikiDetailContent({
       body={body}
       more={place && <PlaceMore place={place} title={title} />}
       facts={place ? [...placeFacts(place), ...facts.filter((f) => !SAID.has(f.label))] : facts}
-      sources={{ chips: cr?.sources, extra: sourcesExtra }}
+      sources={{ chips: cr?.sources }}
       links={
         <>
           {wikipediaUrl && <DetailLink href={wikipediaUrl} label="Wikipedia" />}
           {wiki.wikidataUrl && <DetailLink href={wiki.wikidataUrl} label="Wikidata" />}
           {/* per-record provenance links (vici.org page, Pleiades place, ...) */}
-          <RecordSourceLinks
-            lookupKeys={[featureId]}
-            skipUrls={wiki.wikidataUrl ? [wiki.wikidataUrl] : []}
-          />
+          <RecordSourceLinks id={featureId} skipUrls={wiki.wikidataUrl ? [wiki.wikidataUrl] : []} />
+          {written && (
+            <span className="basis-full text-sm text-ivory-dim">
+              The text was written for this atlas.
+            </span>
+          )}
         </>
       }
       connectionsEntityId={entityId}

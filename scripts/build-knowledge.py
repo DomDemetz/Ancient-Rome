@@ -30,6 +30,7 @@ from atomic_json import dump_atomic
 import articles
 import pictures
 import prose
+from ports import REMAINS
 
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "src", "data")
@@ -137,7 +138,7 @@ for path in sorted(glob.glob(os.path.join(BASE, "unified", "*.json"))):
                 entry["description"], entry["descriptionSource"] = pleiades, "pleiades"
             elif rex or ex:
                 entry["description"], entry["descriptionSource"] = rex or ex, "generic"
-        if tname not in ("battle", "port") and says_something(e.get("description"), e.get("name")):
+        if tname != "battle" and says_something(e.get("description"), e.get("name")):
             own_text[uid] = e["description"].strip()
         if entry:
             if uid in join:
@@ -196,6 +197,29 @@ for k, fix in articles.load().items():
     if fix.get("article") or k in store:
         articles.clean_entry(store.setdefault(k, {"sources": []}), fix)
 
+# ---- Wikidata's labels ----
+# "cultural property in Borrenes, Spain" is no text about the gold mine of Las
+# Médulas, and some labels are of the thing next to it. The record's own sentence
+# goes first; without one the label is a sentence, or nothing
+for uid, e in (*k_places.items(), *k_feat.items()):
+    cr = e.get("crossRef") or {}
+    labels = [cr.get(f) for f in ("wikidataDescription", "description") if cr.get(f)]
+    if e.get("extract") in labels:
+        if uid in own_text and own_text[uid] not in labels:
+            del e["extract"]
+        else:
+            e["extract"] = prose.label(e["extract"])
+        if not e.get("extract"):
+            for f in ("extract", "description", "descriptionSource"):
+                e.pop(f, None)
+    if labels:
+        e["crossRef"] = cr = dict(cr)
+        for f in ("wikidataDescription", "description"):
+            if cr.get(f) and cr[f][0].islower():
+                cr[f] = prose.label(cr[f])
+                if not cr[f]:
+                    del cr[f]
+
 # ---- the record's own sentence, where no article has one ----
 # a card with a name and two dates left the reader alone with it
 for uid, text in own_text.items():
@@ -247,6 +271,40 @@ for pid, text in W("city-texts.json").items():
     e.pop("wrongArticle", None)
     e.update(extract=text, romanEraExtract=text, description=text,
              descriptionSource="curated", romanRelevance=1)
+
+# ---- what a port's or a wreck's own database says of it ----
+# who names the harbor and what is left of it, what the ship carried. The page
+# lists it (WikiDetailPanel); a harbor that is one with its town says it there
+ports = json.load(open(os.path.join(BASE, "registry", "ports.json")))
+wrecks = {e["id"]: e for e in json.load(open(os.path.join(BASE, "unified", "shipwreck.json")))}
+CARGO = {"amphora": "amphorae", "stone": "building stone"}
+
+
+def facts_of(key):
+    kind, _, bare = key.partition(":")
+    if kind == "port" and bare in ports:
+        source, p = "de Graauw, Ancient Ports", ports[bare]
+        said = {"Named by": ", ".join(p.get("authors", ())),
+                "Harbor works": ", ".join(REMAINS[r] for r in p.get("remains", ()))}
+    elif key in wrecks:
+        source, w = "OxREP", wrecks[key]
+        cargo, depth = w.get("subtype"), w["props"].get("depth")
+        said = {"Cargo": CARGO.get(cargo, cargo), "Depth": depth and f"{depth:g} m"}
+    else:
+        return []
+    return [{"label": k, "value": v, "source": source} for k, v in said.items() if v]
+
+
+for e in (*k_places.values(), *k_feat.values()):
+    e.pop("facts", None)
+for row in json.load(open(os.path.join(BASE, "entities", "entity-table.json"))):
+    facts = next(filter(None, map(facts_of, row["sources"])), None)
+    if not facts:
+        continue
+    nodes = [k[6:] for k in row["sources"] if k.startswith("place:") and k[6:] in node_ids]
+    for store, key in ((k_places, n) for n in nodes) if nodes else ((k_feat, k) for k in {row["id"], *(
+            k for k in row["sources"] if k.startswith(("port:", "shipwreck:")))}):
+        store.setdefault(key, {"sources": []})["facts"] = facts
 
 # ---- is the text about antiquity at all ----
 # romanRelevance counts words, and counted Motya, the Verona Arena and the

@@ -17,6 +17,7 @@ of this table as consumers migrate (see docs/ENTITY-MODEL.md).
 
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys as _sys, os as _os
@@ -170,6 +171,23 @@ def same_monument(a, b, sources):
     if ra.get("lat") is None or rb.get("lat") is None:
         return False
     return abs(ra["lat"] - rb["lat"]) < 0.003 and abs(ra["lng"] - rb["lng"]) < 0.004
+
+
+def towns_name_first(entities):
+    """The catalogue's names of a harbor in the order Djar, Zurai, Surri, Suru,
+    Tyr, Tyre: the first is its title, so that the one of its town goes there."""
+    letters = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s).lower())
+    towns = [p for p in json.load(open(DATA / "places" / "places.json"))
+             if p.get("populations") or (p.get("dare") or {}).get("major")]
+    for e in entities:
+        names = [n.strip() for n in (e["name"] or "").split(",")]
+        if len(names) == 1 or names[0] == "Rhodes" or not any(k.startswith("port:") for k in e["sources"]):
+            continue
+        spelled = {letters(n) for n in names}
+        near = [(d, p["name"]) for p in towns if letters(p["name"]) in spelled
+                and (d := abs(p["lat"] - e["lat"]) + abs(p["lng"] - e["lng"])) < 0.05]
+        if near and letters(min(near)[1]) != letters(names[0]):
+            e["name"] = ", ".join([min(near)[1], *names])
 
 
 def main():
@@ -498,7 +516,10 @@ def main():
         # period-placeholder years (-600 etc.); they only count when no
         # other source dates the entity (Circus Maximus s=-550 must not
         # widen onto the -600 sentinel and lose its monument label)
-        date_keys = [k for k in keys if not k.startswith("vici:")] or keys
+        # nor is the founding of a harbor that of the temple above it
+        date_keys = [k for k in keys if not k.startswith("vici:")
+                     and (kind in ("port", "settlement") or not k.startswith("port:"))] or [
+                         k for k in keys if not k.startswith("port:")]
         starts = [sources[k]["rec"].get("startYear") or
                   sources[k]["rec"].get("attestedFrom") for k in date_keys]
         ends = [sources[k]["rec"].get("endYear") or
@@ -528,6 +549,17 @@ def main():
                 e["qid"] = bf[e["id"]]
                 adopted += 1
         print(f"geo-index QID backfill: {adopted} adopted")
+
+    # a harbor without an ancient name goes by the place of today. Only now:
+    # as names for the matching above, these joined forts and tombs with it
+    ports = json.load(open(DATA / "registry" / "ports.json"))
+    for e in entities:
+        if (e["name"] or "").startswith("Port at "):
+            now = next((ports[k[5:]].get("modern") for k in e["sources"] if k[5:] in ports), None)
+            if now:
+                now = now.split(",")[0].strip("? ")
+                e["name"] = now[:1].upper() + now[1:]
+    towns_name_first(entities)
 
     entities.sort(key=lambda e: e["id"])
     outdir = DATA / "entities"

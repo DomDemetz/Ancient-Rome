@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { X, ChevronDown, ExternalLink } from 'lucide-react'
+import { X, ExternalLink } from 'lucide-react'
 import { connections } from '@/data'
 import { filePage, wide } from '@/lib/picture'
 import { cn } from '@/lib/utils'
@@ -121,8 +121,6 @@ function Picture({ url, alt, caption, license, portrait }: Hero) {
 }
 
 export interface DetailShellProps {
-  /** how well the record is attested, beside the sources */
-  badge?: ReactNode
   onClose: () => void
   hero?: Hero | null
   title: string
@@ -133,8 +131,8 @@ export interface DetailShellProps {
   body?: ReactNode
   more?: ReactNode
   facts?: DetailFact[]
-  /** source-name chips + optional extra evidence content */
-  sources?: { chips?: string[]; extra?: ReactNode } | null
+  /** the names of the source databases */
+  sources?: { chips?: string[] } | null
   /** external links (DetailLink / RecordSourceLinks nodes) */
   links?: ReactNode
   /** entity id for ConnectionList */
@@ -142,7 +140,6 @@ export interface DetailShellProps {
 }
 
 export function DetailShell({
-  badge,
   onClose,
   hero,
   title,
@@ -155,7 +152,6 @@ export function DetailShell({
   links,
   connectionsEntityId,
 }: DetailShellProps) {
-  const [sourcesOpen, setSourcesOpen] = useState(false)
   const chips = sources?.chips ?? []
 
   return (
@@ -200,29 +196,12 @@ export function DetailShell({
           <ConnectionList entityId={connectionsEntityId} connections={connections} />
         )}
 
-        {(links || chips.length > 0 || sources?.extra) && (
+        {(links || chips.length > 0) && (
           <Section title="Sources">
             {chips.length > 0 && (
-              <p className="mb-3 text-[15px] text-ivory-soft">
-                {chips.join(', ')} {badge}
-              </p>
+              <p className="mb-3 text-[15px] text-ivory-soft">{chips.join(', ')}</p>
             )}
             {links && <div className="flex flex-wrap gap-2">{links}</div>}
-            {sources?.extra && (
-              <div className="mt-3">
-                <button
-                  onClick={() => setSourcesOpen(!sourcesOpen)}
-                  aria-expanded={sourcesOpen}
-                  className="flex items-center gap-1.5 py-1 text-sm text-ivory-dim transition-colors hover:text-ivory"
-                >
-                  How this record was put together
-                  <ChevronDown
-                    className={`size-4 transition-transform ${sourcesOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {sourcesOpen && <div className="mt-2 space-y-4 text-sm">{sources.extra}</div>}
-              </div>
-            )}
           </Section>
         )}
       </div>

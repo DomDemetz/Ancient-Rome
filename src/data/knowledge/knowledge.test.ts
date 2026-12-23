@@ -310,6 +310,6 @@ describe('knowledge/features.json', () => {
       (w) => w.id.startsWith('shipwreck:sw-') && w.description && !features[w.id]?.extract,
     )
     expect(silent.map((w) => w.id)).toEqual([])
-    expect(features['shipwreck:sw-020']?.descriptionSource).toBe('record')
+    expect(features['shipwreck:sw-004']?.descriptionSource).toBe('record')
   })
 })

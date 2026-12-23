@@ -87,6 +87,25 @@ def first_sentence(text):
     return text
 
 
+NO_LABEL = re.compile(r"^(wikimedia|war memorial|protected area|building phasing|cultural (property|heritage))", re.I)
+OF_TODAY = re.compile(
+    r"^(human settlement|(italian |spanish |urban )?municipality|commune|comune|village|town|city|district|quarter|"
+    r"locality|suburb|neighbou?rhood|hamlet|frazione|urban zone|seaside resort|spa town)\b"
+    r"(?!.*\b(ancient|roman|former|ruined|classical|antiquity)\b)", re.I)
+
+
+def label(text):
+    """Wikidata's description as a sentence: "municipality in Tyrol, Austria" is
+    what an ancient town has become. "" where it says nothing."""
+    text = (text or "").strip()
+    if not text or NO_LABEL.match(text):
+        return ""
+    if OF_TODAY.match(text):
+        text = f"Today {'an' if text[0].lower() in 'aiou' and not text.lower().startswith('urb') else 'a'} {text}"
+    text = text[0].upper() + text[1:]
+    return text if text[-1] in ".!?" else text + "."
+
+
 # the shorthand of the ports catalogue
 PORT_WORDS = (
     (r"\bR (?=[A-Z])", "the river "),
