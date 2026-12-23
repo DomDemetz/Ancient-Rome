@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 #: south, west, north, east
-BOXES = {"rome": (41.84, 12.42, 41.95, 12.555)}
+BOXES = {"rome": (41.84, 12.42, 41.95, 12.555), "constantinople": (40.97, 28.89, 41.06, 29.03)}
 
 PARTS = {
     "": """nwr[historic]; nwr[ruins]; wr[building=ruins]; wr[site_type]; wr[archaeological_site]; wr["historic:civilization"];
@@ -47,8 +47,9 @@ for part, what in PARTS.items():
     (out / f"{city}{part}.json").write_text(json.dumps(found))
     print(f"{city}{part}.json: {len(found['elements']):,} elements")
 
-table = (Path(__file__).parent / f"{city}.py").read_text()
-titles = sorted(set(re.findall(r'(?:wp=|\), )"([^"]+)"', table)))
+table = Path(__file__).parent / f"{city}.py"
+table = table.read_text() if table.exists() else ""
+titles = sorted({a or b for a, b in re.findall(r'wp="([^"]+)"|\), "([^".]+)"\),', table)})
 articles = {}
 for i in range(0, len(titles), 50):
     ask = dict(action="query", format="json", redirects=1, prop="pageprops", ppprop="wikibase_item", titles="|".join(titles[i:i + 50]))

@@ -21,9 +21,12 @@ export type PlanKind =
   | 'gate'
   | 'bridge'
   | 'water'
+  | 'harbor'
+  | 'cistern'
   | 'hill'
   | 'wall'
   | 'aqueduct'
+  | 'chain'
   | 'street'
 
 export interface PlanFeature {
@@ -57,9 +60,11 @@ export interface CityPlan {
   /** inside, the plan's streets replace the long-distance roads */
   frame: Array<[lng: number, lat: number]>
   river: Polygon | MultiPolygon | null
+  /** the old shore and a strip of sea along it, over the map's coarser coast */
+  sea?: { shore: LineString; area: Polygon | MultiPolygon }
   /** how far the houses reached, roughly */
   settled: Array<{ from: number; to: number; geometry: Polygon | MultiPolygon }>
-  labels: Array<[name: string, lng: number, lat: number, from: number]>
+  labels: Array<[name: string, lng: number, lat: number, from: number, to?: number]>
   features: PlanFeature[]
 }
 
@@ -82,6 +87,14 @@ export const CITY_PLANS: Array<{
     years: [-1000, 1453],
     nodes: ['pl-423025', 'wd-Q18287233'],
     load: () => import('./rome.json?raw'),
+  },
+  {
+    id: 'constantinople',
+    box: [40.98, 28.905, 41.045, 29.0],
+    view: [41.0135, 28.953, 14],
+    years: [-657, 1453],
+    nodes: ['pl-520998', 'pl-77402394', 'pl-520985'],
+    load: () => import('./constantinople.json?raw'),
   },
 ]
 

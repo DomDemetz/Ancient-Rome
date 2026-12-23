@@ -62,6 +62,7 @@ class Plan:
         self.kx, self.ky = 111320 * math.cos(math.radians(center[1])), 110950
         self.features, self.labels, self.extent, self.frame = [], [], [], None
         self.major = ()  # names shown first
+        self.sea = None
         self.elements, self.streets = {}, []
         for part in ("", "-streets", "-water"):
             for e in json.loads((Path(sys.argv[1]) / f"{id}{part}.json").read_text())["elements"]:
@@ -108,6 +109,19 @@ class Plan:
         """Every river surface in the extract."""
         ids = [i for i, e in self.elements.items() if (e.get("tags") or {}).get("water") == "river"]
         return self.osm(*ids)
+
+    def coast(self, *parts):
+        """The old shore as (points, out), land on its left, and the sea `out`
+        meters off it: laid over the map's own coast, which is coarser and has
+        today's landfill."""
+        paths = [(LineString([self.meters(*c) for c in points]), out) for points, out in parts]
+        shore = LineString([c for path, _ in paths for c in path.coords])
+        self.sea = shore, unary_union([path.buffer(-out, single_sided=True) for path, out in paths])
+
+    def inland(self, points, meters):
+        """The same line, moved to its left."""
+        way = LineString([self.meters(*c) for c in points]).parallel_offset(meters, "left", join_style="mitre")
+        return [self.degrees(*c) for c in (max(way.geoms, key=lambda g: g.length) if way.geom_type.startswith("Multi") else way).coords]
 
     def trace(self, names, reach, points, streets=False):
         """The way through `points` (degrees), pulled onto the mapped pieces with
@@ -182,8 +196,8 @@ class Plan:
             ruin = NEVER  # it was still in use when it went
         self.features.append((name, latin, kind, start, ruin, end, wp, text, shape))
 
-    def label(self, name, lon, lat, start):
-        self.labels.append([name, lon, lat, start])
+    def label(self, name, lon, lat, start, end=None):
+        self.labels.append([name, lon, lat, start] + ([end] if end else []))
 
     def settled(self, start, end, *rings):
         """Where houses stood in these years: rings of points in degrees."""
@@ -237,6 +251,7 @@ class Plan:
             "years": self.years,
             "frame": self.frame,
             "river": river and self._json(river.g, 1),
+            **({"sea": {"shore": self._json(self.sea[0], 1), "area": self._json(self.sea[1], 1)}} if self.sea else {}),
             "settled": [{"from": a, "to": b, "geometry": self._json(g, 4)} for a, b, g in self.extent],
             "labels": self.labels,
             "features": out,

@@ -62,14 +62,16 @@ networks by the year their land became Roman; rerun it after a change to `territ
 
 ## City plans (`src/data/city-plans/`)
 
-`city-plans/rome.py` is a table: what stood in Rome, from when to when, with a line about each.
+`city-plans/rome.py` and `constantinople.py` are tables: what stood in the city, from when to when,
+with a line about each.
 Outlines are the surveyed remains in OpenStreetMap, or drawn from published dimensions where
 nothing is left (`rect`, `ellipse`, `theater`…; the app says which). `plan.py` holds the tools.
 
     python3 scripts/city-plans/fetch.py rome <dir>    # OpenStreetMap and article ids, ~30 MB
     python3 scripts/city-plans/rome.py <dir>          # needs shapely
 
-A new city: a box in `fetch.py`, its own table, an entry in `src/data/city-plans/index.ts`.
+A new city: a box in `fetch.py`, its own table, an entry in `src/data/city-plans/index.ts`, and
+a few dated facts in `city-plans.test.ts`. Where the shore has moved, `coast` draws the old one.
 
 ## Ingest tools (`ingest-*`, `generate-*`, `process-*`)
 

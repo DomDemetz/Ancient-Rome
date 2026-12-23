@@ -13,6 +13,27 @@ function flat(c: unknown): number[][] {
   return typeof (c as number[])[0] === 'number' ? [c as number[]] : (c as unknown[]).flatMap(flat)
 }
 
+const FACTS: Record<string, Array<[year: number, there: string[], not: string[]]>> = {
+  rome: [
+    [-600, ['Roman Forum'], ['Servian Wall', 'Colosseum']],
+    [-300, ['Servian Wall', 'Via Appia', 'Circus Maximus'], ['Theater of Pompey']],
+    [-40, ['Theater of Pompey', 'Forum of Caesar'], ['Pantheon', 'Forum of Augustus']],
+    [66, ["Nero's lake"], ['Colosseum', 'Baths of Titus']],
+    [90, ['Colosseum', 'Stadium of Domitian'], ["Nero's lake", 'Forum of Trajan']],
+    [130, ['Pantheon', "Trajan's Column"], ['Aurelian Walls', 'Baths of Caracalla']],
+    [320, ['Aurelian Walls', 'Baths of Diocletian'], ['Camp of the Praetorians']],
+    [1000, ['Pantheon', "St Peter's", 'Leonine Wall'], ['Colosseum', 'Circus Maximus']],
+  ],
+  constantinople: [
+    [-300, ['Wall of Byzantium'], ['Hippodrome', 'Great Palace']],
+    [340, ['Hippodrome', 'Wall of Constantine', 'Forum of Constantine'], ['Theodosian Walls']],
+    [500, ['Theodosian Walls', 'The Great Church'], ['Hagia Sophia', 'Wall of Constantine']],
+    [600, ['Hagia Sophia', 'Basilica Cistern', 'Great Palace'], ['The Great Church']],
+    [1100, ['Palace of Blachernae', 'Holy Apostles', 'Harbor chain'], ['Galata Tower']],
+    [1400, ['Hagia Sophia', 'Galata Tower', 'Theodosian Walls'], ['Hippodrome', 'Great Palace']],
+  ],
+}
+
 describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) => {
   const plan: CityPlan = JSON.parse(readFileSync(join(__dirname, `${id}.json`), 'utf8'))
   /** what stood in a year, in use */
@@ -20,6 +41,11 @@ describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) =>
     plan.features
       .filter((f) => f.from <= year && year < Math.min(f.to ?? Infinity, f.ruin ?? Infinity))
       .map((f) => f.name)
+
+  /** walls and streets may come in pieces */
+  const lines = new Set(
+    plan.features.filter((f) => f.geometry.type === 'LineString').map((f) => f.name),
+  )
 
   it('keeps every date in order', () => {
     for (const f of plan.features) {
@@ -51,27 +77,16 @@ describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) =>
 
   it('names nothing twice in the same year', () => {
     for (const year of [-600, -300, -50, 14, 80, 130, 220, 320, 500, 800, 1200, 1450]) {
-      const names = standing(year).filter((n) => !/^(Via|Aqua|Aurelian|Servian)/.test(n))
+      const names = standing(year).filter((n) => !lines.has(n))
       expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
     }
   })
 
-  if (id === 'rome')
-    it('has Rome as it was', () => {
-      const facts: Array<[year: number, there: string[], not: string[]]> = [
-        [-600, ['Roman Forum'], ['Servian Wall', 'Colosseum']],
-        [-300, ['Servian Wall', 'Via Appia', 'Circus Maximus'], ['Theater of Pompey']],
-        [-40, ['Theater of Pompey', 'Forum of Caesar'], ['Pantheon', 'Forum of Augustus']],
-        [66, ["Nero's lake"], ['Colosseum', 'Baths of Titus']],
-        [90, ['Colosseum', 'Stadium of Domitian'], ["Nero's lake", 'Forum of Trajan']],
-        [130, ['Pantheon', "Trajan's Column"], ['Aurelian Walls', 'Baths of Caracalla']],
-        [320, ['Aurelian Walls', 'Baths of Diocletian'], ['Camp of the Praetorians']],
-        [1000, ['Pantheon', "St Peter's", 'Leonine Wall'], ['Colosseum', 'Circus Maximus']],
-      ]
-      for (const [year, there, not] of facts) {
-        const now = standing(year)
-        for (const n of there) expect(now, `${year}`).toContain(n)
-        for (const n of not) expect(now, `${year}`).not.toContain(n)
-      }
-    })
+  it('has the city as it was', () => {
+    for (const [year, there, not] of FACTS[id]!) {
+      const now = standing(year)
+      for (const n of there) expect(now, `${year}`).toContain(n)
+      for (const n of not) expect(now, `${year}`).not.toContain(n)
+    }
+  })
 })

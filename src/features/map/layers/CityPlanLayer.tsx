@@ -38,15 +38,18 @@ const KIND: Record<PlanKind, [word: string, color: string]> = {
   gate: ['Gate', '#f3e6c4'],
   bridge: ['Bridge', '#dccba6'],
   water: ['Water', GROUND.river],
+  harbor: ['Harbor', GROUND.sea],
+  cistern: ['Cistern', '#7396a3'],
   hill: ['Hill', '#b09a72'],
   wall: ['City wall', INK],
   aqueduct: ['Aqueduct', '#8fc0d8'],
   street: ['Street', '#efd9a2'],
+  chain: ['Harbor chain', '#e8dcc0'],
 }
 /** what lies under everything else, however small */
-const FLAT = new Set<PlanKind>(['garden', 'square', 'water', 'hill', 'camp'])
-const LINES = new Set<PlanKind>(['street', 'aqueduct', 'wall'])
-const ORDER: PlanKind[] = ['street', 'aqueduct', 'wall', 'bridge', 'gate']
+const FLAT = new Set<PlanKind>(['garden', 'square', 'water', 'harbor', 'hill', 'camp'])
+const LINES = new Set<PlanKind>(['street', 'aqueduct', 'wall', 'chain'])
+const ORDER: PlanKind[] = ['street', 'aqueduct', 'chain', 'wall', 'bridge', 'gate']
 
 const inRuins = (f: PlanFeature, year: number) => f.ruin != null && year >= f.ruin
 
@@ -55,6 +58,10 @@ function styleOf(f: PlanFeature, year: number, zoom: number): L.PathOptions {
   const ruin = inRuins(f, year)
   const near = 2 ** Math.max(0, Math.min(2, (zoom - 13) / 1.6))
   if (f.kind === 'street') return { color, weight: 1.1 * near, opacity: 0.75, fill: false }
+  if (f.kind === 'chain')
+    return { color, weight: 1.6 * near, opacity: 0.9, dashArray: '1 5', fill: false }
+  if (f.kind === 'harbor')
+    return { color: GROUND.coast, weight: 0.8, fillColor: color, fillOpacity: 1 }
   if (f.kind === 'aqueduct')
     return {
       color,
@@ -94,7 +101,7 @@ function popupOf(f: PlanFeature, year: number): string {
     bodyHtml:
       (f.text ? `<div class="map-tooltip-text">${esc(f.text)}</div>` : '') +
       (f.drawn
-        ? '<div class="map-tooltip-fact">Outline drawn from published measurements</div>'
+        ? '<div class="map-tooltip-fact">Outline approximate, drawn from published descriptions</div>'
         : '') +
       (!f.record && f.wp
         ? `<a class="map-tooltip-more" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(f.wp.replaceAll(' ', '_'))}">Wikipedia</a>`
@@ -160,8 +167,8 @@ function namesFor(
     )
   buildings.filter((b) => b.f.major && zoom >= 13).forEach(building)
   if (zoom >= 13 && zoom <= 16)
-    for (const [text, lng, lat, from] of plan.labels)
-      if (year >= from)
+    for (const [text, lng, lat, from, to = Infinity] of plan.labels)
+      if (year >= from && year < to)
         put(
           { key: text, text, at: [lng, lat], css: 'plan-label plan-label--hill', angle: 0 },
           text.length * 6.2,
@@ -205,7 +212,7 @@ export function CityPlanLayer() {
   const canvas = useMemo(() => {
     if (!map.getPane(PANE)) {
       const pane = map.createPane(PANE)
-      pane.style.zIndex = '255'
+      pane.style.zIndex = '256' // over the map's own water (255): the plan draws its own
       pane.style.pointerEvents = 'none'
     }
     return L.canvas({ pane: PANE, padding: 0.3 })
@@ -226,6 +233,12 @@ export function CityPlanLayer() {
         pane: PANE,
         renderer: canvas,
       } as L.GeoJSONOptions).addTo(group)
+    if (plan.sea) {
+      draw(plan.sea.area, { stroke: false, fillColor: GROUND.sea, fillOpacity: 1 })
+      for (const [weight, color] of GROUND.shallows)
+        draw(plan.sea.shore, { color, weight: weight * 2, fill: false })
+      draw(plan.sea.shore, { color: GROUND.coast, weight: 1, fill: false })
+    }
     for (const s of plan.settled)
       if (s.from <= year && year < s.to)
         draw(s.geometry, { stroke: false, fillColor: TOWN, fillOpacity: 0.42 })
