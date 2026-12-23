@@ -12,6 +12,7 @@ import { People } from './People'
 import { EmperorPage } from './EmperorPage'
 import { displayName } from '@/features/map/layers/placeTooltip'
 import { loadNotablePeople, type NotablePerson } from '@/data/people-layer'
+import { roleOf } from '@/data/people-layer/role'
 import { useWikipedia } from '@/hooks/useWikipedia'
 import { Nearby } from './Nearby'
 import { InStories } from './InStories'
@@ -288,7 +289,7 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
       value: `${formatYear(person.born)}${person.died != null ? ` – ${formatYear(person.died)}` : ''}`,
     },
   ]
-  if (person.citizenship) facts.push({ label: 'Citizenship', value: person.citizenship })
+  // no citizenship: the source gives the country of today ("France", "Turkey")
   if (person.domain) facts.push({ label: 'Domain', value: person.domain })
   if (person.gender) facts.push({ label: 'Gender', value: person.gender })
 
@@ -297,7 +298,7 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
       onClose={closeFeature}
       hero={wiki && wiki.image ? { url: wiki.image, alt: person.name, portrait: true } : null}
       title={person.name}
-      subtitle={person.role && person.role !== 'unknown' ? person.role : null}
+      subtitle={roleOf(person)}
       body={wiki && wiki.extract ? <p>{wiki.extract}</p> : null}
       facts={facts}
       links={
@@ -567,18 +568,20 @@ function WikiDetailContent({
 
   // Pleiades' own words, where it has any: "An ancient place, cited: BAtlas
   // 18 E3 Bern" says nothing, and used to keep the article off the panel
-  const pleiades = cr?.pleiadesDescription?.startsWith('An ancient place, cited:')
-    ? undefined
-    : cr?.pleiadesDescription
+  // nor does a text written for the atlas need them before it
+  const written = ['custom', 'curated'].includes(wiki.descriptionSource ?? '')
+  const pleiades =
+    written || cr?.pleiadesDescription?.startsWith('An ancient place, cited:')
+      ? undefined
+      : cr?.pleiadesDescription
 
   // slot 4 — warnings, one-line hook, narrative, additional images
   // the article's text, unless it is the wrong article or Pleiades covers it
   const narrative =
-    wiki.wrongArticle ||
-    (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) ||
-    (!['custom', 'curated'].includes(wiki.descriptionSource ?? '') && pleiades)
+    wiki.wrongArticle || (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) || pleiades
       ? null
-      : wiki.romanEraExtract || wiki.extract
+      : // the source was cut between two paragraphs: nothing is missing here
+        (wiki.romanEraExtract || wiki.extract)?.replace(/\n+…$/, '')
   const hook = (() => {
     const source = wiki.description ?? wiki.romanEraExtract ?? wiki.extract
     const first = source && firstSentence(source).replace(/\.$/, '')

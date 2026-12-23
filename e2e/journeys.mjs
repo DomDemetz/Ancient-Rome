@@ -1,0 +1,354 @@
+#!/usr/bin/env node
+/**
+ * The paths visitors really walk, as assertions: search the famous things,
+ * take the first result, expect a real page AND the map to go there; start a
+ * story; click a city; do the same on a phone. ("Julius Caesar", first result,
+ * "Person not found." once shipped while every screenshot looked right.)
+ *
+ * Usage: node e2e/journeys.mjs [baseUrl] [part of a journey's name]
+ *   baseUrl defaults to http://localhost:5199; run it against a build
+ *   (`npx vite preview`), the dev server is slow with the big data files.
+ * Each journey has a fresh browser context, four run at a time. Exits 0 when
+ * all of them pass.
+ */
+import { chromium } from 'playwright'
+
+const BASE = (process.argv[2] ?? 'http://localhost:5199').replace(/\/$/, '')
+const ONLY = process.argv[3] ?? ''
+const DESKTOP = { viewport: { width: 1440, height: 900 } }
+const PHONE = {
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+}
+
+const near = (c, lat, lng, by) => Math.abs(c.lat - lat) < by && Math.abs(c.lng - lng) < by
+const atRome = (c) => near(c, 41.9, 12.5, 0.6)
+
+const journeys = {
+  // ── the start ──────────────────────────────────────────────────────
+  'start page': async (h) => {
+    await h.goto('/')
+    h.ok('says what it is', await h.waitForText(/Twenty-two centuries of Rome/))
+    h.ok('the bare address stays bare', !h.page.url().includes('?'), h.page.url())
+    h.ok('shows the empire', await h.waitForText(/ROMAN EMPIRE/))
+    await h.button('Explore the map').click()
+    h.ok('gives way to the map', !(await h.text()).includes('Twenty-two centuries'))
+    await h.page.getByRole('button', { name: /to the start/ }).click()
+    h.ok('comes back', await h.waitForText(/Twenty-two centuries of Rome/))
+  },
+  'about and sources': async (h) => {
+    await h.goto('/')
+    await h.button('About and sources').click()
+    h.ok('names the data', await h.waitForText(/Pleiades/))
+    h.ok('names the paintings', /Vercingetorix throws down his arms/.test(await h.text()))
+  },
+  // ── the search ─────────────────────────────────────────────────────
+  'the most famous Roman': async (h) => {
+    await h.goto('/')
+    const rows = await h.searchAndPick('Julius Caesar')
+    h.ok(
+      'one row for the person',
+      rows.filter((r) => /^Julius Caesar\nPerson/.test(r)).length === 1,
+      rows.join(' | ').replace(/\n/g, ', '),
+    )
+    h.ok('his life is told', await h.waitForText(/dictator|Gallic Wars/))
+    h.ok('no dead end', !/has no record/.test(await h.text()))
+    await h.page.waitForTimeout(2200) // the flight, then the address
+    const y = await h.year()
+    h.ok('the year is in his lifetime', y >= -100 && y <= -44, `year=${y}`)
+    h.ok('the map is at Rome', atRome(await h.view()), JSON.stringify(await h.view()))
+  },
+  'the most famous building': async (h) => {
+    await h.goto('/?year=100&lat=48&lng=2&z=5')
+    await h.searchAndPick('Colosseum')
+    h.ok('its page opens', await h.waitForText(/largest amphitheatre|Vespasian/))
+    await h.page.waitForTimeout(2600)
+    const c = await h.view()
+    h.ok('the map flew to Rome', atRome(c), JSON.stringify(c))
+    h.ok('to the building, not to the city', c.z === 16, `z=${c.z}`)
+  },
+  'the city itself': async (h) => {
+    await h.goto('/?year=100&lat=48&lng=2&z=5')
+    const rows = await h.searchAndPick('Rome')
+    h.ok('the city comes first', /^Rome\nCity/.test(rows[0] ?? ''), rows[0]?.replace(/\n/g, ', '))
+    h.ok('its page opens', await h.waitForText(/City in the province of Italia/))
+    h.ok('with its people', await h.waitForText(/About 9\d\d,000 in 100 AD|About 1,\d\d\d,000/))
+    h.ok('with what stands nearby', await h.waitForText(/To see nearby/))
+    h.ok('with its stories', await h.waitForText(/In the stories/))
+    await h.page.waitForTimeout(2600)
+    h.ok('the map flew there', atRome(await h.view()), JSON.stringify(await h.view()))
+    h.ok('the address names it', h.page.url().includes('place=pl-423025'), h.page.url())
+  },
+  // "i tried to search for the circus maximus and it found it but I can't see
+  // it on the map": the record opened, the map stayed at city zoom
+  'a monument inside a city': async (h) => {
+    await h.goto('/')
+    const rows = await h.searchAndPick('Circus Maximus')
+    h.ok('found', /Circus Maximus/.test(rows[0] ?? ''), rows[0]?.replace(/\n/g, ', '))
+    h.ok('its page opens', await h.waitForText(/chariot-racing/))
+    await h.page.waitForTimeout(5000)
+    const c = await h.view()
+    h.ok('close enough to see it', c.z === 16, `z=${c.z}`)
+    h.ok('on the spot', Math.hypot(c.lat - 41.886, c.lng - 12.485) < 0.008, JSON.stringify(c))
+  },
+  'an emperor': async (h) => {
+    await h.goto('/')
+    await h.searchAndPick('Hadrian')
+    h.ok('his page opens', await h.waitForText(/Emperor from 117 AD to 138 AD/))
+    await h.page.getByRole('button', { name: /After\s*Antoninus Pius/ }).click()
+    h.ok('leads on to the next', await h.waitForText(/Emperor from 138 AD to 161 AD/))
+    const y = await h.year()
+    h.ok('the year comes along', y >= 138 && y <= 161, `year=${y}`)
+  },
+  'small things': async (h) => {
+    await h.goto('/?year=100&lat=41.9&lng=12.5&z=5')
+    h.ok(
+      'finds a settlement',
+      (await h.search('Hierichous')).some((r) => /Hierichous/.test(r)),
+    )
+    const gier = await h.search('Aqueduct of the Gier')
+    h.ok('finds an aqueduct, once', gier.filter((r) => /Aqueduct of the Gier/.test(r)).length === 1)
+    h.ok(
+      'finds a battle',
+      (await h.search('Battle of Cannae')).some((r) => /Cannae/.test(r)),
+    )
+    await h.searchAndPick('Aqueduct of the Gier')
+    h.ok('the aqueduct says when', await h.waitForText(/Founded\s*100 AD/))
+    h.ok('and does not lie in itself', !/In Aqueduct of the Gier/i.test(await h.text()))
+  },
+  // ── the map ────────────────────────────────────────────────────────
+  'a click on a city': async (h) => {
+    await h.goto('/?year=117&lat=37.95&lng=27.4&z=9')
+    await h.clickCity('Ephesus')
+    h.ok('opens its page', await h.waitForText(/temple of Artemis at Ephesus/))
+    h.ok('says where it is', await h.waitForText(/City in the province of Asia, today Efes/))
+    await h.page.getByRole('button', { name: /^Library of Celsus/ }).click()
+    h.ok('a sight nearby opens too', await h.waitForText(/Aquila Polemaeanus/))
+    await h.button('Close panel').click()
+    h.ok('closes again', !/Aquila Polemaeanus/.test(await h.text()))
+  },
+  'a link to a city': async (h) => {
+    await h.goto('/?place=pl-900001&year=117&lat=37.94&lng=27.34&z=9')
+    h.ok('opens on its page', await h.waitForText(/City in the province of Asia, today Efes/))
+    h.ok('under the name on the map', (await h.heading()) === 'Ephesus', await h.heading())
+    const [name, map] = [
+      await h.page.locator('.city-label', { hasText: /^Ephesus$/ }).boundingBox(),
+      await h.page.locator('.leaflet-container').boundingBox(),
+    ]
+    const [x, middle] = [name.x + name.width / 2, (408 + map.width) / 2]
+    h.ok('in the middle beside it', Math.abs(x - middle) < 12, `${x} for ${middle}`)
+  },
+  'a battle': async (h) => {
+    await h.goto('/?year=-100&lat=44.8386&lng=-0.5783&z=7&layers=battles')
+    await h.page.waitForTimeout(2500)
+    // the battle of Burdigala stands in the middle of the map
+    const map = await h.page.locator('.leaflet-container').first().boundingBox()
+    await h.page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
+    await h.page.waitForTimeout(900)
+    const title = await h.page.evaluate(
+      () => document.querySelector('.map-tooltip-title')?.textContent ?? '',
+    )
+    h.ok('its card opens', title.length > 0, title || 'none')
+    h.ok('without a stutter', !/Battle of (Battle|Siege|Sack|Fall)\b/.test(title), title)
+  },
+  layers: async (h) => {
+    await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
+    await h.button('Layers').click()
+    await h.page.getByRole('button', { name: /^The World/ }).click()
+    h.ok('a theme changes the map', await h.waitForUrl(/layers=[^&]*empires/), h.page.url())
+    await h.page.getByRole('button', { name: /^Military/ }).click()
+    const battles = h.page.getByRole('switch', { name: /^Battles/ })
+    const was = await battles.getAttribute('aria-checked')
+    await battles.click()
+    h.ok('a single layer switches', (await battles.getAttribute('aria-checked')) !== was)
+  },
+  timeline: async (h) => {
+    await h.goto('/?year=-200&lat=41.9&lng=12.5&z=5')
+    h.ok('opens in the year of the link', await h.waitForText(/200 BC\s*Republic/))
+    await h.button('Late Empire').click()
+    h.ok('an age is one click away', (await h.year()) >= 284, `year=${await h.year()}`)
+    await h.button('Play').click()
+    const from = await h.year()
+    await h.page.waitForTimeout(1500)
+    h.ok('plays', (await h.year()) > from, `${from} to ${await h.year()}`)
+  },
+  // ── the stories ────────────────────────────────────────────────────
+  'a story': async (h) => {
+    await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
+    await h.page.getByRole('button', { name: /to the start/ }).click()
+    await h.page.getByRole('button', { name: /^All \d+ stories/ }).click()
+    const tiles = h.page.locator('button img[src^="/stories/"]')
+    h.ok('twelve of them', (await tiles.count()) === 12, String(await tiles.count()))
+    await h.page.getByRole('button', { name: /^The Conquest/ }).click()
+    h.ok('begins', await h.waitForText(/Next: /))
+    const first = await h.heading()
+    await h.page.getByRole('button', { name: /^Next: / }).click()
+    await h.page.waitForTimeout(400)
+    h.ok('goes on', (await h.heading()) !== first, `${first}, then ${await h.heading()}`)
+    await h.button('Exit story').click()
+    h.ok('ends', !/Next: /.test(await h.text()))
+  },
+  'a story from a city': async (h) => {
+    await h.goto('/?place=pl-900001&year=117&lat=37.94&lng=27.34&z=9')
+    await h.waitForText(/In the stories/)
+    await h.page.getByRole('button', { name: /Gods of Rome/ }).click()
+    h.ok('begins where the city comes in', await h.waitForText(/From Jerusalem/))
+    await h.button('Exit story').click()
+    h.ok('and leads back to the map', !/From Jerusalem/.test(await h.text()))
+  },
+  // ── the phone ──────────────────────────────────────────────────────
+  'phone: start': async (h) => {
+    await h.goto('/')
+    h.ok('says what it is', await h.waitForText(/Twenty-two centuries of Rome/))
+    const wide = await h.page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    h.ok('nothing sticks out sideways', wide <= 0, `${wide} px`)
+    // the sheet goes down with the finger
+    const before = await h.sheet()
+    await h.drag(before.y + 8, 830)
+    h.ok('the sheet goes down', (await h.sheet()).height < 160, JSON.stringify(await h.sheet()))
+    const input = await h.page.locator('[aria-label="Timeline year"]').boundingBox()
+    h.ok('and leaves the whole timeline', input.y + input.height <= 844 + 14)
+    await h.drag((await h.sheet()).y + 8, 420)
+    h.ok('and comes up again', (await h.sheet()).height > 300, JSON.stringify(await h.sheet()))
+  },
+  'phone: a city': async (h) => {
+    await h.goto('/')
+    await h.searchAndPick('Ephesus')
+    h.ok('its page opens in the sheet', await h.waitForText(/City in the province of Asia/))
+    await h.page.waitForTimeout(2500)
+    const c = await h.view()
+    h.ok('and the city stands above it', near(c, 37.94, 27.34, 0.1), JSON.stringify(c))
+    await h.button('Close panel').click()
+    await h.page.waitForTimeout(500)
+    h.ok('closed, the sheet goes down', (await h.sheet()).height < 160)
+  },
+  'phone: a tap on a city': async (h) => {
+    await h.goto('/?year=117&lat=37.95&lng=27.4&z=9')
+    await h.clickCity('Ephesus')
+    h.ok('opens its page', await h.waitForText(/temple of Artemis at Ephesus/))
+  },
+  'phone: a story': async (h) => {
+    await h.goto('/')
+    await h.page.getByRole('button', { name: /^The Conquest/ }).click()
+    h.ok('begins', await h.waitForText(/Next: /))
+    await h.page.getByRole('button', { name: /^Next: / }).click()
+    await h.button('Exit story').click()
+    h.ok('ends', !/Next: /.test(await h.text()))
+  },
+  'phone: every page begins at its top': async (h) => {
+    await h.goto('/')
+    await h.page.getByRole('button', { name: /^All \d+ stories/ }).click()
+    const title = h.page.getByRole('heading', { name: 'Stories', exact: true })
+    h.ok('the stories', await title.isVisible())
+    const [t, s] = [await title.boundingBox(), await h.sheet()]
+    h.ok('with their title in sight', t.y > s.y + 100, `${t.y} in a sheet from ${s.y}`)
+  },
+  'phone: layers': async (h) => {
+    await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
+    await h.button('Layers').click()
+    h.ok('open in the sheet', await h.waitForText(/Single layers/))
+    await h.button('Layers').click()
+    await h.page.waitForTimeout(400)
+    h.ok('and close', !/Single layers/.test(await h.text()))
+  },
+}
+
+const browser = await chromium.launch()
+let failures = 0
+
+async function run(name, walk) {
+  const lines = []
+  const ok = (what, cond, detail = '') => {
+    lines.push(`  ${cond ? 'ok  ' : 'FAIL'} ${what}${detail && !cond ? `: ${detail}` : ''}`)
+    if (!cond) failures++
+  }
+  const ctx = await browser.newContext(name.startsWith('phone') ? PHONE : DESKTOP)
+  const page = await ctx.newPage()
+  page.setDefaultTimeout(15000)
+  page.on('pageerror', (e) => ok(`no error in the page (${String(e).slice(0, 160)})`, false))
+  const box = page.locator('[role="combobox"]').first()
+  const h = {
+    page,
+    ok,
+    button: (n) => page.getByRole('button', { name: n, exact: true }).first(),
+    text: () => page.evaluate(() => document.body.innerText),
+    heading: () => page.locator('h2').first().innerText(),
+    year: async () => Number(await page.locator('[aria-label="Timeline year"]').inputValue()),
+    goto: async (path) => {
+      await page.goto(BASE + path, { waitUntil: 'load', timeout: 60000 })
+      // the names of the cities come last; a link may leave them out
+      if (!path.includes('layers='))
+        await page.locator('.city-label').first().waitFor({ state: 'attached', timeout: 30000 })
+      await page.waitForTimeout(1500)
+    },
+    search: async (q) => {
+      await box.click()
+      await box.fill(q)
+      await page.waitForTimeout(1500) // the big list loads with the first search
+      return page.locator('[role="option"]').allInnerTexts()
+    },
+    searchAndPick: async (q) => {
+      const rows = await h.search(q)
+      await page.locator('[role="option"]').first().click()
+      return rows
+    },
+    waitForText: (re) =>
+      page
+        .waitForFunction(
+          ([s, f]) => new RegExp(s, f).test(document.body.innerText),
+          [re.source, re.flags],
+        )
+        .then(
+          () => true,
+          () => false,
+        ),
+    waitForUrl: (re) =>
+      page.waitForURL(re).then(
+        () => true,
+        () => false,
+      ),
+    /** the middle of the part of the map that can be seen, as the address tells it */
+    view: () => {
+      const q = new URL(page.url()).searchParams
+      return { lat: Number(q.get('lat')), lng: Number(q.get('lng')), z: Number(q.get('z')) }
+    },
+    /** the dot stands right under its name */
+    clickCity: async (city) => {
+      const label = page.locator('.city-label', { hasText: new RegExp(`^${city}$`) }).first()
+      const b = await label.boundingBox()
+      const [x, y] = [b.x + b.width / 2, b.y + b.height + 8]
+      if (name.startsWith('phone')) await page.touchscreen.tap(x, y)
+      else await page.mouse.click(x, y)
+    },
+    sheet: () => page.getByRole('region', { name: 'Timeline and details' }).boundingBox(),
+    drag: async (from, to) => {
+      await page.mouse.move(195, from)
+      await page.mouse.down()
+      await page.mouse.move(195, (from + to) / 2, { steps: 6 })
+      await page.mouse.move(195, to, { steps: 6 })
+      await page.mouse.up()
+      await page.waitForTimeout(500)
+    },
+  }
+  try {
+    await walk(h)
+  } catch (err) {
+    ok(`crashed: ${err.message.split('\n')[0].slice(0, 160)}`, false)
+  }
+  await ctx.close()
+  console.log([name, ...lines].join('\n'))
+}
+
+const queue = Object.entries(journeys).filter(([name]) => name.includes(ONLY))
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) await run(...next)
+  }),
+)
+await browser.close()
+console.log(failures ? `\n${failures} failed` : '\nall journeys pass')
+process.exit(failures ? 1 : 0)

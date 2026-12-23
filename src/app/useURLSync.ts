@@ -9,7 +9,7 @@ import {
   FULL_MAX,
 } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
-import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
+import { RECORD_PARAMS, useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
 import { ALL_LAYER_KEYS, useMapLayerStore } from '@/stores/useMapLayerStore'
 
@@ -36,9 +36,6 @@ export function measureToParam(): string {
   const { showGraticule, showScaleBar } = useUIStore.getState()
   return [showGraticule && 'grid', showScaleBar && 'scale'].filter(Boolean).join(',')
 }
-
-/** The records a link can open, by the name of their parameter. */
-const RECORD_PARAMS = { place: 'crossref', person: 'people', emperor: 'emperors', state: 'empires' }
 
 /** The open record as a URL value: ?place=pl-900001 */
 export function recordToParam(): [name: string, id: string] | null {
@@ -73,10 +70,6 @@ export function useURLSync() {
 
     const entityId = params.get('entity')
     if (entityId) select(entityId)
-    for (const [name, layer] of Object.entries(RECORD_PARAMS)) {
-      const id = params.get(name)
-      if (id) useFeatureDetailStore.getState().openFeature(id, layer)
-    }
 
     const measure = (params.get('measure') ?? '').split(',')
     useUIStore.setState({

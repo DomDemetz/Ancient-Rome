@@ -20,14 +20,14 @@ const RISE: Record<string, string> = {
 }
 
 const DEATH: Record<string, string> = {
-  natural: 'A natural death',
-  assassination: 'Murdered',
-  execution: 'Executed',
-  executed: 'Executed',
-  battle: 'Fell in battle',
-  suicide: 'Suicide',
-  plague: 'The plague',
-  accident: 'An accident',
+  natural: 'a natural death',
+  assassination: 'murdered',
+  execution: 'executed',
+  executed: 'executed',
+  battle: 'fell in battle',
+  suicide: 'suicide',
+  plague: 'of the plague',
+  accident: 'an accident',
 }
 
 const HALVES = { west: 'in the West', east: 'in the East' }

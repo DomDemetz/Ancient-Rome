@@ -25,9 +25,28 @@ interface FeatureDetailActions {
   closeFeature: () => void
 }
 
+/** The records a link can open, by the name of their parameter. */
+export const RECORD_PARAMS = {
+  place: 'crossref',
+  person: 'people',
+  emperor: 'emperors',
+  state: 'empires',
+}
+
+/** ?place=pl-900001: known before the map is drawn, which leaves room for the page */
+function recordOfLink(): { featureId: string | null; featureLayer: string | null } {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search)
+    for (const [name, featureLayer] of Object.entries(RECORD_PARAMS)) {
+      const featureId = params.get(name)
+      if (featureId) return { featureId, featureLayer }
+    }
+  }
+  return { featureId: null, featureLayer: null }
+}
+
 export const useFeatureDetailStore = create<FeatureDetailState & FeatureDetailActions>((set) => ({
-  featureId: null,
-  featureLayer: null,
+  ...recordOfLink(),
   featureEntityId: null,
   featureFallback: null,
 

@@ -11,7 +11,7 @@ import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { LayersPanel } from '@/features/layers/LayersPanel'
 import { SearchBar } from '@/features/search/SearchBar'
 import { Mark } from '@/features/shell/Mark'
-import { PAGE_WIDTH, SHEET_PEEK, usePage } from '@/features/shell/room'
+import { PAGE_WIDTH, SHEET_PEEK, usePage, usePageKey } from '@/features/shell/room'
 import { Sheet } from '@/features/shell/Sheet'
 import { StartPage } from '@/features/shell/StartPage'
 import { useShareLink } from '@/features/shell/useShareLink'
@@ -45,6 +45,7 @@ function TopRow({ floating }: { floating?: boolean }) {
 
 function Desktop() {
   const page = usePage()
+  const pageKey = usePageKey()
   return (
     <div className="flex h-dvh flex-col">
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -74,7 +75,7 @@ function Desktop() {
             ) : (
               <>
                 <TopRow />
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div key={pageKey} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                   {page === 'stories' && <StoriesPage />}
                   {page === 'record' && <WikiDetailPanel />}
                   {page === 'entity' && <DetailPanel />}
@@ -91,6 +92,7 @@ function Desktop() {
 
 function Phone() {
   const page = usePage()
+  const pageKey = usePageKey()
   const layersOpen = useUIStore((s) => s.layersPanelOpen)
   const setLayersOpen = useUIStore((s) => s.setLayersPanelOpen)
   const { copied, share } = useShareLink()
@@ -98,7 +100,10 @@ function Phone() {
 
   return (
     <div className="relative h-dvh overflow-hidden">
-      <div className="absolute inset-x-0 top-0" style={{ bottom: SHEET_PEEK - 16 }}>
+      <div
+        className="absolute inset-x-0 top-0"
+        style={{ bottom: `calc(${SHEET_PEEK - 16}px + env(safe-area-inset-bottom, 0px))` }}
+      >
         <ErrorBoundary>
           <MapView />
         </ErrorBoundary>
@@ -132,6 +137,7 @@ function Phone() {
       )}
 
       <Sheet
+        contentKey={layersOpen ? 'layers' : pageKey}
         head={inStory ? <StoryHead /> : <TimelinePlayer compact />}
         foot={inStory && <StoryNav />}
       >

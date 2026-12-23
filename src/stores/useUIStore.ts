@@ -49,16 +49,23 @@ interface UIActions {
   setLayersPanelOpen: (open: boolean) => void
 }
 
+const linked = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
+
 /** The start page greets whoever comes to the bare address. A link with a
  *  scene in it (a year, a view, a story) opens on that scene. */
 function firstPage(): Page {
-  return typeof window !== 'undefined' && window.location.search.length > 1 ? null : 'start'
+  return linked.size ? null : 'start'
 }
 
 const initialState: UIState = {
   isMobile: typeof window !== 'undefined' && window.innerWidth <= 768,
   page: firstPage(),
-  sheet: firstPage() ? 'half' : 'peek',
+  // a link to a place, a person or a story has something to read
+  sheet:
+    firstPage() ||
+    ['place', 'person', 'emperor', 'state', 'entity', 'story'].some((p) => linked.has(p))
+      ? 'half'
+      : 'peek',
   activeStoryId: null,
   storyMarks: [],
   storyDots: [],

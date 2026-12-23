@@ -12,6 +12,8 @@
 @source '../index.html';
 
 @custom-variant dark (&:is(.dark *));
+/* a laptop with the bars of its browser */
+@custom-variant low (@media (max-height: 864px));
 
 @theme {
   /* Porphyry, the emperors' stone: every panel. Ivory writes on it, and the
@@ -622,21 +624,20 @@
   width: max-content;
   transform: translate(-50%, -135%);
   white-space: nowrap;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(10, 10, 12, 0.88);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  font-size: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--color-porphyry);
+  font-size: 13px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-  color: #94a3b8;
+  color: var(--color-ivory-soft);
   text-align: center;
   pointer-events: none;
 }
 .ruler-label b {
   display: block;
-  font-size: 12px;
-  color: #fffbeb;
+  font-size: 15px;
+  color: var(--color-ivory);
 }
 .graticule-label--lat {
   transform: translate(0, -110%);
@@ -669,22 +670,22 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid #fffbeb;
-  background: #dc2626;
+  border: 2px solid var(--color-ivory);
+  background: var(--color-west);
   box-shadow:
-    0 0 0 2px rgba(10, 10, 12, 0.75),
-    0 0 0 7px rgba(255, 251, 235, 0.18);
+    0 0 0 2px var(--color-porphyry),
+    0 0 0 7px rgba(245, 235, 220, 0.2);
 }
 .story-mark b {
   position: absolute;
   width: max-content;
-  padding: 1px 7px 2px;
-  border-radius: 6px;
-  background: rgba(10, 10, 12, 0.82);
-  font-family: var(--font-serif);
-  font-size: 13px;
-  font-weight: 700;
-  color: #fffbeb;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--color-porphyry);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ivory);
   transform: translate(13px, -50%);
 }
 .story-mark--left b {
@@ -704,27 +705,6 @@
   color: #d9cdb4;
   opacity: 0.78;
   letter-spacing: 0.04em;
-}
-
-/* Attribution: quiet single line, full text on hover — professional maps
-   don't shout their plumbing */
-.leaflet-control-attribution {
-  background: rgba(10, 10, 12, 0.75) !important;
-  color: rgba(148, 163, 184, 0.55) !important;
-  font-size: 9px !important;
-  max-width: 340px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border-radius: 6px 0 0 0;
-  transition: max-width 0.25s ease;
-}
-.leaflet-control-attribution:hover {
-  max-width: 1200px;
-  color: rgba(148, 163, 184, 0.85) !important;
-}
-.leaflet-control-attribution a {
-  color: rgba(203, 170, 110, 0.7) !important;
 }
 
 /* famous-site names at detail zoom (MonumentLabels overlay) — quieter than
@@ -837,17 +817,18 @@
   color: #b9dcec;
 }
 
-/* the searched / open-record monument: a quiet chip in the house amber —
-   the one label on the plate that declares itself */
+/* the monument whose page is open: its name stands on a panel of its own */
 .monument-label--focus {
-  font-size: 11.5px;
-  font-weight: 700;
+  margin-top: 14px; /* under the ring around its dot */
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--color-porphyry);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   font-style: normal;
-  color: #ffd98a;
+  letter-spacing: 0;
+  color: var(--color-ivory);
   opacity: 1;
-  background: rgba(12, 10, 8, 0.78);
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  border-radius: 4px;
-  padding: 2px 7px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  text-shadow: none;
 }

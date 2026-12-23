@@ -67,19 +67,18 @@ export function StartPage() {
 
   return (
     <div className="pointer-events-none absolute inset-y-0 left-0 z-[1005] w-[42rem] max-w-full bg-[linear-gradient(to_right,var(--color-porphyry)_0,color-mix(in_srgb,var(--color-porphyry)_94%,transparent)_48%,transparent)]">
-      <div className="pointer-events-auto flex h-full w-[27rem] flex-col overflow-y-auto px-8 pt-9 pb-6 scrollbar-none">
-        <h1 className="font-stone text-[2.9rem] leading-[1.04] text-ivory">
-          Atlas of
-          <br />
+      <div className="pointer-events-auto flex h-full w-[27rem] flex-col overflow-y-auto px-8 pt-9 pb-6 scrollbar-none low:pt-6 low:pb-4">
+        <h1 className="font-stone text-[2.9rem] leading-[1.04] text-ivory low:text-[2.1rem]">
+          Atlas of <br className="low:hidden" />
           Ancient Rome
         </h1>
-        <div className="mt-4">{intro}</div>
-        <SearchBar className="mt-6 shrink-0" />
+        <div className="mt-4 low:mt-2.5">{intro}</div>
+        <SearchBar className="mt-6 shrink-0 low:mt-4" />
 
-        <div className="mt-6 grid shrink-0 grid-cols-2 gap-2.5">
-          <StoryTile story={three[0]!} onStart={enter} full className="col-span-2 h-44" />
-          <StoryTile story={three[1]!} onStart={enter} className="h-28" />
-          <StoryTile story={three[2]!} onStart={enter} className="h-28" />
+        <div className="mt-6 grid shrink-0 grid-cols-2 gap-2.5 low:mt-4">
+          <StoryTile story={three[0]!} onStart={enter} full className="col-span-2 h-44 low:h-32" />
+          <StoryTile story={three[1]!} onStart={enter} className="h-28 low:h-20" />
+          <StoryTile story={three[2]!} onStart={enter} className="h-28 low:h-20" />
         </div>
         <div className="mt-3 flex shrink-0 gap-2.5">
           <button
@@ -95,7 +94,7 @@ export function StartPage() {
             Explore the map
           </button>
         </div>
-        <div className="mt-auto pt-6">{links}</div>
+        <div className="mt-auto pt-6 low:pt-3">{links}</div>
       </div>
     </div>
   )

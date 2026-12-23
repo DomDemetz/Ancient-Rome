@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
+import { roundPeople } from '@/features/map/layers/placeTooltip'
 import { battleVisibilityWindow } from '@/features/map/layers/battleWindow'
 import { useMapNavStore } from '@/stores/useMapNavStore'
 import { CITY_PLANS } from '@/data/city-plans'
@@ -37,7 +38,7 @@ function formatPopulation(pop: number): string {
   if (pop >= 1_000_000) {
     return `${Number((pop / 1_000_000).toFixed(1))} million`
   }
-  return pop.toLocaleString()
+  return roundPeople(pop)
 }
 
 function formatCount(n: number): string {

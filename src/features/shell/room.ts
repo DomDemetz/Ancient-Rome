@@ -36,6 +36,15 @@ export function usePage(): OpenPage {
   return openPage(featureId, selectedId, story, page)
 }
 
+/** Changes with whatever is open: as the key of the part that scrolls it lets
+ *  every page begin at its top. */
+export function usePageKey(): string {
+  const page = usePage()
+  const record = useFeatureDetailStore((s) => s.featureId)
+  const entity = useSelectionStore((s) => s.selectedId)
+  return [page, record ?? entity].join(' ')
+}
+
 export interface Room {
   left: number
   right: number

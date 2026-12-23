@@ -11,11 +11,17 @@ const heightOf = (d: Detent) =>
       ? Math.round(window.innerHeight * SHEET_HALF)
       : window.innerHeight - TOP_GAP
 
+/** At its lowest the sheet stands on the phone's own bar, not behind it. */
+const cssHeight = (d: Detent) =>
+  d === 'peek' ? `calc(${SHEET_PEEK}px + env(safe-area-inset-bottom, 0px))` : `${heightOf(d)}px`
+
 interface SheetProps {
   head: ReactNode
   children: ReactNode
   /** stays in sight while the content scrolls */
   foot?: ReactNode
+  /** what the content is: another one begins at its top */
+  contentKey: string
 }
 
 /**
@@ -23,7 +29,7 @@ interface SheetProps {
  * lies below it. Pulled by the edge, it settles at a peek, half or full; the
  * content scrolls by itself.
  */
-export function Sheet({ head, children, foot }: SheetProps) {
+export function Sheet({ head, children, foot, contentKey }: SheetProps) {
   const sheet = useUIStore((s) => s.sheet)
   const setSheet = useUIStore((s) => s.setSheet)
   const box = useRef<HTMLDivElement>(null)
@@ -32,7 +38,7 @@ export function Sheet({ head, children, foot }: SheetProps) {
 
   useEffect(() => {
     const fit = () => {
-      if (box.current) box.current.style.height = `${heightOf(hasContent ? sheet : 'peek')}px`
+      if (box.current) box.current.style.height = cssHeight(hasContent ? sheet : 'peek')
     }
     fit()
     window.addEventListener('resize', fit)
@@ -47,7 +53,7 @@ export function Sheet({ head, children, foot }: SheetProps) {
     )
     if (box.current) {
       box.current.style.transition = ''
-      box.current.style.height = `${heightOf(near)}px`
+      box.current.style.height = cssHeight(near)
     }
     setSheet(near)
   }
@@ -115,7 +121,9 @@ export function Sheet({ head, children, foot }: SheetProps) {
         )}
         {head}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+      <div key={contentKey} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {children}
+      </div>
       {foot}
     </section>
   )

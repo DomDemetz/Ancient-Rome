@@ -29,8 +29,9 @@ export function StoryTile({ story, onStart, full, className }: StoryTileProps) {
       <span className="absolute inset-x-0 bottom-0 block p-3.5">
         <span
           className={cn(
-            'block font-stone leading-tight text-ivory',
+            'block font-stone text-ivory',
             full ? 'text-[22px]' : 'text-lg',
+            'leading-tight',
           )}
         >
           {story.title}

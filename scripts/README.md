@@ -21,9 +21,11 @@ place it by family; when a one-shot patch has been applied and committed,
    `pleiades-periods.py` (a period is its years, not the year in its middle).
 3. `clean-places.py` (one node per city, populations with their sources' limits),
    then `attach-nodes-to-unified.py` once more (the nodes it merged and moved),
-   `pack-shapes.ts` (territories and empires as TopoJSON), `integrate-orbis-nodes.py`
+   `pack-shapes.ts` (territories and empires as TopoJSON), `build-empire-size.py`
+   (the shape on the timeline, measured from the same borders), `integrate-orbis-nodes.py`
 4. **Derived stores** (STEP 2b): `build-entity-table.py` →
-   `build-entity-search.py` → `build-knowledge.py` → `build-manifest.py`.
+   `build-entity-search.py` → `build-knowledge.py` → `build-sights.py` (what a city's
+   page lists as nearby) → `build-manifest.py`.
    The entity table/search manifest MUST rebuild after any upstream date or
    QID change — MonumentLabels and search read them.
    The cards of the notable cities say what `src/data/wiki/city-texts.json` says
@@ -54,7 +56,7 @@ from a tile service. Rebuild only when a source or the look changes:
 
 A new Cliopatria release: `ingest-cliopatria.py <cliopatria.geojson>` → `clip-to-land.py
 <ne_50m_land.json> empires` → `extend-to-sea.py <dir>/water empires` → `correct-empires.py` →
-`pack-shapes.ts` → `build-runtime-registry.py`, `build-entity-search.py`, `build-manifest.py`.
+`pack-shapes.ts` → `build-empire-size.py` → `build-runtime-registry.py`, `build-entity-search.py`, `build-manifest.py`.
 `npx vitest run src/data/empires` then says which facts the new release breaks.
 
 `build-roads.py <roads.geojson>` packs Itiner-e's network for the browser and dates both road

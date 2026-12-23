@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { CircleMarker, Popup } from 'react-leaflet'
 import type { NotablePerson } from '@/data/people-layer'
+import { roleOf } from '@/data/people-layer/role'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { formatYear } from '@/lib/geo'
 import { buildPopup } from '@/lib/wiki-popup'
@@ -14,10 +15,10 @@ const PEOPLE_COLOR = '#c084fc' // soft purple — distinct from battles (red), s
 
 function buildTooltipHtml(p: NotablePerson): string {
   const sub: string[] = []
-  if (p.role && p.role !== 'unknown') sub.push(p.role)
+  const role = roleOf(p)
+  if (role) sub.push(role)
   sub.push(`${formatYear(p.born)}–${p.died != null ? formatYear(p.died) : '?'}`)
   const details: string[] = []
-  if (p.citizenship) details.push(p.citizenship)
   if (p.domain) details.push(p.domain)
   return buildPopup({
     title: p.name,

@@ -122,7 +122,7 @@ export function TimelinePlayer({ compact = false }: { compact?: boolean }) {
       <Shape min={min} max={max} year={currentYear} />
       {!compact && !fullTimeline && (
         <span
-          className="pointer-events-none absolute top-0 left-0 text-[13px] text-ivory-dim"
+          className="pointer-events-none absolute top-0 left-0 text-[13px] text-ivory-dim max-lg:hidden"
           aria-hidden
         >
           Size of the empire
@@ -190,7 +190,7 @@ export function TimelinePlayer({ compact = false }: { compact?: boolean }) {
                 }}
                 title={`${s.label}, ${formatYear(s.start)} to ${formatYear(s.end)}`}
                 className={cn(
-                  'min-w-0 truncate border-l border-line py-1.5 pl-2 text-left text-[13px] leading-none transition-colors hover:text-gold',
+                  'min-w-0 truncate border-l border-line py-1.5 pl-2 text-left text-[13px] leading-none max-lg:pl-1 max-lg:text-[11px] transition-colors hover:text-gold',
                   on ? 'text-ivory' : 'text-ivory-dim',
                 )}
                 style={{ flex: `${s.end - s.start} 0 0` }}
