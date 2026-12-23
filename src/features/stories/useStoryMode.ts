@@ -65,7 +65,8 @@ export function useStoryMode() {
       // a phone shows a third of the width: one step back, but not so far
       // that the sites (from zoom 5) are gone
       const { isMobile } = useUIStore.getState()
-      const at = { lat, lng, zoom: isMobile && zoom > 5 && zoom < 12 ? zoom - 1 : zoom }
+      const phoneZoom = step.phoneZoom ?? (zoom > 5 && zoom < 12 ? zoom - 1 : zoom)
+      const at = { lat, lng, zoom: isMobile ? phoneZoom : zoom }
       // the room the map has beside the text, or above it
       const width = window.innerWidth - (isMobile ? 0 : 380)
       const height = isMobile ? window.innerHeight * 0.54 - 44 : window.innerHeight - 116

@@ -184,12 +184,15 @@ add("Blachernae Walls", "Teiche ton Blachernon", "wall", 627, line(*BLACHERNAE),
 SEAWALL = p.inland([MARMARA[1], *MARMARA[2:], *POINT, (28.9800, 41.0145), (28.9782, 41.0140), (28.9764, 41.0144), (28.9750, 41.0152), (28.9738, 41.0151), (28.9720, 41.0149), (28.9704, 41.0157), (28.9700, 41.0171), *HORN], 14)
 add("Sea Walls", "Paralia Teiche", "wall", 439, line(*SEAWALL),
     "One line was enough here: the currents kept ships off, and a chain closed the harbor. The Venetians got over it in 1204, from the masts of their galleys.", ruin=NEVER, wp="Walls of Constantinople")
-OLD = [(28.9705, 41.0160), (28.9716, 41.0135), (28.9722, 41.0110), (28.9724, 41.0086), (28.9722, 41.0062), (28.9718, 41.0040), (28.9716, 41.0025)]
-add("Wall of Byzantium", "", "wall", -400, line(*OLD),
-    "The Greek town behind it held out against Septimius Severus for almost three years. He took it in 196, tore the wall down, and later built a new one.", ruin=330)
+GREEK = [(28.9761, 41.0161), (28.9764, 41.0138), (28.9769, 41.0110), (28.9775, 41.0085), (28.9785, 41.0078), (28.9805, 41.0078), (28.9826, 41.0088), (28.9850, 41.0100), (28.9876, 41.0108)]
+add("Walls of Byzantium", "", "wall", -479, line(*GREEK),
+    "The Greek town behind them held out against Septimius Severus for almost three years, at the end by throwing bronze statues. He took it in 196 and had the walls torn down.", end=196)
+SEVERAN = [(28.9743, 41.0160), (28.9722, 41.0135), (28.9708, 41.0106), (28.9723, 41.0086), (28.9723, 41.0060), (28.9726, 41.0043), (28.9738, 41.0036), (28.9756, 41.0040), (28.9778, 41.0052), (28.9806, 41.0062), (28.9836, 41.0072), (28.9868, 41.0084)]
+add("Wall of Severus", "", "wall", 200, line(*SEVERAN),
+    "Severus thought better of it and gave the town a new wall, a few hundred meters further out. Constantine's city left it behind.", ruin=330, end=500)
 NEW = [(28.9594, 41.0252), (28.9560, 41.0252), (28.9525, 41.0240), (28.9480, 41.0225), (28.9447, 41.0190), (28.9425, 41.0140), (28.9395, 41.0090), (28.9372, 41.0050), (28.9369, 41.0012)]
 add("Wall of Constantine", "Teichos tou Konstantinou", "wall", 328, line(*NEW),
-    "The story goes that Constantine walked the line himself, spear in hand. Within eighty years the city had outgrown it. Nothing of it is left, so this course is a good guess.", ruin=478, wp="Walls of Constantinople")
+    "The story goes that Constantine walked the line himself, spear in hand. Within eighty years the city had outgrown it. Pieces stood for centuries, but almost nothing is left today, so this course is a good guess.", ruin=867, wp="Walls of Constantinople")
 add("Walls of Galata", "", "wall", 1304, line((28.9677, 41.0245), (28.9689, 41.0256), (28.9702, 41.0264), (28.9721, 41.0262), (28.9741, 41.0257), (28.9762, 41.0262), (28.9786, 41.0252), (28.9796, 41.0236)),
     "The treaty said the Genoese could have a ditch. They built a wall, and then a larger one.", ruin=NEVER)
 add("Harbor chain", "Halysis", "chain", 717, line((28.9806, 41.0167), (28.9790, 41.0195), (28.9777, 41.0222)),
@@ -224,12 +227,14 @@ p.frame = [(28.9133, 40.9900), (28.9200, 41.0140), (28.9344, 41.0307), (28.9385,
 
 # ── How far the houses reached ───────────────────────────────────────────────
 EAST = [*POINT, *PROSPHORION, *NEORION]
-OLDTOWN = [*OLD, *(c for c in MARMARA if c[0] > 28.972), *EAST]
+TOWN = [*GREEK, *(c for c in EAST if c[1] > 41.0108 and c[0] > 28.9762)]
+OLDTOWN = [*SEVERAN, *(c for c in EAST if c[1] > 41.0084 and c[0] > 28.9743)]
 INSIDE = [*NEW, *(c for c in MARMARA if c[0] > 28.937), *EAST, *(c for c in HORN if c[0] > 28.9595)]
 ALL = [*LAND, *BLACHERNAE, *HORN[::-1], *EAST[::-1], *MARMARA[::-1]]
 GALATA = curve("28.9677 41.0243 28.9690 41.0257 28.9720 41.0262 28.9760 41.0262 28.9796 41.0240 28.9770 41.0225 28.9720 41.0228")
 for start, end, *rings in [
-    (-657, 330, OLDTOWN),
+    (-657, 200, TOWN),
+    (200, 330, OLDTOWN),
     (330, 413, INSIDE),
     (413, 750, ALL),
     (750, 950, INSIDE),
@@ -244,9 +249,10 @@ p.major = {"Hagia Sophia", "Hippodrome", "Great Palace", "Forum of Theodosius", 
 
 # ── Names on the ground ──────────────────────────────────────────────────────
 for name, lon, lat, *years in [
-    ("Byzantium", 28.9790, 41.0118, -657, 330), ("Acropolis", 28.9842, 41.0126, -657), ("Golden Horn", 28.9612, 41.0268, -657), ("Propontis", 28.9620, 40.9985, -657),
+    ("Byzantium", 28.9806, 41.0112, -657, 330), ("Acropolis", 28.9842, 41.0126, -657), ("Golden Horn", 28.9612, 41.0268, -657), ("Propontis", 28.9620, 40.9985, -657),
     ("Blachernae", 28.9432, 41.0368, 400), ("Xerolophos", 28.9395, 41.0045, 400), ("Lycus", 28.9400, 41.0165, -657), ("Sycae", 28.9745, 41.0243, -30, 1000), ("Galata", 28.9745, 41.0243, 1000),
     ("Psamathia", 28.9335, 41.0005, 330), ("Petrion", 28.9535, 41.0270, 400), ("Deuteron", 28.9330, 41.0225, 413),
+    ("Venetians", 28.9672, 41.0168, 1082, 1204), ("Pisans", 28.9733, 41.0136, 1111, 1204), ("Genoese", 28.9780, 41.0132, 1155, 1204),
 ]:
     p.label(name, lon, lat, *years)
 

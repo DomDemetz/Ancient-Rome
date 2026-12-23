@@ -10,6 +10,8 @@ export const StoryStepSchema = z.object({
   layers: z.array(z.string()).optional(),
   mapCenter: z.tuple([z.number(), z.number()]).optional(),
   mapZoom: z.number().optional(),
+  /** where the usual step back is not the right one */
+  phoneZoom: z.number().optional(),
   /** places the text speaks of and the layers do not name */
   marks: z
     .array(

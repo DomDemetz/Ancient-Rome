@@ -25,9 +25,10 @@ const FACTS: Record<string, Array<[year: number, there: string[], not: string[]]
     [1000, ['Pantheon', "St Peter's", 'Leonine Wall'], ['Colosseum', 'Circus Maximus']],
   ],
   constantinople: [
-    [-300, ['Wall of Byzantium'], ['Hippodrome', 'Great Palace']],
+    [-300, ['Walls of Byzantium'], ['Hippodrome', 'Great Palace']],
+    [250, ['Wall of Severus', 'Baths of Zeuxippus'], ['Walls of Byzantium']],
     [340, ['Hippodrome', 'Wall of Constantine', 'Forum of Constantine'], ['Theodosian Walls']],
-    [500, ['Theodosian Walls', 'The Great Church'], ['Hagia Sophia', 'Wall of Constantine']],
+    [500, ['Theodosian Walls', 'The Great Church'], ['Hagia Sophia', 'Wall of Severus']],
     [600, ['Hagia Sophia', 'Basilica Cistern', 'Great Palace'], ['The Great Church']],
     [1100, ['Palace of Blachernae', 'Holy Apostles', 'Harbor chain'], ['Galata Tower']],
     [1400, ['Hagia Sophia', 'Galata Tower', 'Theodosian Walls'], ['Hippodrome', 'Great Palace']],

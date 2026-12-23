@@ -1164,6 +1164,128 @@
     ]
   },
   {
+    "id": "second-rome",
+    "title": "The City Behind the Walls",
+    "description": "Constantinople, from a Greek town on a headland to its last morning: the same streets at nine moments.",
+    "tags": ["constantinople", "byzantium", "buildings"],
+    "steps": [
+      {
+        "id": "second-byzantium",
+        "title": "The Land of the Blind",
+        "content": "Greeks from Megara settled on this headland in the seventh century BC. Others had come to the same waters seventeen years earlier and built Chalcedon on the flat shore across. A Persian general later said that they must have been blind. This side had the harbor, and every ship with grain from the Black Sea had to pass below it.\n\nIn 193 the town took the wrong side in a Roman civil war. Septimius Severus besieged it for almost three years, and when the defenders ran out of other things to throw, they threw bronze statues. He starved them out and tore down the walls. Then he thought better of it, because the place was too good to leave open, and built new ones a little further out.",
+        "entityIds": ["septimius-severus"],
+        "year": 190,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0105, 28.9795],
+        "mapZoom": 15
+      },
+      {
+        "id": "second-constantine",
+        "title": "Constantine's Plan",
+        "content": "In 324 Constantine marked out a new wall far off in the fields, and on 11 May 330 the city was inaugurated. It went up so fast, one historian complains, that some of the houses soon fell down again.\n\nWhat it lacked in age it took from others. The bronze snakes in the racetrack came from Delphi, where they had stood for eight hundred years, and statues came from temples all over the East. To get people to come as well, there was free bread, eighty thousand rations a day, made with grain from Egypt.",
+        "entityIds": ["constantine", "constantinople"],
+        "year": 340,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0115, 28.961],
+        "mapZoom": 14,
+        "phoneZoom": 13
+      },
+      {
+        "id": "second-walls",
+        "title": "Sixty Days",
+        "content": "Eighty years later the city needed more room. The new wall of 413 ran more than a kilometer further out. In the end it was a moat, a low wall, a higher one, and behind that the main wall, twelve meters tall with ninety-six towers. Much of the land inside stayed green: gardens, monasteries, and open basins for water as large as a village.\n\nIn 447 an earthquake threw down fifty-seven of the towers, and Attila was in the Balkans. The prefect sent out the fans of the racetrack, the Blues and the Greens, sixteen thousand men between them. They were done in sixty days, and an inscription on the wall still boasts of it. Attila did not try.",
+        "entityIds": ["constantinople"],
+        "year": 448,
+        "layers": ["showRoads"],
+        "mapCenter": [41.015, 28.948],
+        "mapZoom": 14,
+        "phoneZoom": 13
+      },
+      {
+        "id": "second-nika",
+        "title": "Win",
+        "content": "The racetrack was the one place where the people could tell the emperor what they thought. In January 532 the Blues and the Greens, who normally hated each other, did it together. They shouted \"Nika\", win, and for days the center of the city burned. Justinian had ships ready. His wife Theodora, the historian Procopius says, told him that the purple makes a fine shroud. He stayed, his generals closed the exits of the racetrack, and some thirty thousand people were killed.\n\nThe great church had burned with the rest. Within weeks work began on a new one, and at the end of 537 it was finished. No church was larger for almost a thousand years.",
+        "entityIds": ["corpus-juris-civilis", "constantinople"],
+        "year": 538,
+        "layers": ["showRoads"],
+        "mapCenter": [41.007, 28.9765],
+        "mapZoom": 16
+      },
+      {
+        "id": "second-dry",
+        "title": "The Dry Years",
+        "content": "The grain from Egypt stopped in 618, and the free bread with it. In 626 the Avars cut the aqueduct, and for a hundred and forty years nobody repaired it. The plague returned again and again, for the last time in 747. There had been about half a million people. Some historians think that by now there were fewer than seventy thousand, growing vegetables between the churches.\n\nIn 766, after a summer without rain, the emperor Constantine V brought in masons, potters and laborers from Greece, Thrace and Asia, almost seven thousand of them. The water ran again, and slowly the city grew back into its walls.",
+        "entityIds": ["constantinople"],
+        "year": 750,
+        "layers": ["showRoads"],
+        "mapCenter": [41.015, 28.95],
+        "mapZoom": 14,
+        "phoneZoom": 13
+      },
+      {
+        "id": "second-palace",
+        "title": "The Emperor's Lions",
+        "content": "In 949 an envoy from Italy, Liutprand, was led into the hall called Magnaura. A tree of gilded bronze stood in front of the throne, with birds on it that sang, each kind its own song. Lions beat the floor with their tails and roared. He threw himself down three times, as he had been told to. When he looked up, the emperor was close to the ceiling and wore different clothes.\n\nThe palace was a town of its own between the racetrack and the sea, six centuries old by then. In the chapel by the lighthouse were the crown of thorns and the lance. There was a room lined with purple stone where the empresses gave birth, and that is what \"born in the purple\" means.",
+        "entityIds": ["constantinople"],
+        "year": 949,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0055, 28.9785],
+        "mapZoom": 16
+      },
+      {
+        "id": "second-latins",
+        "title": "Foreigners on the Waterfront",
+        "content": "It was the largest and richest city in the Christian world again. At the new Pantokrator monastery there was a hospital of fifty beds, with a woman among its doctors. But the trade was in other hands. In 1082 Venice had been given a quarter on the Golden Horn and freedom from customs, in return for its fleet. The emperor's own merchants went on paying. Pisa and Genoa soon had quarters too.\n\nIt did not end well. In March 1171 the emperor had the Venetians arrested everywhere in the empire at once, ten thousand in the capital alone. In 1182 a mob went through the Latin streets and killed whoever had not reached a ship. In Italy both were remembered.",
+        "entityIds": ["constantinople"],
+        "year": 1180,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0145, 28.966],
+        "mapZoom": 14,
+        "phoneZoom": 13
+      },
+      {
+        "id": "second-1204",
+        "title": "Three Days in April",
+        "content": "The Fourth Crusade came in over the harbor wall on 12 April 1204, from bridges hung on the masts of Venetian ships. The emperor had watched them from the terrace of a monastery on the hill, and that night he fled through a gate on the other side. For three days they took what could be carried. The four bronze horses are in Venice. Most other statues were melted down, and at the Holy Apostles the dead emperors were robbed in their graves.\n\nThere had been three great fires in nine months. One of the crusaders thought that more houses had burned than there were in the three largest cities of France. The Greeks got the city back in 1261, but the empty land inside the walls never filled again while they had it.",
+        "entityIds": ["constantinople"],
+        "year": 1204,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0175, 28.958],
+        "mapZoom": 14,
+        "phoneZoom": 13,
+        "marks": [
+          {
+            "name": "Over the wall",
+            "at": [41.0296, 28.9535]
+          }
+        ]
+      },
+      {
+        "id": "second-1453",
+        "title": "The Last Morning",
+        "content": "Perhaps fifty thousand people were left, in villages with fields between them, inside twenty kilometers of wall. Some seven thousand could fight. The chain across the harbor held, so on 22 April Mehmed had his ships pulled over the hill behind Galata on greased logs. His largest gun stood where the wall dips down to the little river.\n\nOn the evening of 28 May Greeks and Latins held one last service together in Hagia Sophia. By the next morning the wall was lost. Mehmed rode in through the Gate of Charisius and down to the church, and it became a mosque. The city's name today is probably just what Greeks had always said when they were going there: \"eis tin Poli\", to the City.",
+        "entityIds": ["constantinople"],
+        "year": 1453,
+        "layers": ["showRoads"],
+        "mapCenter": [41.0195, 28.952],
+        "mapZoom": 14,
+        "phoneZoom": 13,
+        "marks": [
+          {
+            "name": "The great gun",
+            "at": [41.0228, 28.9237],
+            "side": "top"
+          },
+          {
+            "name": "Ships over the hill",
+            "at": [41.0315, 28.9728],
+            "side": "left"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "rome-among-the-powers",
     "title": "Rome Among the Powers",
     "description": "Carthage, Parthia, Persia, the Huns, the Caliphate, the Ottomans: Rome and its rivals, on a map of all the states of their time.",
