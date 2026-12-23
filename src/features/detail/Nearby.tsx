@@ -12,26 +12,42 @@ interface Sight {
   item: SearchItem
   km: number
   picture: string
+  worth: number
 }
 
-/** What stands around a place, the nearest with a picture first. Only what the
- *  atlas can say something about: a bare dot is no recommendation. */
+/** Twice as well known is worth a walk of three kilometers more. */
+const WALK_KM = 3
+
+/** "…/thumb/4/42/Pont_du_Gard_BLS.jpg/330px-Pont_du_Gard_BLS.jpg" → the file */
+const fileOf = (picture: string) => /([^/]+?)(\?.*)?$/.exec(picture)?.[1]?.replace(/^\d+px-/, '')
+
+/** What stands around a place: with a picture before without, the well-known
+ *  before the merely near. Only what the atlas can say something about: a bare
+ *  dot is no recommendation. */
 async function sightsAround(place: PlaceNode): Promise<Sight[]> {
   const [rows, known] = await Promise.all([
     loadSiteSearch(),
-    import('@/data/registry/sights.json').then((m) => m.default as Record<string, string>),
+    import('@/data/registry/sights.json').then(
+      (m) => m.default as unknown as Record<string, [string, number]>,
+    ),
   ])
   const seen = new Set<string>()
   return rows
     .filter((r) => r.k in known)
-    .map((r) => ({
-      item: siteItem(r),
-      km: kmBetween(place, { lat: r.la, lng: r.lo }),
-      picture: known[r.k]!,
-    }))
+    .map((r) => {
+      const [picture, languages] = known[r.k]!
+      const km = kmBetween(place, { lat: r.la, lng: r.lo })
+      return { item: siteItem(r), km, picture, worth: Math.log2(1 + languages) - km / WALK_KM }
+    })
     .filter(({ item, km }) => km <= WITHIN_KM && item.detail !== place.id)
-    .sort((a, b) => Number(!a.picture) - Number(!b.picture) || a.km - b.km)
-    .filter(({ item }) => !seen.has(item.name) && seen.add(item.name))
+    .sort((a, b) => Number(!a.picture) - Number(!b.picture) || b.worth - a.worth)
+    .filter(({ item, picture }) => {
+      // the bridge and its aqueduct show the same picture: one of them will do
+      const again = [item.name, picture && fileOf(picture)].filter((s) => !!s) as string[]
+      if (again.some((s) => seen.has(s))) return false
+      again.forEach((s) => seen.add(s))
+      return true
+    })
 }
 
 export function Nearby({ place }: { place: PlaceNode }) {

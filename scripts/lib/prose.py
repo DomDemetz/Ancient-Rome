@@ -106,6 +106,22 @@ def first_sentence(text):
     return text
 
 
+def whole(text):
+    """Without a last sentence that was cut in the middle: "Initially standing at
+    146.6 metres (481 feet), the Great..." of the pyramid."""
+    text = (text or "").rstrip()
+    if not text.endswith(("...", "…")):
+        return text
+    bare = text.rstrip(".… \n")
+    if text[len(bare):len(bare) + 1] == "." and re.match(r"\.\s+(?:\.{3}|…)$", text[len(bare):]):
+        return bare + "."  # the cut came between two sentences
+    said, at = "", 0
+    for m in re.finditer(r"[.!?][\"”)]?(?=\s+[A-ZÀ-ÖØ-ÞĀ-Ž\"“‘'(])", text):
+        if not ABBREVIATION.search(text[at:m.end()]):
+            said, at = text[: m.end()], m.end()
+    return said if len(said) >= 60 else text
+
+
 def opening(text, sentences=4, long=650):
     """The first sentences of an article, as far as a page wants to read"""
     text = tidy(re.sub(r"\s*\n+\s*", " ", text)).strip()

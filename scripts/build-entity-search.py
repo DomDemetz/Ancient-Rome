@@ -21,6 +21,7 @@ Output: src/data/registry/entity-search.json
 import json
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import prose
@@ -106,6 +107,10 @@ def main():
                 continue
             alt.update(n.strip() for n in e["name"].split(",")[1:])
         name = prose.title(name)
+        if e.get("latin"):
+            alt.add(e["latin"])
+            for url in filter(None, ((cr.get(k) or {}).get("wikiUrl") for k in e["sources"])):
+                alt.add(unquote(url.rsplit("/", 1)[-1]).replace("_", " "))  # Castel Sant'Angelo
         row = {
             "k": detail_key(e, cr),
             "n": name,
@@ -134,8 +139,9 @@ def main():
                 v = xr.get(field)
                 if not v or v == "?" or len(v) > 60:
                     continue
-                if v.lower() not in (e["name"].lower(), name.lower()):
+                if v.lower() not in {name.lower(), e["name"].lower(), *(a.lower() for a in alt)}:
                     alt.add(v)
+        alt.discard(name)
         if alt:
             joined = " ".join(sorted(alt))
             row["a"] = joined[:120] if len(joined) > 120 else joined

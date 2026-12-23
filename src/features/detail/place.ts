@@ -2,7 +2,12 @@ import type { PlaceNode } from '@/data/places'
 import { SEATS } from '@/data/places/seats'
 import { DARE_TYPE_LABELS, NATURE_DARE_TYPES } from '@/features/map/layers/settlementStyles'
 import { approximateNote } from '@/features/map/layers/approximate'
-import { PROVINCE_SUFFIX, plainName, TRADE_ROLE_LABELS } from '@/features/map/layers/placeTooltip'
+import {
+  nameNote,
+  PROVINCE_SUFFIX,
+  plainName,
+  TRADE_ROLE_LABELS,
+} from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
 import { inProvince } from '@/lib/province'
 import type { DetailFact } from './DetailShell'
@@ -52,6 +57,8 @@ export function placeLine(p: PlaceNode, title: string, province?: string): strin
 export function placeFacts(p: PlaceNode): DetailFact[] {
   const facts: DetailFact[] = []
   const nature = p.dare?.type != null && NATURE_DARE_TYPES.has(p.dare.type)
+  const note = nameNote(p.name)
+  if (note) facts.push({ label: 'Name', value: note })
   if (!nature && p.startYear !== 0)
     facts.push({ label: 'First known', value: formatYear(p.startYear) })
   if (!nature && p.endYear !== 0 && p.endYear < 1453)

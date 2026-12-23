@@ -4,6 +4,7 @@ import catalogue from './registry/ports.json'
 import wrecks from './unified/shipwreck.json'
 import ports from './unified/port.json'
 import table from './entities/entity-table.json'
+import dates from './registry/date-overrides.json'
 
 // Two imports once filled gaps with invented years, and one list of wrecks was
 // written from memory. Each came back with every rebuild until the build itself
@@ -65,5 +66,26 @@ describe('mines and quarries of our own list', () => {
     )
     expect(ours.length).toBeGreaterThan(250)
     expect(ours.filter((e) => e.attestedFrom != null || e.attestedTo != null)).toEqual([])
+  })
+})
+
+describe('dates somebody looked up', () => {
+  const lookedUp = new Map(dates.flatMap((d) => (d.id ? [[String(d.id), d] as const] : [])))
+  const rows = (table as Entity[]).flatMap((e) =>
+    e.sources.flatMap((s) => {
+      const date = lookedUp.get(s.slice(s.indexOf(':') + 1))
+      return date ? [{ e, date }] : []
+    }),
+  )
+
+  it('stand against the periods of the other sources: no Roman Great Pyramid', () => {
+    expect(rows.length).toBeGreaterThan(140)
+    expect(
+      rows.filter(({ e, date }) => e.attestedFrom !== date.start).map((r) => r.date.name),
+    ).toEqual([])
+  })
+
+  it('and nothing begins after the atlas ends', () => {
+    expect((table as Entity[]).filter((e) => (e.attestedFrom ?? 0) > 1500)).toEqual([])
   })
 })

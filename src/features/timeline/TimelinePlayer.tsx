@@ -195,7 +195,14 @@ export function TimelinePlayer({ compact = false }: { compact?: boolean }) {
                 )}
                 style={{ flex: `${s.end - s.start} 0 0` }}
               >
-                {s.label}
+                {s.short ? (
+                  <>
+                    <span className="xl:hidden">{s.short}</span>
+                    <span className="max-xl:hidden">{s.label}</span>
+                  </>
+                ) : (
+                  s.label
+                )}
               </button>
             )
           })}

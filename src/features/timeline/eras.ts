@@ -1,5 +1,7 @@
 export interface Era {
   label: string
+  /** where the full name finds no room */
+  short?: string
   start: number
   end: number
 }
@@ -9,7 +11,7 @@ export const ROMAN_STRETCHES: Era[] = [
   { label: 'Kingdom', start: -753, end: -509 },
   { label: 'Republic', start: -509, end: -27 },
   { label: 'Empire', start: -27, end: 284 },
-  { label: 'Late Empire', start: 284, end: 476 },
+  { label: 'Late Empire', short: 'Late', start: 284, end: 476 },
   { label: 'Byzantium', start: 476, end: 1453 },
 ]
 

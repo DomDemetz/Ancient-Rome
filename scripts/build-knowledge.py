@@ -302,7 +302,7 @@ for store in (k_places, k_feat, k_other):
             for f in fields:
                 if not isinstance(part.get(f), str):
                     continue
-                part[f] = prose.tidy(part[f])
+                part[f] = prose.whole(prose.tidy(part[f]))
                 if f != "pleiadesDescription" and cited_only(part[f]):
                     del part[f]
 

@@ -176,6 +176,8 @@ print(
 u_changed = 0
 for f in sorted(glob.glob(str(BASE / "unified" / "*.json"))):
     fpath = Path(f)
+    if fpath.name == "port.json":
+        continue  # a harbor begins when its catalogue says, not when its town did
     data = json.load(open(f))
     items = data if isinstance(data, list) else data.get("features", [])
     changed = 0

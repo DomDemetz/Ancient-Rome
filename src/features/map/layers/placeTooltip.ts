@@ -31,8 +31,20 @@ export function natureName(name: string): string {
 }
 
 /** The Barrington Atlas puts a star before a name nobody wrote down: *Camboglanna is
- *  put together by scholars. The place's page says so in words. */
-export const plainName = (name: string): string => name.replace(/\*/g, '')
+ *  put together by scholars. Others stand in brackets, and of some an inscription
+ *  leaves only the beginning: "Dard(...)". The place's page says so in words. */
+export const plainName = (name: string): string =>
+  name
+    .replace(/[*[\]]/g, '')
+    .replace(/\(\.+\)/g, '…')
+    .trim()
+
+/** What those marks say about the name, in words. */
+export function nameNote(name: string): string | undefined {
+  if (name.includes('*')) return 'Reconstructed, written nowhere'
+  if (name.includes('(..')) return 'Only a part of it is known'
+  if (name.endsWith('?')) return 'Not certain that it belongs here'
+}
 
 /** What the place is called on a map of that year. */
 export function displayName(p: PlaceNode, year: number): string {

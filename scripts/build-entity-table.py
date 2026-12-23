@@ -220,6 +220,10 @@ def towns_name_first(entities):
             e["name"] = ", ".join([min(near)[1], *names])
 
 
+def bare_id(key):
+    return re.sub(r"^[a-z-]+:", "", key)
+
+
 def main():
     uf = UnionFind()
     sources = {}  # source key -> raw record + kind
@@ -492,6 +496,7 @@ def main():
     groups = part_works_from_buildings(part_distant_twins(part_towns_from_monuments(groups, sources, mined), sources), sources)
 
     entities = []
+    date_overrides = {str(o["id"]): o for o in json.load(open(DATA / "registry" / "date-overrides.json")) if o.get("id")}
     for keys in groups:
         keys.sort(key=source_rank)
         primary = sources[keys[0]]
@@ -556,12 +561,19 @@ def main():
                   sources[k]["rec"].get("attestedFrom") for k in date_keys]
         ends = [sources[k]["rec"].get("endYear") or
                 sources[k]["rec"].get("attestedTo") for k in date_keys]
-        starts = [y for y in starts if y not in (None, 0)]
+        # a start after the atlas's end is the year somebody dug it up
+        starts = [y for y in starts if y not in (None, 0) and y <= 1500]
         ends = [y for y in ends if y not in (None, 0)]
         if starts:
             ent["attestedFrom"] = min(starts)
         if ends:
             ent["attestedTo"] = max(ends)
+        # a date somebody looked up stands against the periods of the others
+        looked_up = next((date_overrides[b] for b in map(bare_id, keys) if b in date_overrides), None)
+        if looked_up:
+            ent["attestedFrom"] = looked_up["start"]
+            if "end" in looked_up:
+                ent["attestedTo"] = looked_up["end"]
         # geographic anchor from rejected-identity QIDs
         for k in keys:
             crk = k.replace("place:dare-", "settlement:").replace("dare:", "settlement:")
@@ -592,6 +604,12 @@ def main():
                 now = now.split(",")[0].strip("? ")
                 e["name"] = now[:1].upper() + now[1:]
     towns_name_first(entities)
+    # "Thermae Antoninianae" is what the record says, and nobody looks for it
+    common = json.load(open("scripts/common-names.json"))
+    for e in entities:
+        name = next((common[k] for k in e["sources"] if k in common), None)
+        if name and name != e["name"]:
+            e["latin"], e["name"] = e["name"], name
 
     entities.sort(key=lambda e: e["id"])
     outdir = DATA / "entities"

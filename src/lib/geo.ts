@@ -28,6 +28,8 @@ export function formatYear(year: number): string {
 
 /** "43 AD – 410 AD", "from 43 AD", "until 410 AD": as much as a source knows. */
 export function formatSpan(from?: number | null, to?: number | null): string | undefined {
+  // the atlas ends there, the Colosseum does not
+  if (to && to >= 1453) to = null
   if (from && to) return from === to ? formatYear(from) : `${formatYear(from)} – ${formatYear(to)}`
   if (from) return `from ${formatYear(from)}`
   return to ? `until ${formatYear(to)}` : undefined
