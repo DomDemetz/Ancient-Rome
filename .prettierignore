@@ -29,3 +29,6 @@ public/ground/
 
 # packed for the browser by scripts/pack-shapes.ts
 src/data/**/*.topo.json
+
+# drawn by scripts/city-plans/
+src/data/city-plans/*.json

@@ -9,6 +9,18 @@ const SOURCES: Array<{ name: string; what: string; license: string; url: string 
     license: 'CC BY / ODbL',
     url: 'https://imperium.ahlfeldt.se',
   },
+  {
+    name: 'Itiner-e',
+    what: 'the course of the roads, close by',
+    license: 'CC BY-NC',
+    url: 'https://itiner-e.org',
+  },
+  {
+    name: 'OpenStreetMap',
+    what: 'outlines of the ruins and streets of Rome, the Tiber',
+    license: 'ODbL',
+    url: 'https://www.openstreetmap.org/copyright',
+  },
   { name: 'Vici.org', what: 'archaeological sites', license: 'CC BY-SA', url: 'https://vici.org' },
   {
     name: 'Cliopatria (Seshat)',

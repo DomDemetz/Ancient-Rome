@@ -60,6 +60,17 @@ networks by the year their land became Roman; rerun it after a change to `territ
 `fix-water.py` + `water-corrections.json` keep modern reservoirs and canals out of
 `dare/water.json`; `generate-dare-layers.ts` runs it.
 
+## City plans (`src/data/city-plans/`)
+
+`city-plans/rome.py` is a table: what stood in Rome, from when to when, with a line about each.
+Outlines are the surveyed remains in OpenStreetMap, or drawn from published dimensions where
+nothing is left (`rect`, `ellipse`, `theater`…; the app says which). `plan.py` holds the tools.
+
+    python3 scripts/city-plans/fetch.py rome <dir>    # OpenStreetMap and article ids, ~30 MB
+    python3 scripts/city-plans/rome.py <dir>          # needs shapely
+
+A new city: a box in `fetch.py`, its own table, an entry in `src/data/city-plans/index.ts`.
+
 ## Ingest tools (`ingest-*`, `generate-*`, `process-*`)
 
 One per dataset; rerunnable when a source updates (new Cliopatria release,

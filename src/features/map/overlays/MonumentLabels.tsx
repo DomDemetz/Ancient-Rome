@@ -8,6 +8,7 @@ import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { labelProjector } from '../layers/labelCollision'
 import { SITE_TYPE_TO_LAYER } from '../layers/siteTypeLayers'
+import { useCityPlan } from '../layers/useCityPlan'
 import citiesSearchJson from '@/data/registry/cities-search.json'
 
 // labeled cities are obstacles — a monument name through "Rome" is
@@ -86,6 +87,9 @@ export function MonumentLabels() {
     if (labelZoom && !_manifest) loadManifest().then(setManifest)
   }, [labelZoom])
 
+  const plan = useCityPlan()
+  const onPlan = useMemo(() => new Set(plan?.features.map((f) => f.record)), [plan])
+
   const labeled = useMemo(() => {
     if (!labelZoom || !knowledge || manifest.length === 0) return []
     const typeActive = (t: string): boolean => {
@@ -96,6 +100,7 @@ export function MonumentLabels() {
       return false
     }
     const candidates = manifest.filter((e) => {
+      if (onPlan.has(e.k)) return false // named on the city's plan already
       if (!typeActive(e.t)) return false
       // undated entries stay unlabeled: a dot is a quiet maybe, a NAME is a
       // claim — the first cut printed "Cinecittà" and a carpet of churches
@@ -141,6 +146,7 @@ export function MonumentLabels() {
     return out
   }, [
     labelZoom,
+    onPlan,
     zoom,
     bounds,
     currentYear,

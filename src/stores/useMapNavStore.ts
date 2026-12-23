@@ -32,5 +32,5 @@ export function viewFromParams(
   const [lat, lng] = [read('lat'), read('lng')]
   const zoom = params.get('z') ? read('z') : 5
   if (![lat, lng, zoom].every(Number.isFinite) || Math.abs(lat) > 85) return null
-  return { lat, lng, zoom: Math.min(16, Math.max(2, Math.round(zoom))) }
+  return { lat, lng, zoom: Math.min(18, Math.max(2, Math.round(zoom))) }
 }

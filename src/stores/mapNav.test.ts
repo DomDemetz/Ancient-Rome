@@ -18,7 +18,7 @@ describe('the view in a shared link', () => {
   })
 
   it('keeps the zoom within what the map can draw', () => {
-    expect(view('lat=41&lng=12&z=40')?.zoom).toBe(16)
+    expect(view('lat=41&lng=12&z=40')?.zoom).toBe(18)
     expect(view('lat=41&lng=12&z=-3')?.zoom).toBe(2)
   })
 })

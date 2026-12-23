@@ -363,6 +363,15 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* a line or two of the atlas's own, never cut short */
+.map-tooltip-text {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #cfcbd6;
+  line-height: 1.45;
+}
+.map-tooltip-more,
+.leaflet-container a.map-tooltip-more,
 .map-tooltip-readmore {
   display: inline-block;
   margin-top: 4px;
@@ -940,6 +949,62 @@ input[type='range']::-moz-range-thumb {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* names on a city plan */
+.leaflet-container.over-plan:not(.leaflet-drag-target),
+.over-plan .leaflet-interactive {
+  cursor: pointer;
+}
+.plan-label-wrap {
+  background: transparent;
+  border: none;
+}
+.plan-label {
+  width: max-content; /* see .empire-label — 0-width divIcon wrapper */
+  transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff6e0;
+  text-shadow:
+    0 0 2px rgba(24, 14, 6, 0.95),
+    0 0 4px rgba(24, 14, 6, 0.8),
+    0 1px 2px rgba(24, 14, 6, 0.9);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.plan-label--large {
+  font-size: 14px;
+}
+.plan-label--ruin {
+  font-style: italic;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.plan-label--hill {
+  font-size: 12px;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #ead3a4;
+  opacity: 0.8;
+}
+.plan-label--street,
+.plan-label--wall {
+  font-size: 10.5px;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: #f3e0b0;
+}
+.plan-label--aqueduct {
+  font-size: 10.5px;
+  font-weight: 500;
+  font-style: italic;
+  color: #b9dcec;
 }
 
 /* the searched / open-record monument: a quiet chip in the house amber —

@@ -9,6 +9,7 @@ import type { TerritorySnapshot } from '@/types'
 import { ALL_LAYER_KEYS, useMapLayerStore, getPersistedLayers } from '@/stores/useMapLayerStore'
 import { TerritoryLayer } from './layers/TerritoryLayer'
 import { EmpiresLayer } from './layers/EmpiresLayer'
+import { CityPlanLayer } from './layers/CityPlanLayer'
 import { SeaLabels } from './layers/SeaLabels'
 import { MonumentLabels } from './overlays/MonumentLabels'
 import { StoryMarks } from './overlays/StoryMarks'
@@ -463,6 +464,7 @@ export function MapView() {
             {/* The world's polities (Cliopatria/Seshat, CC BY 4.0) — beneath Rome */}
             {showEmpires && empiresData && <EmpiresLayer data={empiresData} />}
             {showTerritories && territories && <TerritoryLayer snapshots={territories} />}
+            <CityPlanLayer />
             <SeaLabels />
             {/* famous-site names at z>=10 — the overlay self-gates by zoom and
               only labels types whose dot layer is actually on */}

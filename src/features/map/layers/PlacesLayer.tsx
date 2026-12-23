@@ -15,6 +15,8 @@ import {
   getSettlementStyle,
 } from './settlementStyles'
 import { useMapViewport } from '@/hooks/useMapViewport'
+import { CITY_PLANS } from '@/data/city-plans'
+import { useCityPlan } from './useCityPlan'
 import { baseTooltipHtml, displayName } from './placeTooltip'
 import empiresSearchJson from '@/data/registry/empires-search.json'
 import { approximateStyle } from './approximate'
@@ -119,6 +121,11 @@ export function PlacesLayer({
             : `settlement:${p.id}`
         html += `<button class="map-tooltip-readmore" data-wiki-id="${esc(detailId)}" data-wiki-layer="crossref">Read more</button>`
       }
+      const plan = CITY_PLANS.find(
+        (c) => c.nodes.includes(p.id) && currentYear >= c.years[0] && currentYear <= c.years[1],
+      )
+      if (plan)
+        html += `<div><button class="map-tooltip-more" data-city-plan="${plan.id}">See the city</button></div>`
       if (!sharedPopupRef.current) {
         sharedPopupRef.current = L.popup({ offset: [0, -4], closeButton: false })
       }
@@ -136,8 +143,14 @@ export function PlacesLayer({
 
   const named = useMemo(() => namedFrom(data, currentYear, zoom), [data, currentYear, zoom])
 
+  // close by, the city's plan stands in for its dot (which would cover the Forum)
+  const plan = useCityPlan()
+  const drawnAsPlan =
+    plan && zoom >= 13 ? CITY_PLANS.find((c) => c.id === plan.id)?.nodes : undefined
+
   const visible = useMemo(() => {
     return data.filter((p) => {
+      if (drawnAsPlan?.includes(p.id)) return false
       // A population city counts as one only while the Cities toggle is on;
       // otherwise it degrades to (or hides with) its settlement identity.
       const hasPop = showCities && (p.populations != null || p.est != null)
@@ -196,6 +209,7 @@ export function PlacesLayer({
     })
   }, [
     data,
+    drawnAsPlan,
     zoom,
     bounds,
     currentYear,

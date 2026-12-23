@@ -1,0 +1,77 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { CITY_PLANS, type CityPlan } from '.'
+import places from '../places/places-core.json'
+import minor from '../places/places-detail.json'
+import records from '../entities/entity-table.json'
+
+const nodes = new Set([...places, ...minor].map((p) => p.id))
+const known = new Set((records as Array<{ id: string }>).map((r) => r.id))
+
+function flat(c: unknown): number[][] {
+  return typeof (c as number[])[0] === 'number' ? [c as number[]] : (c as unknown[]).flatMap(flat)
+}
+
+describe.each(CITY_PLANS)('the plan of $id', ({ id, box, years, nodes: own }) => {
+  const plan: CityPlan = JSON.parse(readFileSync(join(__dirname, `${id}.json`), 'utf8'))
+  /** what stood in a year, in use */
+  const standing = (year: number) =>
+    plan.features
+      .filter((f) => f.from <= year && year < Math.min(f.to ?? Infinity, f.ruin ?? Infinity))
+      .map((f) => f.name)
+
+  it('keeps every date in order', () => {
+    for (const f of plan.features) {
+      expect(f.ruin ?? Infinity, f.name).toBeGreaterThan(f.from)
+      expect(f.to ?? Infinity, f.name).toBeGreaterThan(f.from)
+      if (f.to && f.ruin) expect(f.to, f.name).toBeGreaterThan(f.ruin)
+    }
+  })
+
+  it('stays inside the box that loads it', () => {
+    const [s, w, n, e] = box
+    for (const f of plan.features)
+      for (const [lng = 0, lat = 0] of flat(f.geometry.coordinates))
+        expect(lat > s && lat < n && lng > w && lng < e, `${f.name} ${lng} ${lat}`).toBe(true)
+  })
+
+  it('covers every year with one extent of the houses', () => {
+    const spans = plan.settled.map((s) => [s.from, s.to])
+    expect(spans[0]![0]).toBeLessThanOrEqual(plan.years[0])
+    for (let i = 1; i < spans.length; i++) expect(spans[i]![0]).toBe(spans[i - 1]![1])
+    expect(spans.at(-1)![1]).toBeGreaterThanOrEqual(plan.years[1])
+  })
+
+  it('points at places and records that exist', () => {
+    expect(plan.years).toEqual(years)
+    for (const node of own) expect(nodes.has(node), node).toBe(true)
+    for (const f of plan.features) if (f.record) expect(known.has(f.record), f.record).toBe(true)
+  })
+
+  it('names nothing twice in the same year', () => {
+    for (const year of [-600, -300, -50, 14, 80, 130, 220, 320, 500, 800, 1200, 1450]) {
+      const names = standing(year).filter((n) => !/^(Via|Aqua|Aurelian|Servian)/.test(n))
+      expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
+    }
+  })
+
+  if (id === 'rome')
+    it('has Rome as it was', () => {
+      const facts: Array<[year: number, there: string[], not: string[]]> = [
+        [-600, ['Roman Forum'], ['Servian Wall', 'Colosseum']],
+        [-300, ['Servian Wall', 'Via Appia', 'Circus Maximus'], ['Theater of Pompey']],
+        [-40, ['Theater of Pompey', 'Forum of Caesar'], ['Pantheon', 'Forum of Augustus']],
+        [66, ["Nero's lake"], ['Colosseum', 'Baths of Titus']],
+        [90, ['Colosseum', 'Stadium of Domitian'], ["Nero's lake", 'Forum of Trajan']],
+        [130, ['Pantheon', "Trajan's Column"], ['Aurelian Walls', 'Baths of Caracalla']],
+        [320, ['Aurelian Walls', 'Baths of Diocletian'], ['Camp of the Praetorians']],
+        [1000, ['Pantheon', "St Peter's", 'Leonine Wall'], ['Colosseum', 'Circus Maximus']],
+      ]
+      for (const [year, there, not] of facts) {
+        const now = standing(year)
+        for (const n of there) expect(now, `${year}`).toContain(n)
+        for (const n of not) expect(now, `${year}`).not.toContain(n)
+      }
+    })
+})

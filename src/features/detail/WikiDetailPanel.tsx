@@ -619,10 +619,20 @@ function WikiDetailContent({
   }
 
   // slot 4 — warnings, one-line hook, narrative, additional images
+  // the article's text, unless it is the wrong article or Pleiades covers it
+  const narrative =
+    wiki.wrongArticle ||
+    (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) ||
+    (wiki.descriptionSource !== 'custom' && cr?.pleiadesDescription)
+      ? null
+      : wiki.romanEraExtract || wiki.extract
   const hook = (() => {
     const source = wiki.description ?? wiki.romanEraExtract ?? wiki.extract
-    if (!source) return null
-    return `${source.split(/\.\s/)[0]?.trim()}.`
+    const first = source?.split(/\.\s/)[0]?.trim()
+    // not when the text below opens with the same words
+    if (!first || [cr?.pleiadesDescription, narrative].some((t) => t?.startsWith(first)))
+      return null
+    return `${first.replace(/\.$/, '')}.`
   })()
 
   const body = (
@@ -657,19 +667,13 @@ function WikiDetailContent({
           <span className="text-[9px] text-slate-600 ml-1">— Pleiades</span>
         </div>
       )}
-      {/* Wikipedia extract — hide generic extracts when Pleiades covers it */}
-      {(() => {
-        if (wiki.wrongArticle) return null
-        if (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) return null
-        if (wiki.descriptionSource !== 'custom' && cr?.pleiadesDescription) return null
-        return (
-          <div
-            className={`text-[13px] leading-relaxed whitespace-pre-line ${cr?.pleiadesDescription ? 'text-slate-500' : 'text-slate-400'}`}
-          >
-            {wiki.romanEraExtract || wiki.extract}
-          </div>
-        )
-      })()}
+      {narrative && (
+        <div
+          className={`text-[13px] leading-relaxed whitespace-pre-line ${cr?.pleiadesDescription ? 'text-slate-500' : 'text-slate-400'}`}
+        >
+          {narrative}
+        </div>
+      )}
 
       {/* Additional images */}
       {wiki.images && wiki.images.length > 1 && (
@@ -774,7 +778,9 @@ function WikiDetailContent({
           ? 'city'
           : featureLayer === 'knowledge-places'
             ? 'place'
-            : featureLayer.replace(/s$/, ''))
+            : featureLayer === 'knowledge-features'
+              ? (useFeatureDetailStore.getState().featureFallback?.kind ?? null)
+              : featureLayer.replace(/s$/, ''))
       }
       body={body}
       facts={facts}
