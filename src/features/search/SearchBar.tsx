@@ -300,6 +300,24 @@ export function SearchBar() {
       if (own) {
         item.lat = own.lat
         item.lng = own.lng
+        // a building stands somewhere in its city: land on it, not on the city
+        const site =
+          e.entityType === 'infrastructure' &&
+          siteSearch.find(
+            (r) =>
+              (r.n === e.name || r.a?.startsWith(e.name)) &&
+              Math.hypot(r.la - own.lat, r.lo - own.lng) < 0.1,
+          )
+        if (site) {
+          item.lat = site.la
+          item.lng = site.lo
+          item.zoom = onPlan(site.la, site.lo) ? 16 : 12
+          const from = site.s ?? site.f
+          if (from != null) {
+            item.year = from
+            item.lifespan = [from, site.e ?? site.u ?? 1500]
+          }
+        }
       }
       items.push(item)
     }

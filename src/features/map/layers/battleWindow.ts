@@ -27,3 +27,23 @@ export function battleOffsets(
   }
   return offsets
 }
+
+/** Who won, in words. The data's outcome is Rome's; where Romans fought each
+ *  other it is that of the side named first ("Caesar vs Pompey": a defeat is
+ *  Pompey's victory). Nothing where nobody knows. */
+export function winnerOf(outcome: string, combatants: string): string | null {
+  if (outcome === 'draw') return 'Undecided'
+  if (outcome !== 'victory' && outcome !== 'defeat') return null
+  if (/\bRom(e\b|an (Republic|Empire)|an-)|\bByzantine Empire/.test(combatants))
+    return outcome === 'victory' ? 'Roman victory' : 'Roman defeat'
+  const [first, second] = combatants.split(' vs ')
+  const side = outcome === 'victory' ? first : second
+  return side ? `Victory of ${side.replace(/^The /, 'the ').replace(/^forces of /, '')}` : null
+}
+
+/** What the description says beyond the name, year and place that the lists
+ *  print for every battle: "Battle of Zela (47 BC) near Zile" says nothing. */
+export function battleText(description: string): string | null {
+  const text = description.replace(/^.{0,80}?\([^)]*\b(BC|AD)\)(\. | near .*|\.?$)/, '')
+  return text.trim() || null
+}

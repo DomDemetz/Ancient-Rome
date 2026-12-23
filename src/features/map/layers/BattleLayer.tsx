@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import type { Battle } from '@/data/battles'
+import type { WikiLookup } from '@/data/wiki'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
-import { appendWikiTooltip, appendCrossRefTooltip, buildPopup } from '@/lib/wiki-popup'
+import { appendWikiTooltip, buildPopup } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
 import { useMapViewport } from '@/hooks/useMapViewport'
-import { battleOffsets, battleVisibilityWindow } from './battleWindow'
+import { battleOffsets, battleText, battleVisibilityWindow, winnerOf } from './battleWindow'
 
 interface BattleLayerProps {
   data: Battle[]
@@ -30,9 +31,24 @@ function battleSlots(b: Battle): { title: string; sub: string; details: string[]
   // "Battle of Fall of Constantinople", "Battle of Pompey's Pirate War".
   const title = /\s/.test(b.name) ? b.name : `Battle of ${b.name}`
   const details: string[] = []
-  if (b.commander) details.push(`Commander: ${b.commander}`)
-  details.push(`Outcome: ${b.outcome}`)
-  return { title, sub: `${formatYear(b.year)} · ${b.combatants}`, details }
+  const known = (s: string) => s && !/^(unknown|none|-)$/i.test(s)
+  const winner = winnerOf(b.outcome, b.combatants)
+  if (winner) details.push(winner)
+  if (known(b.commander)) details.push(`Commander: ${b.commander}`)
+  const sides = known(b.combatants) ? ` · ${b.combatants}` : ''
+  return { title, sub: `${formatYear(b.year)}${sides}`, details }
+}
+
+/** The atlas's own sentence about a battle goes before the encyclopedia's
+ *  opening one, which mostly repeats the title ("took place in 107 BC"). */
+function withOwnText(b: Battle, lookup: WikiLookup | null): WikiLookup | null {
+  const text = battleText(b.description)
+  if (!text) return lookup
+  const id = `battle:${b.id}`
+  const wiki = lookup?.[id]?.wrongArticle ? undefined : lookup?.[id]
+  return {
+    [id]: { ...wiki, description: text, descriptionSource: 'curated' } as WikiLookup[string],
+  }
 }
 
 const flashIcon = (dx: number) =>
@@ -132,23 +148,16 @@ export function BattleLayer({ data }: BattleLayerProps) {
             <Popup key={featKnowledge ? 'w' : 'p'} offset={[dx, -4]} closeButton={false}>
               <span
                 dangerouslySetInnerHTML={{
-                  __html: (() => {
-                    const hasWiki = featKnowledge?.[`battle:${b.id}`]
-                    let bodyHtml = appendWikiTooltip(
-                      '',
-                      `battle:${b.id}`,
-                      featKnowledge,
-                      'knowledge-features',
-                    )
-                    if (!hasWiki) {
-                      const crKey = `battle:${b.id}`
-                      const crEntry = featKnowledge?.[crKey]?.crossRef
-                      if (crEntry) {
-                        bodyHtml = appendCrossRefTooltip(bodyHtml, crEntry, { crKey })
-                      }
-                    }
-                    return buildPopup({ ...battleSlots(b), bodyHtml: bodyHtml || undefined })
-                  })(),
+                  __html: buildPopup({
+                    ...battleSlots(b),
+                    bodyHtml:
+                      appendWikiTooltip(
+                        '',
+                        `battle:${b.id}`,
+                        withOwnText(b, featKnowledge),
+                        'knowledge-features',
+                      ) || undefined,
+                  }),
                 }}
               />
             </Popup>

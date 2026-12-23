@@ -87,9 +87,15 @@ const atRome = (c) => Math.abs(c.lat - 41.9) < 0.6 && Math.abs(c.lng - 12.5) < 0
 await journey(null, async (h) => {
   await h.goto('/')
   const rows = await h.searchAndPick('Julius Caesar')
-  ok('caesar: exactly one PERSON row', rows.filter((r) => /^PERSON\nJulius Caesar/.test(r)).length === 1)
+  ok(
+    'caesar: exactly one PERSON row',
+    rows.filter((r) => /^PERSON\nJulius Caesar/.test(r)).length === 1,
+  )
   ok('caesar: real biography loads', await h.waitForText(/dictator|Gallic Wars/))
-  ok('caesar: no dead-end panel', !(await h.page.evaluate(() => document.body.innerText.includes('Person not found'))))
+  ok(
+    'caesar: no dead-end panel',
+    !(await h.page.evaluate(() => document.body.innerText.includes('Person not found'))),
+  )
   await h.page.waitForTimeout(2200) // fly animation → URL sync
   const y = Number(await h.year())
   ok('caesar: timeline in his lifetime', y >= -100 && y <= -44, `year=${y}`)
@@ -102,7 +108,9 @@ await journey(null, async (h) => {
   await h.searchAndPick('Colosseum')
   ok('colosseum: record opens', await h.waitForText(/largest amphitheatre|Vespasian/))
   await h.page.waitForTimeout(2600)
-  ok('colosseum: map flew to Rome', atRome(await h.mapCenter()), JSON.stringify(await h.mapCenter()))
+  const c = await h.mapCenter()
+  ok('colosseum: map flew to Rome', atRome(c), JSON.stringify(c))
+  ok('colosseum: lands on the building, not on the city', c.z === 16, `z=${c.z}`)
 })
 
 // ── Journey 3: the city itself (start far away) ──────────────────────
@@ -117,9 +125,15 @@ await journey(null, async (h) => {
 // ── Journey 4: stories open and start ────────────────────────────────
 await journey(null, async (h) => {
   await h.goto('/')
-  await h.page.getByRole('button', { name: /stories/i }).first().click()
+  await h.page
+    .getByRole('button', { name: /stories/i })
+    .first()
+    .click()
   ok('stories: catalog opens', await h.waitForText(/START/))
-  await h.page.getByRole('button', { name: /^start$/i }).first().click()
+  await h.page
+    .getByRole('button', { name: /^start$/i })
+    .first()
+    .click()
   ok('stories: first story starts (HUD visible)', await h.waitForText(/next|step|1\s*\/|of \d/))
 })
 
@@ -127,13 +141,19 @@ await journey(null, async (h) => {
 await journey(['showBattles'], async (h) => {
   await h.goto('/?year=-100&lat=44.8386&lng=-0.5783&z=7')
   await h.page.waitForTimeout(3000)
-  await h.page.mouse.click(838, 461) // the Burdigala battle marker
+  // the Burdigala battle stands at the center of the map, wherever the panels are
+  const map = await h.page.locator('.leaflet-container').first().boundingBox()
+  await h.page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
   await h.page.waitForTimeout(900)
   const title = await h.page.evaluate(
     () => document.querySelector('.map-tooltip-title')?.textContent ?? '',
   )
   ok('battle: popup opens on marker click', title.length > 0, title || 'no popup')
-  ok('battle: no Battle-of-Battle stutter', !/Battle of (Battle|Siege|Sack|Fall)\b/.test(title), title)
+  ok(
+    'battle: no Battle-of-Battle stutter',
+    !/Battle of (Battle|Siege|Sack|Fall)\b/.test(title),
+    title,
+  )
 })
 
 // ── Journey 6: search an intra-city monument (from a user report) ────
@@ -152,14 +172,18 @@ await journey(null, async (h) => {
   await h.page.locator('[role="option"]').first().click()
   ok('circus: record opens', await h.waitForText(/chariot-racing/))
   await h.page.waitForTimeout(6000) // fly + buildings & knowledge chunks
-  const st = await h.page.evaluate(() => ({
-    z: new URLSearchParams(location.search).get('z'),
-    labeled: [...document.querySelectorAll('.monument-label')].some((e) =>
-      /circus maximus/i.test(e.textContent),
-    ),
-  }))
-  ok('circus: monument-scale landing', st.z === '12', `z=${st.z}`)
-  ok('circus: its own label prints at the landing', st.labeled)
+  // Rome has a street plan: the search lands on the building itself, whose
+  // name is drawn on the plan's canvas
+  const st = await h.page.evaluate(() => {
+    const q = new URLSearchParams(location.search)
+    return { z: q.get('z'), lat: Number(q.get('lat')), lng: Number(q.get('lng')) }
+  })
+  ok('circus: monument-scale landing', st.z === '16', `z=${st.z}`)
+  ok(
+    'circus: lands on the Circus Maximus',
+    Math.hypot(st.lat - 41.886, st.lng - 12.485) < 0.008,
+    JSON.stringify(st),
+  )
 })
 
 await browser.close()

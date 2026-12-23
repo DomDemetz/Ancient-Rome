@@ -17,7 +17,7 @@ place it by family; when a one-shot patch has been applied and committed,
    `attach-nodes-to-unified.py`
    Then `fix-articles.py` (takes out the encyclopedia articles listed in
    `src/data/wiki/article-fixes.json`: matched by name, about something else) and
-   `clean-battles.py` (one battle, one point, in the right year and place), and
+   `clean-battles.py` (one battle, one point, in the right year and place, and who won), and
    `pleiades-periods.py` (a period is its years, not the year in its middle).
 3. `clean-places.py` (one node per city, populations with their sources' limits),
    then `attach-nodes-to-unified.py` once more (the nodes it merged and moved),
