@@ -7,7 +7,7 @@ import type L from 'leaflet'
  * meant for the first), and a canvas paints in order of arrival: roads that
  * finished loading after the towns buried Rome under forty strokes.
  */
-const TOP_TO_BOTTOM = ['limes', 'roads', 'aqueducts', 'itinere', 'water'] as const
+const TOP_TO_BOTTOM = ['limes', 'roads', 'aqueducts', 'water'] as const
 type LineLayer = (typeof TOP_TO_BOTTOM)[number]
 
 const onMap = new Map<LineLayer, L.LayerGroup>()

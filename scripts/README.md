@@ -15,7 +15,8 @@ place it by family; when a one-shot patch has been applied and committed,
    `enforce-qid-tombstones.py` → `floor-estimated-dates.py` →
    `floor-era-named-dates.py` → `apply-event-caps.py` →
    `attach-nodes-to-unified.py`
-3. `pack-shapes.ts` (territories and empires as TopoJSON), `slim-itinere.py`, `integrate-orbis-nodes.py`
+3. `clean-places.py` (one node per city, populations with their sources' limits),
+   `pack-shapes.ts` (territories and empires as TopoJSON), `integrate-orbis-nodes.py`
 4. **Derived stores** (STEP 2b): `build-entity-table.py` →
    `build-entity-search.py` → `build-knowledge.py` → `build-manifest.py`.
    The entity table/search manifest MUST rebuild after any upstream date or
@@ -42,6 +43,9 @@ from a tile service. Rebuild only when a source or the look changes:
    `python3 scripts/correct-territories.py` (Numidia, 31 BC, the Antonine Wall) and
    `npx tsx scripts/pack-shapes.ts`
 
+`build-roads.py <roads.geojson>` packs Itiner-e's network for the browser and dates both road
+networks by the year their land became Roman; rerun it after a change to `territories.json`.
+
 `route-sea-lanes.py` lays ORBIS's sea lanes on the same water (after `enrich-temporal.ts`);
 `check-coast.py` lists sites that stand in the sea and ports far from any water;
 `place-grid-squares.py` (part of `build-data`) handles the sites known only to a map square.
@@ -52,7 +56,8 @@ from a tile service. Rebuild only when a source or the look changes:
 ## Ingest tools (`ingest-*`, `generate-*`, `process-*`)
 
 One per dataset; rerunnable when a source updates (new Cliopatria release,
-fresh vici dump, Wikidata battles refresh). Each writes into `src/data/` and
+fresh vici dump, Wikidata battles refresh; `ingest-epigraphy.py` for a new EDH dump,
+`ingest-pleiades-extent.py` for the size of ancient sites). Each writes into `src/data/` and
 is followed by a `build-data` run.
 
 ## Enrichment tools (`enrich-*`, `fetch-*`, `match-*`, `backfill-*`)

@@ -36,7 +36,6 @@ echo "════════════════════════�
 echo "  STEP 1c2 · Pack territories and empires for the browser"
 echo "══════════════════════════════════════════"
 npx tsx scripts/pack-shapes.ts
-python3 scripts/slim-itinere.py
 echo ""
 
 echo "══════════════════════════════════════════"

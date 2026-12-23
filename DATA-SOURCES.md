@@ -27,29 +27,32 @@ The application code, the narrative/editorial content, and the interface are our
 
 ## Layer-specific data
 
-| Source                                                                            | Layer                  | License                                                         | Attribution                                                                                                                                         |
-| --------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Itiner-e](https://zenodo.org/records/17122148)                                   | Roman roads (detailed) | **CC-BY-NC 4.0** ⚠️ _non-commercial_                            | Pau de Soto                                                                                                                                         |
-| [OxREP](https://oxrep.classics.ox.ac.uk/)                                         | Mines, shipwrecks      | OxREP terms _(confirm)_ ⚠️                                      | Oxford Roman Economy Project                                                                                                                        |
-| [Epigraphic Database Heidelberg](https://edh.ub.uni-heidelberg.de/data)           | Inscriptions           | **CC-BY-SA 4.0** ✅ verified 2026-12-23                         | EDH, Heidelberg Academy of Sciences: counted per place and half century (`ingest-epigraphy.py`). Mostly Latin; Rome and Italy are far from complete |
-| DARMC / OxREP                                                                     | Shipwrecks             | **CC-BY-NC-SA 4.0** (DARMC/MAPS) ✅ verified — _non-commercial_ | DARMC, Harvard / OxREP                                                                                                                              |
-| [Roman-Battles-Droid](https://github.com/rharriso/Roman-Battles-Droid)            | Battles (classical)    | **no explicit license** ⚠️ verified 2026-07-04                  | rharriso — attribution given; plan: re-source from Wikidata (CC0)                                                                                   |
-| [roman-amphitheaters](https://github.com/roman-amphitheaters/roman-amphitheaters) | Amphitheaters          | **Unlicense** (public domain) ✅ verified                       | Sebastian Heath et al.                                                                                                                              |
-| Sciences-Po cross-verified database                                               | Notable people         | **CC-BY-SA** ⚠️                                                 | Sciences-Po                                                                                                                                         |
-| [Pelagios / Peripleo / Recogito](https://pelagios.org/)                           | Place gazetteer links  | CC-BY _(confirm)_ ⚠️                                            | Pelagios Network                                                                                                                                    |
-| [iDAI.gazetteer](https://idai.world/)                                             | Archaeological sites   | DAI terms _(confirm)_ ⚠️                                        | Deutsches Archäologisches Institut                                                                                                                  |
+| Source                                                                                            | Layer                      | License                                                         | Attribution                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Itiner-e](https://zenodo.org/records/17122148)                                                   | Roman roads from zoom 7 in | **CC-BY-NC 4.0** ⚠️ _non-commercial_                            | de Soto, Pažout, Brughmans et al.                                                                                                                   |
+| [Hanson 2016, Cities Database](http://oxrep.classics.ox.ac.uk/databases/cities/) (OxREP)          | City sizes, Roman height   | none stated; asks to be cited ⚠️ checked 2026-12-23             | Hanson, J. W. (2016). Cities Database (OXREP databases). Version 1.0. DOI 10.5287/bodleian:eqapevAn8                                                |
+| [Chandler / Modelski](https://doi.org/10.6084/m9.figshare.2059494), digitized by Reba et al. 2016 | City sizes over time       | none stated on FigShare ⚠️ checked 2026-12-23                   | Reba, Reitsma & Seto (2016), Scientific Data 3:160034                                                                                               |
+| [OxREP](https://oxrep.classics.ox.ac.uk/)                                                         | Mines, shipwrecks          | OxREP terms _(confirm)_ ⚠️                                      | Oxford Roman Economy Project                                                                                                                        |
+| [Epigraphic Database Heidelberg](https://edh.ub.uni-heidelberg.de/data)                           | Inscriptions               | **CC-BY-SA 4.0** ✅ verified 2026-12-23                         | EDH, Heidelberg Academy of Sciences: counted per place and half century (`ingest-epigraphy.py`). Mostly Latin; Rome and Italy are far from complete |
+| DARMC / OxREP                                                                                     | Shipwrecks                 | **CC-BY-NC-SA 4.0** (DARMC/MAPS) ✅ verified — _non-commercial_ | DARMC, Harvard / OxREP                                                                                                                              |
+| [Roman-Battles-Droid](https://github.com/rharriso/Roman-Battles-Droid)                            | Battles (classical)        | **no explicit license** ⚠️ verified 2026-07-04                  | rharriso — attribution given; plan: re-source from Wikidata (CC0)                                                                                   |
+| [roman-amphitheaters](https://github.com/roman-amphitheaters/roman-amphitheaters)                 | Amphitheaters              | **Unlicense** (public domain) ✅ verified                       | Sebastian Heath et al.                                                                                                                              |
+| Sciences-Po cross-verified database                                                               | Notable people             | **CC-BY-SA** ⚠️                                                 | Sciences-Po                                                                                                                                         |
+| [Pelagios / Peripleo / Recogito](https://pelagios.org/)                                           | Place gazetteer links      | CC-BY _(confirm)_ ⚠️                                            | Pelagios Network                                                                                                                                    |
+| [iDAI.gazetteer](https://idai.world/)                                                             | Archaeological sites       | DAI terms _(confirm)_ ⚠️                                        | Deutsches Archäologisches Institut                                                                                                                  |
 
 ✅ = license verified 2026-07-01 against the source (or the source's own attribution string).
 ⚠️ = confirm the exact terms before relying on this layer commercially.
 
 ## ⚠️ Important: one source is non-commercial
 
-**Itiner-e** (the detailed Roman roads layer) is **CC-BY-NC 4.0** — _non-commercial_.
+**Itiner-e** (the detailed Roman roads, shown from zoom 7) is **CC-BY-NC 4.0** — _non-commercial_.
 
 - ✅ Fine for this project's current use: a free, open-source, non-commercial atlas.
-- ❌ It would **block any commercial use** of that specific layer. If this ever
-  becomes a paid product, either drop the Itiner-e layer or obtain a commercial
-  license from the author.
+- ❌ It would **block any commercial use** of those roads. If this ever becomes a
+  paid product, obtain a commercial license or take it out
+  (`src/data/itinere/` and `DetailRoadLayer`): `RoadLayer` then draws DARE's
+  network at every zoom, as it does while the detailed one loads.
 
 ## Share-alike sources
 

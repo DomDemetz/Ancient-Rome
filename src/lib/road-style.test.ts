@@ -18,6 +18,16 @@ describe('shouldShowRoad', () => {
     expect(shouldShowRoad({ territoryYear: -264 }, -244)).toBe(true)
   })
 
+  it('has no road before the Via Appia, however early the land was Roman', () => {
+    expect(shouldShowRoad({ territoryYear: -750 }, -400)).toBe(false)
+    expect(getRoadOpacity({ territoryYear: -750 }, -400, 0.9)).toBe(0)
+    expect(shouldShowRoad({ territoryYear: -750 }, -312)).toBe(true)
+  })
+
+  it('keeps roads beyond the empire off the wide view', () => {
+    expect(roadMinZoom({ beyond: true, isNamed: true })).toBe(7)
+  })
+
   it('hides road 50+ years after decline', () => {
     expect(shouldShowRoad({ territoryYear: -264, declineYear: 400 }, 451)).toBe(false)
   })

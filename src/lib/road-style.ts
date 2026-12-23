@@ -8,6 +8,8 @@ interface TemporalRoadProps {
   isNamed?: boolean
   territoryYear?: number | null
   declineYear?: number | null
+  /** never lay on Roman ground; dated by the nearest */
+  beyond?: boolean
 }
 
 /**
@@ -16,14 +18,21 @@ interface TemporalRoadProps {
  * uncertain majors and certain minors join at 6, uncertain minors at 7.
  */
 export function roadMinZoom(props: TemporalRoadProps): number {
+  if (props.beyond) return 7
   if (props.isNamed) return 0
   if (props.major && !props.unknown) return 0
   if (props.major || !props.unknown) return 6
   return 7
 }
 
-/** Itiner-e is all conjectured secondary roads: regional zoom and in. */
-export const ITINERE_MIN_ZOOM = 7
+/** From here in, the detailed network (Itiner-e) stands in for DARE's. */
+export const DETAIL_ROADS_MIN_ZOOM = 7
+
+/** A road of unknown date is there 20 years after the land became Roman, and
+ *  no road before the Via Appia: Latium's would else appear in 730 BC. */
+function builtBy(territoryYear: number): number {
+  return Math.max(territoryYear + 20, ROMAN_ROAD_DAWN)
+}
 
 /**
  * Determines whether a road segment should be visible at the given year.
@@ -34,7 +43,7 @@ export function shouldShowRoad(props: TemporalRoadProps, currentYear: number): b
     return currentYear >= props.attestedYear
   }
 
-  // Already-dated Itiner-e segments: use original startYear/endYear
+  // A date from the source itself
   if (props.startYear != null && props.startYear !== 0) {
     if (props.startYear > currentYear) return false
     if (props.endYear != null && props.endYear !== 0 && props.endYear < currentYear) return false
@@ -43,8 +52,7 @@ export function shouldShowRoad(props: TemporalRoadProps, currentYear: number): b
 
   // Territory-correlated: visibility year = territoryYear + 20
   if (props.territoryYear != null) {
-    const visYear = props.territoryYear + 20
-    if (currentYear < visYear) return false
+    if (currentYear < builtBy(props.territoryYear)) return false
 
     // Decline: hidden after 50 years past decline start
     if (props.declineYear != null && currentYear > props.declineYear + 50) return false
@@ -52,7 +60,7 @@ export function shouldShowRoad(props: TemporalRoadProps, currentYear: number): b
     return true
   }
 
-  // No temporal data at all (e.g. undated Itiner-e segments): visible from
+  // No temporal data at all: visible from
   // the dawn of Roman road-building (Via Appia, 312 BC) — "always visible"
   // painted a road network over 700 BC Italy. Decline still respected.
   if (currentYear < ROMAN_ROAD_DAWN) return false
@@ -89,8 +97,7 @@ export function getRoadOpacity(
     const fadeIn = Math.min(1, Math.max(0, (currentYear - props.startYear) / 30))
     opacity = baseOpacity * fadeIn
   } else if (props.territoryYear != null) {
-    const visYear = props.territoryYear + 20
-    const fadeIn = Math.min(1, Math.max(0, (currentYear - visYear) / 30))
+    const fadeIn = Math.min(1, Math.max(0, (currentYear - builtBy(props.territoryYear)) / 30))
     opacity = baseOpacity * fadeIn
   } else {
     opacity = baseOpacity

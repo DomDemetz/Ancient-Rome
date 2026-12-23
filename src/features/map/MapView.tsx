@@ -21,7 +21,6 @@ import { PresenceLayer } from './layers/PresenceLayer'
 import { ProvinceLayer } from './layers/ProvinceLayer'
 import { FortificationLayer } from './layers/FortificationLayer'
 import { WaterLayer } from './layers/WaterLayer'
-import { ItinereRoadLayer } from './layers/ItinereRoadLayer'
 import { BattleLayer } from './layers/BattleLayer'
 import { LegionDeploymentLayer } from './layers/LegionDeploymentLayer'
 import { AqueductLayer } from './layers/AqueductLayer'
@@ -367,7 +366,6 @@ export function MapView() {
     showProvinces,
     showFortifications,
     showWater,
-    showItinereRoads,
     showBattles,
     showEmperors,
     showLegions,
@@ -385,7 +383,7 @@ export function MapView() {
     provinceChanges,
     fortificationsData,
     waterData,
-    itinereRoadsData,
+    detailRoadsData,
     battlesData,
     emperorsData,
     legionsData,
@@ -421,7 +419,8 @@ export function MapView() {
   if (showEmpires) active.push('empires')
   if (dareActive) active.push('dare')
   if (showSettlements) active.push('chgis')
-  if (showItinereRoads) active.push('itinere')
+  if (showRoads && detailRoadsData) active.push('itinere')
+  if (showCities) active.push('cities')
   if (showBattles) active.push('battles')
   if (showProvinces) active.push('provinces')
   if (showIslamicConquests) active.push('conquests')
@@ -474,7 +473,6 @@ export function MapView() {
               networks over time" base; territory is the empire overlay on top.
               Nothing dateless can appear, so none of it pops up at the wrong era. */}
             {showRoads && roadsData && <RoadLayer data={roadsData} />}
-            {showItinereRoads && itinereRoadsData && <ItinereRoadLayer data={itinereRoadsData} />}
             {showTradeNetwork && tradeNetworkData && (
               <TradeNetworkLayer
                 data={tradeNetworkData}

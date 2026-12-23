@@ -5,8 +5,16 @@ import L from 'leaflet'
 import { buildPopup } from '@/lib/wiki-popup'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapViewport } from '@/hooks/useMapViewport'
-import { useMemo, useCallback } from 'react'
-import { shouldShowRoad, getRoadOpacity, getDeclineDash, roadMinZoom } from '@/lib/road-style'
+import { useMemo, useCallback, useEffect } from 'react'
+import {
+  DETAIL_ROADS_MIN_ZOOM,
+  shouldShowRoad,
+  getRoadOpacity,
+  getDeclineDash,
+  roadMinZoom,
+} from '@/lib/road-style'
+import { requestDetailRoads, useMapLayerStore } from '@/stores/useMapLayerStore'
+import { DetailRoadLayer } from './DetailRoadLayer'
 import { filterWithSignature } from '@/lib/feature-signature'
 import { underDots } from './lineOrder'
 
@@ -16,7 +24,21 @@ interface RoadLayerProps {
   data: FeatureCollection
 }
 
+/**
+ * The Roman roads. On the wide view DARE's network, light and sorted by
+ * importance; from DETAIL_ROADS_MIN_ZOOM the detailed one, once it is here.
+ */
 export function RoadLayer({ data }: RoadLayerProps) {
+  const { zoom } = useMapViewport()
+  const detail = useMapLayerStore((s) => s.detailRoadsData)
+  const near = zoom >= DETAIL_ROADS_MIN_ZOOM
+  useEffect(() => {
+    if (near) requestDetailRoads()
+  }, [near])
+  return near && detail ? <DetailRoadLayer data={detail} /> : <WideRoadLayer data={data} />
+}
+
+function WideRoadLayer({ data }: RoadLayerProps) {
   const currentYear = useTimelineStore((s) => s.currentYear)
   const { zoom } = useMapViewport()
 

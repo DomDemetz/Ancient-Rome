@@ -12,10 +12,10 @@ import type { Emperor } from '@/data/emperors'
 import type { Legion } from '@/data/legions'
 import type { TradeNetwork } from '@/data/trade'
 import type { EpigraphyPlace } from '@/data/epigraphy'
+import type { DetailRoad } from '@/data/itinere'
 import type { NotablePerson } from '@/data/people-layer'
 import type { AtlasEntity } from '@/data/entities/atlas'
 import { DATASET_REGISTRY } from '@/data/datasetRegistry'
-import { ITINERE_MIN_ZOOM } from '@/lib/road-style'
 
 // --- Preset definitions ---
 export type PresetName =
@@ -56,7 +56,6 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
     timelineYear: 100,
     layers: [
       'showRoads',
-      'showItinereRoads',
       'showSettlements',
       'showDataset:settlement',
       'showCities',
@@ -115,7 +114,6 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
     timelineYear: 100,
     layers: [
       'showRoads',
-      'showItinereRoads',
       'showSettlements',
       'showDataset:settlement',
       'showCities',
@@ -267,12 +265,6 @@ export const LAYER_GROUPS: LayerGroup[] = [
         label: 'Roads',
         activeClass: 'bg-amber-900/80 border-amber-700 text-amber-100 hover:bg-amber-800/80',
       },
-      {
-        key: 'ItinereRoads',
-        label: 'Itiner-e Roads',
-        note: `zoom ${ITINERE_MIN_ZOOM}+`,
-        activeClass: 'bg-orange-950/80 border-orange-800 text-orange-200 hover:bg-orange-900/80',
-      },
     ],
   },
   {
@@ -336,7 +328,6 @@ export const ALL_LAYER_KEYS = [
   'showProvinces',
   'showFortifications',
   'showWater',
-  'showItinereRoads',
   'showBattles',
   'showEmperors',
   'showLegions',
@@ -360,7 +351,6 @@ interface MapLayerState {
   showProvinces: boolean
   showFortifications: boolean
   showWater: boolean
-  showItinereRoads: boolean
   roadsData: FeatureCollection | null
   placesData: PlaceNode[] | null
   /** the zoom-7+ detail tier has been merged into placesData */
@@ -373,7 +363,8 @@ interface MapLayerState {
   provinceChanges: ProvinceChange[] | null
   fortificationsData: FeatureCollection | null
   waterData: FeatureCollection | null
-  itinereRoadsData: FeatureCollection | null
+  /** the detailed network, fetched at DETAIL_ROADS_MIN_ZOOM while roads are on */
+  detailRoadsData: DetailRoad[] | null
   roadsLoading: boolean
   placesLoading: boolean
   limesLoading: boolean
@@ -382,7 +373,6 @@ interface MapLayerState {
   provincesLoading: boolean
   fortificationsLoading: boolean
   waterLoading: boolean
-  itinereRoadsLoading: boolean
 
   // Wave 1 layers
   showBattles: boolean
@@ -437,7 +427,6 @@ interface MapLayerActions {
   toggleProvinces: () => void
   toggleFortifications: () => void
   toggleWater: () => void
-  toggleItinereRoads: () => void
   toggleSettlementType: (type: number) => void
   toggleCategory: (category: SettlementCategory) => void
   toggleBattles: () => void
@@ -563,6 +552,21 @@ export function requestPlacesDetail(): Promise<void> {
   return placesDetailPromise
 }
 
+let detailRoadsPromise: Promise<void> | null = null
+
+/** Fetch the detailed road network, once: RoadLayer asks when it is close
+ *  enough to draw it, and goes on with the light one until it is here. */
+export function requestDetailRoads(): Promise<void> {
+  detailRoadsPromise ??= import('@/data/itinere')
+    .then(({ loadDetailRoads }) => loadDetailRoads())
+    .then((detailRoadsData) => useMapLayerStore.setState({ detailRoadsData }))
+    .catch((err) => {
+      console.error('detailed roads failed:', err)
+      detailRoadsPromise = null // let the next zoom retry
+    })
+  return detailRoadsPromise
+}
+
 // Compact loader registry: maps each showKey to an ensureLoaded call.
 // Shared by activatePreset (preset activation) and setLayers (story steps).
 const LAYER_LOADERS: Record<string, (set: StoreSet, get: StoreGet) => Promise<void>> = {
@@ -635,10 +639,6 @@ const LAYER_LOADERS: Record<string, (set: StoreSet, get: StoreGet) => Promise<vo
   showWater: ensureLoaded('waterData', 'waterLoading', async () => {
     const { loadWater } = await import('@/data/dare')
     return { waterData: await loadWater() }
-  }),
-  showItinereRoads: ensureLoaded('itinereRoadsData', 'itinereRoadsLoading', async () => {
-    const { loadItinereRoads } = await import('@/data/itinere')
-    return { itinereRoadsData: await loadItinereRoads() }
   }),
   showBattles: ensureLoaded('battlesData', 'battlesLoading', async () => {
     const { loadBattles } = await import('@/data/unified')
@@ -749,9 +749,7 @@ export const useMapLayerStore = create<MapLayerState & MapLayerActions>((set, ge
   showWater: false,
   waterData: null,
   waterLoading: false,
-  showItinereRoads: false,
-  itinereRoadsData: null,
-  itinereRoadsLoading: false,
+  detailRoadsData: null,
   showBattles: false,
   battlesData: null,
   battlesLoading: false,
@@ -867,12 +865,6 @@ export const useMapLayerStore = create<MapLayerState & MapLayerActions>((set, ge
     makeToggle('showWater', 'waterData', 'waterLoading', async () => {
       const { loadWater } = await import('@/data/dare')
       return { data: await loadWater() }
-    })(set, get),
-
-  toggleItinereRoads: () =>
-    makeToggle('showItinereRoads', 'itinereRoadsData', 'itinereRoadsLoading', async () => {
-      const { loadItinereRoads } = await import('@/data/itinere')
-      return { data: await loadItinereRoads() }
     })(set, get),
 
   toggleBattles: () =>

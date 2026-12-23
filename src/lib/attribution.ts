@@ -8,7 +8,10 @@ export const BASE_SOURCES = {
   empires:
     'Empires: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria/Seshat</a> (CC BY 4.0)',
   dare: 'DARE data &copy; Johan &Aring;hlfeldt, CC BY-SA 3.0',
-  itinere: 'Itiner-e data &copy; Pau de Soto, CC BY-NC 4.0',
+  itinere:
+    'Roads: <a href="https://itiner-e.org">Itiner-e</a> &copy; de Soto, Pa&zcaron;out, Brughmans et al. (CC BY-NC 4.0)',
+  cities:
+    'City sizes: <a href="http://oxrep.classics.ox.ac.uk/databases/cities/">Hanson 2016 (OxREP)</a> · Chandler, Modelski (Reba et al. 2016)',
   battles: 'Battle data: Roman-Battles-Droid',
   provinces:
     'Provinces: <a href="https://darmc.harvard.edu">DARMC / Mapping Past Societies</a> (CC BY-NC-SA 4.0) · AWMC',

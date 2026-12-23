@@ -23,7 +23,7 @@ describe('lines lie under dots', () => {
     const el = document.createElement('div')
     const map = L.map(el, { center: [0, 0], zoom: 2, renderer: L.svg() })
     const dot = L.circleMarker([0, 0], { className: 'rome' }).addTo(map)
-    const itinere = line('minor').on(underDots('itinere')).addTo(map)
+    const streams = line('minor').on(underDots('water')).addTo(map)
     const roads = line('major', 2).on(underDots('roads')).addTo(map)
     expect(painted(map)).toEqual(['minor0', 'major0', 'major1', 'rome'])
 
@@ -32,8 +32,8 @@ describe('lines lie under dots', () => {
     line('later').on(underDots('roads')).addTo(map)
     expect(painted(map)).toEqual(['minor0', 'later0', 'rome'])
 
-    itinere.remove()
-    line('back').on(underDots('itinere')).addTo(map)
+    streams.remove()
+    line('back').on(underDots('water')).addTo(map)
     L.polyline([[0, 0], [1, 1]], { className: 'lane' }).on(TO_BACK).addTo(map) // prettier-ignore
     expect(painted(map)).toEqual(['lane', 'back0', 'later0', 'rome'])
     dot.remove()

@@ -75,6 +75,10 @@ PATCHES = [
 # Where the detailed file already carries a bay that its period file dates,
 # the undated copy has to go, or the bay would never silt up.
 DATED = ("pella", "gulf-head")
+# Where the base file has holes: north of Scotland, along the equator (with
+# islands that do not exist) and at the seam at 67.5 E. Today's sea is added
+# there. West, south, east, north.
+HOLES = [(-26, 59.8, 0.5, 67.6), (-26, -0.6, 10, 1.7), (41, -0.6, 73, 2.4), (66.6, 5, 68.2, 24.4)]
 
 
 def merc(geom):
@@ -331,6 +335,41 @@ def inland(src):
     }
 
 
+def mend(sea, land4, z):
+    """Today's sea (Natural Earth) over the holes of the base file."""
+    for hole in HOLES:
+        h = merc(box(*hole)).bounds
+        for (x, y), own in sea.items():
+            b = tbox(z, x, y, BUFFER)
+            if not hit(b, h):
+                continue
+            part = box(max(b[0], h[0]), max(b[1], h[1]), min(b[2], h[2]), min(b[3], h[3]))
+            up = 2 ** (z - 4)
+            land = [g for px in {(x - 1) // up, (x + 1) // up} | {x // up} for py in {(y - 1) // up, y // up, (y + 1) // up} for g in land4.get((px, py), [])]
+            sea[(x, y)] = own + polys(part.difference(union_all([make_valid(g) for g in cut(land, part.bounds)])))
+
+
+def margins(sea, source, z):
+    """
+    A tile carries a margin of its neighbours' water. Where the neighbour is
+    drawn from another source, this tile's own may end on the shared edge, and
+    the end of the data then gets a shoreline, straight across the North Sea.
+    So that part of the margin comes from the neighbour's own water.
+    """
+    n, out = 2**z, {}
+    for (x, y), own in sea.items():
+        m = tbox(z, x, y, BUFFER)
+        extra = []
+        for nx in (x - 1, x, x + 1):
+            for ny in (y - 1, y, y + 1):
+                if source.get((nx, ny), source[(x, y)]) == source[(x, y)]:
+                    continue
+                t = (max(m[0], nx / n), max(m[1], ny / n), min(m[2], (nx + 1) / n), min(m[3], (ny + 1) / n))
+                extra += cut(sea[(nx, ny)], t)
+        out[(x, y)] = own + extra
+    return out
+
+
 class Near:
     """Items by bounding box: a thousand tiles times ten thousand rivers."""
 
@@ -357,10 +396,14 @@ def main(src):
     bw = merc(box(-35, -30, 120, 85)).bounds  # what the base file covers
     # level 7: the detailed coast where it covers the sea, else the base
     cols, rows = range(int(w[0] * 128), int(w[2] * 128) + 1), range(int(w[1] * 128), int(w[3] * 128) + 1)
-    sea = {7: {}, 4: {}, 2: {}}
+    sea, source = {7: {}, 4: {}, 2: {}}, {7: {}, 4: {}}
     for c in ((x, y) for x in cols for y in rows):
         det, base = d["det7"].get(c, []), d["base7"].get(c, [])
-        sea[7][c] = det if sum(g.area for g in det) >= 0.9 * sum(g.area for g in base) else det + base
+        fine = sum(g.area for g in det) >= 0.95 * sum(g.area for g in base)
+        sea[7][c] = det if fine else det + base
+        source[7][c] = "fine" if fine else "base"
+    mend(sea[7], d["land4"], 7)
+    sea[7] = margins(sea[7], source[7], 7)
     # level 4: the same choice, so the coast does not jump between zooms
     for x in range(16):
         for y in range(16):
@@ -369,6 +412,7 @@ def main(src):
             inner = [k for k in kids if x * 8 <= k[0] < x * 8 + 8 and y * 8 <= k[1] < y * 8 + 8]
             if all(k in sea[7] for k in inner):
                 sea[4][(x, y)] = cut([g for k in kids for g in sea[7].get(k, [])], b)
+                source[4][(x, y)] = "level 7"
             else:
                 today = polys(box(*b).difference(union_all(d["land4"].get((x, y), []))))
                 old = d["base4"].get((x, y), [])
@@ -377,6 +421,9 @@ def main(src):
                 # moves by a sliver, so much less water means missing water
                 whole = sum(g.area for g in old) > 0.9 * sum(g.area for g in today)
                 sea[4][(x, y)] = old if inside and whole else today
+                source[4][(x, y)] = "base" if inside and whole else "today"
+    mend(sea[4], d["land4"], 4)
+    sea[4] = margins(sea[4], source[4], 4)
     for x in range(4):
         for y in range(4):
             sea[2][(x, y)] = polys(box(*tbox(2, x, y, BUFFER)).difference(union_all(d["land2"].get((x, y), []))))
