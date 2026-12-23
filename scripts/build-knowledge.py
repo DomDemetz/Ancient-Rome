@@ -21,12 +21,13 @@ Entry shape (superset of WikiEnrichment, plus provenance):
 
 Additive: legacy wiki/* files stay until UI adoption completes (board).
 """
-import json, os, re
+import json, os
 from collections import defaultdict
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
 import articles
+import pictures
 import prose
 
 
@@ -183,15 +184,11 @@ for k, fix in articles.load().items():
 # lib/prose.py: no leftovers of pronunciation, 27 BC and not 27 B.C. And no
 # "An ancient place, cited: BAtlas 18 E3 Bern", which says only that Pleiades
 # has nothing to say (the popup prints the map square from crossRef)
-# a coat of arms, a locator map and a PDF are no picture of a place
-NO_PICTURE = re.compile(r"\.pdf|_COA|blason|coat_of_arms|[_(]location|map_of_comune|^(?!.*(plan|battle)).*\.svg", re.I)
 for store in (k_places, k_feat, k_other):
     for e in store.values():
-        t = e.get("thumbnail")
-        if isinstance(t, str):
-            t = e["thumbnail"] = {"url": t}
-        if t and NO_PICTURE.search(t["url"].rsplit("/", 1)[-1]):
-            del e["thumbnail"]
+        picture = pictures.usable(e.pop("thumbnail", None))
+        if picture:
+            e["thumbnail"] = picture
         for part, fields in ((e, ("extract", "romanEraExtract", "description")),
                              (e.get("crossRef") or {}, ("pleiadesDescription", "wikidataDescription", "description"))):
             for f in fields:
@@ -200,6 +197,14 @@ for store in (k_places, k_feat, k_other):
                 part[f] = prose.tidy(part[f])
                 if f != "pleiadesDescription" and cited_only(part[f]):
                     del part[f]
+
+# ---- the pictures of the towns ----
+buildings = pictures.of_buildings(k_feat, join)
+for pid, e in k_places.items():
+    picture = pictures.for_town(e, buildings.get(pid))
+    e.pop("thumbnail", None)
+    if picture:
+        e["thumbnail"] = picture
 
 # ---- the ancient town, not the modern one ----
 # "Rome is the capital city and most populated comune of Italy": an encyclopedia

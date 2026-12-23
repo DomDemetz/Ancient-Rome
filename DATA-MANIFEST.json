@@ -75,8 +75,8 @@
     {
       "file": "src/data/knowledge/features.json",
       "records": 9653,
-      "bytes": 3006946,
-      "sha256_12": "5e33367e320e",
+      "bytes": 3000994,
+      "sha256_12": "c511032669be",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",
@@ -85,8 +85,8 @@
     {
       "file": "src/data/knowledge/other.json",
       "records": 212,
-      "bytes": 266113,
-      "sha256_12": "e1c276864c4b",
+      "bytes": 265767,
+      "sha256_12": "61f610f7705e",
       "source": "consolidated: emperors/legions/entities wiki",
       "license": "inherits sources",
       "version": "build-time",
@@ -95,8 +95,8 @@
     {
       "file": "src/data/knowledge/places.json",
       "records": 27629,
-      "bytes": 4768617,
-      "sha256_12": "b3958a27887e",
+      "bytes": 4795713,
+      "sha256_12": "8e81ba061008",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",

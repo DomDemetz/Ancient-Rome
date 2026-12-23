@@ -8,7 +8,8 @@ export interface WikiEnrichment {
   /** how long the opening is: a measure of how much is known of a place */
   length?: number
   romanEraExtract: string
-  thumbnail?: { url: string; width: number; height: number }
+  /** caption: what it shows, where that is a building of the town */
+  thumbnail?: { url: string; width?: number; height?: number; caption?: string }
   wikipediaUrl: string
   wikidataUrl?: string
   fetchedAt: string

@@ -545,7 +545,13 @@ function WikiDetailContent({
   const wikipediaUrl = wiki.wikipediaUrl ?? cr?.wikiUrl
   const heroImage =
     wiki.images?.[0] ??
-    (wiki.thumbnail ? { url: wiki.thumbnail.url, caption: wiki.wikiTitle, license: '' } : null)
+    (wiki.thumbnail
+      ? {
+          url: wiki.thumbnail.url,
+          caption: wiki.thumbnail.caption ?? wiki.wikiTitle,
+          license: '',
+        }
+      : null)
 
   // Build structured facts — academic cross-reference first, then Wikidata supplement
   const facts: DetailFact[] = []

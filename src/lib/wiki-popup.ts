@@ -48,7 +48,8 @@ export function appendWikiTooltip(
   // Prefer Wikimedia Commons image over Wikipedia thumbnail
   const imgUrl = wiki.images?.[0]?.url ?? wiki.thumbnail?.url
   if (imgUrl) {
-    wikiHtml += `<img class="map-tooltip-thumb" src="${esc(imgUrl)}" alt="" />`
+    const shows = esc((!wiki.images?.[0] && wiki.thumbnail?.caption) || '')
+    wikiHtml += `<img class="map-tooltip-thumb" src="${esc(imgUrl)}" alt="${shows}" title="${shows}" />`
   }
 
   const extractSource = wiki.description ?? wiki.romanEraExtract ?? wiki.extract

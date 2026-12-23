@@ -82,6 +82,24 @@ describe('what a card says', () => {
   })
 })
 
+describe('the pictures of the towns', () => {
+  const pictures = Object.entries(places).flatMap(([id, e]) =>
+    e.thumbnail ? [`${id}: ${decodeURIComponent(e.thumbnail.url).split('/').at(-1)}`] : [],
+  )
+
+  it('show no skyline, collage or war', () => {
+    expect(pictures.length).toBeGreaterThan(3000)
+    expect(
+      pictures.filter((p) => /skyline|collage|hotel|railway|destruction|images.of.war/i.test(p)),
+    ).toEqual([])
+  })
+
+  it('show the building everybody knows', () => {
+    expect(places['pl-423025']?.thumbnail?.caption).toBe('Colosseum')
+    expect(places['pl-383816']?.thumbnail?.caption).toBe('Verona Arena')
+  })
+})
+
 describe('the encyclopedia articles', () => {
   const read = (file: string) => JSON.parse(readFileSync(join(__dirname, '..', file), 'utf8'))
   type Entry = { wikiTitle?: string; wikipediaUrl?: string; crossRef?: { wikiUrl?: string } }

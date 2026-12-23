@@ -75,8 +75,11 @@ export function baseTooltipHtml(
   const typeParts = typeLabel ?? categoryLabel
   if (typeParts) details.push(typeParts)
   if (pop != null && pop > 0) details.push(`Pop: ~${fmtPop(pop)}`)
-  else if (p.est && year >= -100 && year <= 476)
-    details.push(`Perhaps ${roundPeople(p.est)} people at its Roman height, judging by its area`)
+  else if (p.est && year >= -100 && year <= 476) {
+    // a city with later counts had its height another time: Byzantium was no Constantinople
+    const when = p.populations ? 'under the early emperors' : 'at its Roman height'
+    details.push(`Perhaps ${roundPeople(p.est)} people ${when}, judging by its area`)
+  }
   // the years say when the name was in use; a mountain is older
   const nature = t != null && NATURE_DARE_TYPES.has(t)
   if (!nature && (p.startYear !== 0 || p.endYear !== 0)) {
