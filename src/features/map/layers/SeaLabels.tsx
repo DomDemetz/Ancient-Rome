@@ -14,7 +14,7 @@ const SEAS: Array<{ name: string; lat: number; lng: number; minZoom: number }> =
   { name: 'Mare Rubrum', lat: 20.5, lng: 38.5, minZoom: 5 },
   { name: 'Mare Adriaticum', lat: 42.8, lng: 15.3, minZoom: 6 },
   { name: 'Mare Aegaeum', lat: 38.8, lng: 25.2, minZoom: 6 },
-  { name: 'Mare Tyrrhenum', lat: 39.9, lng: 12.2, minZoom: 6 },
+  { name: 'Mare Tyrrhenum', lat: 38.75, lng: 12.1, minZoom: 6 },
   { name: 'Sinus Persicus', lat: 27.3, lng: 51.3, minZoom: 5 },
   { name: 'Mare Germanicum', lat: 55.6, lng: 3.5, minZoom: 5 },
 ]

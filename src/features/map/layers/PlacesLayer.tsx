@@ -199,7 +199,7 @@ export function PlacesLayer({
     const imperial = imperialNameAnchors(currentYear)
     const taken: Array<[x: number, y: number, half: number, height: number]> = []
     for (const [id, half] of [
-      ['rome', 125],
+      ['rome', currentYear < 395 ? 125 : 175], // from then on WESTERN ROMAN EMPIRE
       ['eastern-empire', 175],
     ] as const) {
       const at = imperial[id]

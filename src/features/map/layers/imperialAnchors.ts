@@ -7,11 +7,11 @@
  *  (status 'controlled' in territories.json) — a claim with no name
  *  behind it silently erased OTTOMAN EMPIRE from the 1453 plate.
  *
- *  Rome's by era: over the Tyrrhenian Sea while it is an Italian power
- *  (on the mainland the name ran straight through Capua), close by the city
- *  while that is all there is; and in Gaul, the widest land without a city
- *  label, while that is Rome's (Caesar, 50 BC, to the Goths, but for the
- *  Gallic emperors of 261 to 274).
+ *  Rome's is the middle of what Rome holds, as near as its cities allow: that
+ *  is 40 N 15 E from Augustus to 395, in Campania, so the name stands on the
+ *  Tyrrhenian Sea beside it (on the mainland it ran straight through Capua,
+ *  further south it took Carthage's name off the phone). Close by the city
+ *  while that is all there is; in Gaul for the Western Empire of 395 to 455.
  *
  *  Eastern anchor by era: Anatolia while the empire's heart is there; its
  *  Aegean side from the exile at Nicaea on (1204), the rest is the Sultan's;
@@ -22,8 +22,8 @@ export function imperialNameAnchors(year: number): {
   rome?: [number, number]
   'eastern-empire'?: [number, number]
 } {
-  const gaul = year >= -50 && year < 455 && !(year >= 261 && year < 274)
-  const rome: [number, number] = gaul ? [46.5, 2.9] : year < -337 ? [41.2, 11.3] : [39.15, 13.4]
+  const rome: [number, number] =
+    year < -337 ? [41.2, 11.3] : year >= 395 && year < 455 ? [46.95, 2.9] : [39.8, 13.4]
   return {
     ...(year < 476 && { rome }),
     ...(year >= 395 &&
