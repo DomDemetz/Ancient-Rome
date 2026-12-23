@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch Wikipedia extracts and thumbnails for places that have
-Wikipedia URLs but no extract yet in knowledge/places.json.
+Wikipedia URLs but no extract yet in knowledge/places-detail.json.
 """
 
 import json
@@ -11,7 +11,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-KNOWLEDGE_PLACES = "src/data/knowledge/places.json"
+KNOWLEDGE_PLACES = "src/data/knowledge/places-detail.json"
 BATCH_SIZE = 20
 
 

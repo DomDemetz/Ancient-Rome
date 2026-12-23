@@ -1,5 +1,6 @@
 import type { WikiLookup, CrossRefEnrichment } from '@/data/wiki'
 import { formatYear } from '@/lib/geo'
+import { firstSentence } from '@/lib/prose'
 
 /** Escape HTML special characters to prevent XSS from external data */
 export function esc(str: string): string {
@@ -10,6 +11,8 @@ export function esc(str: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 }
+
+const sentence = (text: string) => firstSentence(text).replace(/([^.!?”"])$/, '$1.')
 
 /**
  * Appends Wikipedia enrichment to popup HTML if wiki data exists for the given ID.
@@ -53,11 +56,8 @@ export function appendWikiTooltip(
     // written for this card: short enough to stand whole
     wikiHtml += `<div class="map-tooltip-text">${esc(extractSource)}</div>`
   } else {
-    const sentenceMatch = extractSource?.match(/^(.+?\.)\s+(?=[A-Z])/)
-    const firstSentence = sentenceMatch?.[1] ?? extractSource?.split(/\.\s/)[0]
-    if (firstSentence) {
-      const text = firstSentence.endsWith('.') ? firstSentence : firstSentence + '.'
-      wikiHtml += `<div class="map-tooltip-extract">${esc(text)}</div>`
+    if (extractSource) {
+      wikiHtml += `<div class="map-tooltip-extract">${esc(sentence(extractSource))}</div>`
     }
   }
 
@@ -182,10 +182,7 @@ export function appendCrossRefTooltip(
   } else {
     const displayDesc = desc && !isCiteOnly ? desc : (cr.wikidataDescription ?? cr.description)
     if (displayDesc) {
-      const sentenceMatch = displayDesc.match(/^(.+?\.)\s+(?=[A-Z])/)
-      const first = sentenceMatch?.[1] ?? displayDesc.split(/\.\s/)[0]
-      const text = first.endsWith('.') ? first : first + '.'
-      crHtml += `<div class="map-tooltip-extract">${esc(text)}</div>`
+      crHtml += `<div class="map-tooltip-extract">${esc(sentence(displayDesc))}</div>`
     }
   }
 

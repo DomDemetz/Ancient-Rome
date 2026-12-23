@@ -57,11 +57,28 @@ describe('the texts of the cities', () => {
 
   it('stand on the card, whole, and are short enough for it', () => {
     for (const [id, text] of Object.entries(texts)) {
-      expect(places[id]?.description, id).toBe(text)
+      expect(places[id]?.extract, id).toBe(text)
       expect(places[id].descriptionSource, id).toBe('curated')
       expect(text.length, id).toBeLessThan(330)
     }
     expect(appendWikiTooltip('', 'pl-79574', places, 'knowledge-places')).toContain('Boudica')
+  })
+})
+
+describe('what a card says', () => {
+  const said = [placesRaw, readFileSync(join(__dirname, 'features.json'), 'utf8')].flatMap((raw) =>
+    Object.entries(JSON.parse(raw) as WikiLookup).flatMap(([id, e]) =>
+      e.extract ? [`${id}: ${e.extract}`] : [],
+    ),
+  )
+
+  it('is a sentence, not one cut off at "Mt."', () => {
+    expect(said.length).toBeGreaterThan(8000)
+    expect(said.filter((t) => /\b(St|Mt|ca?|cf|[AB]\.[DC])\.$/.test(t))).toEqual([])
+  })
+
+  it('has none of what is left of a pronunciation: "Bath (RP: , locally [ba(ː)θ])"', () => {
+    expect(said.filter((t) => /\(\s*[;,)]|\[[^\]]*[ːˈθ][^\]]*\]/.test(t))).toEqual([])
   })
 })
 

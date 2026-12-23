@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-KNOWLEDGE_PLACES = "src/data/knowledge/places.json"
+KNOWLEDGE_PLACES = "src/data/knowledge/places-detail.json"
 BATCH_SIZE = 50  # Wikidata wbgetentities allows up to 50 per request
 
 

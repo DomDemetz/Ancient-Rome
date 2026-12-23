@@ -114,7 +114,7 @@ export function PlacesLayer({
           qid: p.qid,
         })
       }
-      if (!k && (p.qid || p.pid || p.id.startsWith('wd-'))) {
+      if (!hasWiki && !k?.crossRef && (p.qid || p.pid || p.id.startsWith('wd-'))) {
         const detailId = p.pid
           ? `pleiades:${p.pid}`
           : p.id.startsWith('wd-')

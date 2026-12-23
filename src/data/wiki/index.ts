@@ -3,7 +3,10 @@ export interface WikiEnrichment {
   wikidataId?: string
   resolvedVia: 'url' | 'pleiades' | 'name-search' | 'wikidata-search'
   confidence: number
+  /** the article's opening; in the map's own stores only the sentence of the card */
   extract: string
+  /** how long the opening is: a measure of how much is known of a place */
+  length?: number
   romanEraExtract: string
   thumbnail?: { url: string; width: number; height: number }
   wikipediaUrl: string

@@ -3,7 +3,7 @@
 Fetch Wikipedia extracts and thumbnails for cross-reference entities
 that have QIDs and Wikipedia URLs but no extract yet.
 
-Writes directly to knowledge/features.json.
+Writes directly to knowledge/features-detail.json.
 """
 
 import json
@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 
 CROSSREF_PATH = "src/data/wiki/cross-reference.json"
-KNOWLEDGE_FEATURES_PATH = "src/data/knowledge/features.json"
+KNOWLEDGE_FEATURES_PATH = "src/data/knowledge/features-detail.json"
 BATCH_SIZE = 20  # Wikipedia API allows up to 20 titles per request
 
 

@@ -29,6 +29,7 @@ from pathlib import Path
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
+import prose
 
 DATA = Path(__file__).resolve().parent.parent / "src" / "data"
 
@@ -218,7 +219,8 @@ def main():
         # Zao") — the popup title is the primary name; the full list stays in
         # the cross-reference for the panel
         if name and any(k.startswith("port:") for k in e["sources"]):
-            name = name.split(",")[0].strip()
+            name = prose.port_name(name)
+        name = prose.title(name)
         unnamed = (not name or name.lower().startswith(("unnamed", "untitled")))
         if not unnamed:
             row["n"] = name

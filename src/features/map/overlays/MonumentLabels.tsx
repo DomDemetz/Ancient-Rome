@@ -120,12 +120,12 @@ export function MonumentLabels() {
       if (e.lo < bounds.getWest() || e.lo > bounds.getEast()) return false
       return !!knowledge[e.k]?.extract
     })
-    // fame proxy: longer extracts are the better-documented sites; the
+    // fame proxy: longer articles are the better-documented sites; the
     // focused (open-panel) entity outranks everything
     candidates.sort(
       (a, b) =>
         Number(b.k === focusedKey) - Number(a.k === focusedKey) ||
-        (knowledge[b.k]?.extract?.length ?? 0) - (knowledge[a.k]?.extract?.length ?? 0),
+        (knowledge[b.k]?.length ?? 0) - (knowledge[a.k]?.length ?? 0),
     )
     const { x: mercX, y: mercY } = labelProjector(zoom)
     const placed: Array<[number, number, number]> = []

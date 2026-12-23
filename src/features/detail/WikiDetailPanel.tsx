@@ -7,6 +7,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/ui/drawer'
 import { useWikiEnrichment, useCrossRef } from '@/hooks/useWikiEnrichment'
 import { NODE_KEY, detailStoreOf } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
+import { firstSentence } from '@/lib/prose'
 import { DetailShell, DetailLink, type DetailFact } from './DetailShell'
 
 // Every variant below is a thin content-mapper feeding DetailShell slots —
@@ -624,21 +625,26 @@ function WikiDetailContent({
       facts.push({ label: 'Named after', value: wd.namedAfter, source: 'Wikidata' })
   }
 
+  // Pleiades' own words, where it has any: "An ancient place, cited: BAtlas
+  // 18 E3 Bern" says nothing, and used to keep the article off the panel
+  const pleiades = cr?.pleiadesDescription?.startsWith('An ancient place, cited:')
+    ? undefined
+    : cr?.pleiadesDescription
+
   // slot 4 — warnings, one-line hook, narrative, additional images
   // the article's text, unless it is the wrong article or Pleiades covers it
   const narrative =
     wiki.wrongArticle ||
     (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) ||
-    (!['custom', 'curated'].includes(wiki.descriptionSource ?? '') && cr?.pleiadesDescription)
+    (!['custom', 'curated'].includes(wiki.descriptionSource ?? '') && pleiades)
       ? null
       : wiki.romanEraExtract || wiki.extract
   const hook = (() => {
     const source = wiki.description ?? wiki.romanEraExtract ?? wiki.extract
-    const first = source?.split(/\.\s/)[0]?.trim()
+    const first = source && firstSentence(source).replace(/\.$/, '')
     // not when the text below opens with the same words
-    if (!first || [cr?.pleiadesDescription, narrative].some((t) => t?.startsWith(first)))
-      return null
-    return `${first.replace(/\.$/, '')}.`
+    if (!first || [pleiades, narrative].some((t) => t?.startsWith(first))) return null
+    return `${first}.`
   })()
 
   const body = (
@@ -667,15 +673,15 @@ function WikiDetailContent({
       {hook && <p className="text-sm text-slate-300 leading-relaxed">{hook}</p>}
 
       {/* Narrative context — Pleiades description first if available */}
-      {cr?.pleiadesDescription && (
+      {pleiades && (
         <div className="text-[13px] text-slate-300 leading-relaxed">
-          {cr.pleiadesDescription}
+          {pleiades}
           <span className="text-[9px] text-slate-600 ml-1">— Pleiades</span>
         </div>
       )}
       {narrative && (
         <div
-          className={`text-[13px] leading-relaxed whitespace-pre-line ${cr?.pleiadesDescription ? 'text-slate-500' : 'text-slate-400'}`}
+          className={`text-[13px] leading-relaxed whitespace-pre-line ${pleiades ? 'text-slate-500' : 'text-slate-400'}`}
         >
           {narrative}
         </div>

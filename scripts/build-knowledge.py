@@ -21,17 +21,21 @@ Entry shape (superset of WikiEnrichment, plus provenance):
 
 Additive: legacy wiki/* files stay until UI adoption completes (board).
 """
-import json, os
-import re as _re
+import json, os, re
 from collections import defaultdict
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
 import articles
+import prose
 
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "src", "data")
 W = lambda n: json.load(open(os.path.join(BASE, "wiki", n)))
+
+def cited_only(t):
+    return t.startswith("An ancient place, cited") or "grid reference ," in t
+
 
 places = json.load(open(os.path.join(BASE, "places", "places.json")))
 setl = W("settlements-wiki.json")
@@ -112,6 +116,8 @@ for path in sorted(glob.glob(os.path.join(BASE, "unified", "*.json"))):
             rex, ex = entry.get("romanEraExtract"), entry.get("extract")
             is_custom = bool(rex and ex and ex[:80] != rex[:80])
             pleiades = (cr or {}).get("pleiadesDescription")
+            if pleiades and cited_only(pleiades):
+                pleiades = None
             if is_custom:
                 entry["description"], entry["descriptionSource"] = rex, "custom"
             elif pleiades:
@@ -173,6 +179,28 @@ for k, fix in articles.load().items():
     if fix.get("article") or k in store:
         articles.clean_entry(store.setdefault(k, {"sources": []}), fix)
 
+# ---- the texts, made fit to read ----
+# lib/prose.py: no leftovers of pronunciation, 27 BC and not 27 B.C. And no
+# "An ancient place, cited: BAtlas 18 E3 Bern", which says only that Pleiades
+# has nothing to say (the popup prints the map square from crossRef)
+# a coat of arms, a locator map and a PDF are no picture of a place
+NO_PICTURE = re.compile(r"\.pdf|_COA|blason|coat_of_arms|[_(]location|map_of_comune|^(?!.*(plan|battle)).*\.svg", re.I)
+for store in (k_places, k_feat, k_other):
+    for e in store.values():
+        t = e.get("thumbnail")
+        if isinstance(t, str):
+            t = e["thumbnail"] = {"url": t}
+        if t and NO_PICTURE.search(t["url"].rsplit("/", 1)[-1]):
+            del e["thumbnail"]
+        for part, fields in ((e, ("extract", "romanEraExtract", "description")),
+                             (e.get("crossRef") or {}, ("pleiadesDescription", "wikidataDescription", "description"))):
+            for f in fields:
+                if not isinstance(part.get(f), str):
+                    continue
+                part[f] = prose.tidy(part[f])
+                if f != "pleiadesDescription" and cited_only(part[f]):
+                    del part[f]
+
 # ---- the ancient town, not the modern one ----
 # "Rome is the capital city and most populated comune of Italy": an encyclopedia
 # opens with the city of today. The large cities have a text of their own
@@ -183,35 +211,56 @@ for pid, text in W("city-texts.json").items():
     e.update(extract=text, romanEraExtract=text, description=text,
              descriptionSource="curated", romanRelevance=1)
 # ---- two-tier places store ----
-# The popup path renders: extract/romanEraExtract, thumbnail, and a
-# handful of crossRef fields (FIRST SENTENCE of the descriptions only —
-# see appendCrossRefTooltip). Shipping the full Pleiades/Wikidata record
-# for all ~29k entries made knowledge/places.json a 10 MB download on
-# the DEFAULT view. places.json is now the slim popup tier;
-# places-detail.json keeps full entries and loads only when the detail
-# panel opens (useWikiEnrichment 'knowledge-places-detail').
-def first_sentence(t):
-    if not t:
-        return t
-    m = _re.match(r"^(.+?\.)\s+(?=[A-Z])", t)
-    return m.group(1) if m else t
-
+# A card shows one sentence, a picture and a fact or two, so that is all the
+# map loads: places-core at the start, places-minor from zoom 7, features with
+# the first card. places-detail and features-detail keep the full records for
+# the side panel (useWikiEnrichment '...-detail'), and the next build starts
+# from them. places.json is core and minor in one, for the tests and scripts.
 POPUP_CR = ("imageUrl", "province", "tradeRole", "ancientAuthors", "sources",
-            "ancientTextMentions", "capacity", "outcome", "combatants", "buildingType",
+            "ancientTextMentions", "capacity", "buildingType",
             "containedInQid", "wikiUrl", "label")
+DESCRIPTIONS = ("pleiadesDescription", "wikidataDescription", "description")
+
+
+def on_the_card(e):
+    """The text of a card: the one written for it, or an article's first
+    sentence. None for an article about something else or only about the
+    town of today."""
+    if e.get("wrongArticle"):
+        return None
+    chosen = e.get("description") or e.get("romanEraExtract")
+    if not chosen and (e.get("romanRelevance") is None or e["romanRelevance"] >= 0.1):
+        chosen = e.get("extract")
+    if not chosen or e.get("descriptionSource") == "curated":
+        return chosen
+    s = prose.first_sentence(chosen)
+    return s if s.endswith((".", "!", "?", ".”", '."')) else s + "."
+
+
 def slim_store(store):
     out = {}
     for k, v in store.items():
-        # top-level `sources` is build provenance — nothing at runtime reads it
-        e = {f: v[f] for f in v if f not in ("crossRef", "sources")}
+        e = {f: v[f] for f in ("thumbnail", "structured") if v.get(f)}
+        if v.get("images"):
+            e["images"] = v["images"][:1]
+        text = on_the_card(v) if v.get("extract") else None
+        if text:
+            e["extract"] = text
+            # how much is known of a place: whose name goes on the map first
+            e["length"] = len(v["extract"])
+            if v.get("descriptionSource") == "curated":
+                e["descriptionSource"] = "curated"
         cr = v.get("crossRef")
         if cr:
             slim = {f: cr[f] for f in POPUP_CR if cr.get(f) is not None}
-            for df in ("pleiadesDescription", "wikidataDescription", "description"):
-                if cr.get(df):
-                    slim[df] = first_sentence(cr[df])
-            e["crossRef"] = slim
-        out[k] = e
+            if not text:
+                for f in DESCRIPTIONS:
+                    if cr.get(f):
+                        slim[f] = prose.first_sentence(cr[f])
+            if slim:
+                e["crossRef"] = slim
+        if e:
+            out[k] = e
     return out
 
 out_dir = os.path.join(BASE, "knowledge")

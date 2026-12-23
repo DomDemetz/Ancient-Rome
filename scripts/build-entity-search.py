@@ -19,7 +19,11 @@ Output: src/data/registry/entity-search.json
 """
 
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import prose
 
 DATA = Path(__file__).resolve().parent.parent / "src" / "data"
 
@@ -94,9 +98,17 @@ def main():
         # placeholder names are noise in a search index
         if e["name"] in ("Untitled",) or e["name"].lower().startswith("unnamed"):
             continue
+        # the name its card will have; a port's other names still find it
+        name, alt = e["name"], set()
+        if any(k.startswith("port:") for k in e["sources"]):
+            name = prose.port_name(name)
+            if not name:
+                continue
+            alt.update(n.strip() for n in e["name"].split(",")[1:])
+        name = prose.title(name)
         row = {
             "k": detail_key(e, cr),
-            "n": e["name"],
+            "n": name,
             "t": e["kind"],
             "la": round(e["lat"], 4),
             "lo": round(e["lng"], 4),
@@ -114,7 +126,6 @@ def main():
         for key, field in (("f", "impliedFrom"), ("u", "impliedTo")):
             if e.get(field) is not None:
                 row[key] = e[field]
-        alt = set()
         for src_key in e["sources"]:
             xr = cr.get(src_key)
             if not xr:
@@ -123,7 +134,7 @@ def main():
                 v = xr.get(field)
                 if not v or v == "?" or len(v) > 60:
                     continue
-                if v.lower() != e["name"].lower():
+                if v.lower() not in (e["name"].lower(), name.lower()):
                     alt.add(v)
         if alt:
             joined = " ".join(sorted(alt))
