@@ -62,6 +62,13 @@ def words(url):
     return file_name(url).replace("_", " ")
 
 
+def from_file_name(url):
+    """What a file name says without its numbers, dates and codes."""
+    name = words(url).rsplit(".", 1)[0]
+    name = re.sub(r"\s*(?:-\s*)?panoramio.*$|\s+on \w+ \d+, \d{4}$", "", name, flags=re.I)
+    return re.sub(r"(?:[\s(]+(?:PA)?\d[\d\-.)]*)+$", "", name).strip(" -,")
+
+
 def usable(thumb):
     if isinstance(thumb, str):
         thumb = {"url": thumb}
@@ -91,7 +98,7 @@ def of_buildings(features, join):
             continue
         order = (n, len(e.get("extract") or ""), key)
         if node not in best or order > best[node][0]:
-            best[node] = (order, {**t, "caption": e.get("wikiTitle") or words(t["url"]).rsplit(".", 1)[0]})
+            best[node] = (order, {**t, "caption": e.get("wikiTitle") or from_file_name(t["url"])})
     return {node: (order[0], t) for node, (order, t) in best.items()}
 
 

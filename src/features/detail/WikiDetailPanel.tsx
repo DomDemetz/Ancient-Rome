@@ -674,6 +674,7 @@ function WikiDetailContent({
           ? {
               url: heroImage.url,
               alt: heroImage.caption || title,
+              caption: wiki.thumbnail?.caption,
               license: heroImage.license || undefined,
             }
           : null

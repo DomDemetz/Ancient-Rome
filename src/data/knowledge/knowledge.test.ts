@@ -1,3 +1,4 @@
+import { filePage } from '@/lib/picture'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -92,6 +93,20 @@ describe('the pictures of the towns', () => {
     expect(
       pictures.filter((p) => /skyline|collage|hotel|railway|destruction|images.of.war/i.test(p)),
     ).toEqual([])
+  })
+
+  it('are the ones chosen by eye, where there is such a choice', () => {
+    const chosen = JSON.parse(
+      readFileSync(join(__dirname, '..', 'wiki/city-pictures.json'), 'utf8'),
+    ) as Record<string, { url: string; caption: string } | null>
+    expect(Object.keys(chosen).length).toBeGreaterThan(130)
+    const wrong = Object.entries(chosen).filter(
+      ([id, picture]) => !places[id] || places[id].thumbnail?.url !== picture?.url,
+    )
+    expect(wrong.map(([id]) => id)).toEqual([])
+    // each says what it shows, and leads to its author
+    const silent = Object.values(chosen).filter((p) => p && !(p.caption && filePage(p.url)))
+    expect(silent).toEqual([])
   })
 
   it('show the building everybody knows', () => {

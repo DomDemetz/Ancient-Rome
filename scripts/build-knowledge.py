@@ -228,9 +228,12 @@ for store in (k_places, k_feat, k_other):
                     del part[f]
 
 # ---- the pictures of the towns ----
+# chosen by eye where the rules below went wrong (city-pictures.json): a
+# building or a find of the ancient town; null where only today's town is to be had
 buildings = pictures.of_buildings(k_feat, join)
+by_eye = W("city-pictures.json")
 for pid, e in k_places.items():
-    picture = pictures.for_town(e, buildings.get(pid))
+    picture = by_eye[pid] if pid in by_eye else pictures.for_town(e, buildings.get(pid))
     e.pop("thumbnail", None)
     if picture:
         e["thumbnail"] = picture

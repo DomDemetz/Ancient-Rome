@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { X, ChevronDown, ExternalLink } from 'lucide-react'
 import { connections } from '@/data'
+import { filePage, wide } from '@/lib/picture'
+import { cn } from '@/lib/utils'
 import { ConnectionList } from './ConnectionList'
 
 /**
@@ -60,22 +62,24 @@ export function DetailLink({ href, label }: { href: string; label: string }) {
   )
 }
 
-/** Wikimedia keeps its pictures ready in a few widths: the one for a sharp
- *  header, or what the record has where there is no bigger one. */
-const wide = (url: string) => url.replace(/\/(\d+)px-(?=[^/]+$)/, '/960px-')
-
 export interface Hero {
   url: string
   alt: string
+  /** what it shows, where that is not simply the thing the page is about */
+  caption?: string
   license?: string
   /** a face: it stands beside the name instead of across the page */
   portrait?: boolean
 }
 
-function Picture({ url, alt, license, portrait }: Hero) {
+function Picture({ url, alt, caption, license, portrait }: Hero) {
+  // the wide file, or what the record has where there is no bigger one
   const [src, setSrc] = useState(wide(url))
   const [gone, setGone] = useState(false)
+  const [tall, setTall] = useState(false)
   if (gone) return null
+  const credit = [caption, license].filter(Boolean).join(', ')
+  const source = filePage(url)
   if (portrait)
     return (
       <img
@@ -90,12 +94,26 @@ function Picture({ url, alt, license, portrait }: Hero) {
       <img
         src={src}
         alt={alt}
-        className="size-full object-cover"
+        // a statue keeps its head
+        className={cn('size-full object-cover', tall && 'object-[50%_12%]')}
+        onLoad={(e) => setTall(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
         onError={() => (src === url ? setGone(true) : setSrc(url))}
       />
-      {license && (
-        <figcaption className="absolute right-2 bottom-1.5 rounded bg-porphyry-deep/70 px-1.5 text-xs text-ivory-soft">
-          {license}
+      {(credit || source) && (
+        <figcaption className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-md bg-porphyry-deep/80 px-2 py-0.5 text-xs text-ivory-soft">
+          {source ? (
+            <a
+              href={source}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="The picture on Wikimedia Commons, with its author and license"
+              className="hover:text-ivory hover:underline"
+            >
+              {credit || 'Wikimedia Commons'}
+            </a>
+          ) : (
+            credit
+          )}
         </figcaption>
       )}
     </figure>
