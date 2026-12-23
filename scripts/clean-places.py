@@ -52,6 +52,7 @@ NAMES = {
     "pl-295279": "Iol Caesarea",
     "pl-707558": "Nicosia",
     "dare-22307": "Rayy",
+    "dare-26057": "Combe Down",
     "pl-481900": "Ohrid",
     "pl-785975": "Qus",
     "pl-727188": "Fuwwah",
@@ -79,6 +80,7 @@ SAME = {
     "ch-chandler-nicosia-1400": "pl-707558",  # Nicosia
     "dare-41280": "pl-452416",  # Rhegium, and the cape beside it
     "dare-22334": "dare-22333",  # Eridu
+    "ch-hanson-melitene": "pl-629040",
     # and these stood elsewhere: the table's coordinates were looked up by name
     "ch-chandler-ohrid-1000": "pl-481900",  # stood in northern Bulgaria
     "ch-chandler-kush-800": "pl-785975",  # Qus in Upper Egypt, not Kush in the Sudan
@@ -157,6 +159,20 @@ MOVED_CURVES = {
     "pl-226660": "dare-16458",  # Cherson of the Byzantines in the Crimea; Kherson is of 1778
     # Hanson measured the city; his figure was matched to the village next to it
     "pl-736934": "pl-736948",  # Arsinoe in the Fayum, once Crocodilopolis
+    "pl-599913": "pl-599821",  # Naxos: a tower on the far side of the island
+    "dare-23680": "pl-433122",  # Sinuessa: its baths
+    "dare-26057": "wd-Q22889",  # Bath: a villa at Combe Down
+}
+# and these had lost it to Chandler's curve, which says nothing of Roman times
+HANSON = {
+    "hanson-damascus": "pl-678106",
+    "hanson-elephantine": "pl-786021",
+    "hanson-ephesus": "pl-900001",
+    "hanson-nicomedia": "pl-511337",
+    "hanson-pergamum": "pl-550812",
+    "hanson-smyrna": "pl-550893",
+    "hanson-tanis": "dare-21698",
+    "hanson-thessalonica": "pl-491741",
 }
 
 
@@ -319,6 +335,10 @@ def main():
         for k in ("populations", "est"):
             if k in by_id[a]:
                 by_id[b][k] = by_id[a].pop(k)
+                by_id[b].pop("minor", None)
+    sizes = {h["id"]: h.get("estimatedPopulation") for h in json.load(open(DATA / "cities" / "hanson-cities.json"))}
+    for h, i in HANSON.items():
+        by_id[i]["est"] = sizes[h]
 
     core, detail = [], []
     for p in places:

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { detailStoreOf } from '@/hooks/useEntityKnowledge'
+import { SETTLEMENT_DARE_TYPES } from '@/features/map/layers/settlementStyles'
 import { appendWikiTooltip } from '@/lib/wiki-popup'
 import type { WikiLookup } from '@/data/wiki'
 import placesRaw from './places.json?raw'
@@ -138,6 +139,34 @@ describe('the cities', () => {
   it('are there for more than the one year somebody counted them', () => {
     const lone = cities.filter((c) => c.populations && c.endYear > -753)
     expect(lone.filter((c) => c.endYear === c.startYear).map((c) => c.name)).toEqual(['Taluqan'])
+  })
+})
+
+describe('the trade network', () => {
+  type Site = { id: string; node?: string }
+  type Node = { id: string; dare?: { type: number }; est?: number; populations?: unknown[] }
+  const read = <T>(file: string) =>
+    JSON.parse(readFileSync(join(process.cwd(), 'src/data', file), 'utf8')) as T
+  const { sites } = read<{ sites: Site[] }>('trade/orbis-temporal.json')
+  const nodes = new Map(read<Node[]>('places/places.json').map((p) => [p.id, p]))
+
+  it('leaves a port to the town that draws it, never to a villa nobody sees', () => {
+    // the network skips every site with a node, and the settlements draw towns only
+    const lost = sites.filter((s) => {
+      if (!s.node) return false
+      const p = nodes.get(s.node)
+      return !p || (p.dare && !SETTLEMENT_DARE_TYPES.has(p.dare.type) && !p.est && !p.populations)
+    })
+    expect(lost).toEqual([])
+  })
+
+  it('has its great ports in their towns', () => {
+    const at = (id: string) => sites.find((s) => s.id === id)?.node
+    expect(at('constantinopolis')).toBe('pl-520998')
+    expect(at('tarraco')).toBe('pl-246349')
+    expect(at('carthago')).toBe('pl-314921')
+    expect(at('roma')).toBe('pl-423025')
+    expect(at('aquae-sulis')).toBe('wd-Q22889')
   })
 })
 
