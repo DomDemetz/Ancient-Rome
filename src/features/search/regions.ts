@@ -47,7 +47,7 @@ const LANDS: Row[] = [
   ['Judaea', 'Judea, Palestine, Israel, Judäa, Giudea, Palaestina', 31.9, 35.0, 8],
   ['Arabia', 'Arabien, Jordan, Arabia Petraea', 30.6, 36.0, 7],
   ['Mesopotamia', 'Iraq, Irak, Mesopotamien', 34.8, 42.3, 6],
-  ['Persia', 'Parthia, Iran, Persien, Parthien', 32.8, 52.0, 5],
+  ['Persia', 'Iran, Persien', 32.8, 52.0, 5],
   ['Egypt', 'Aegyptus, Ägypten, Egitto, Egypte', 28.2, 30.8, 6],
   ['Nubia', 'Kush, Sudan, Nubien', 20.2, 31.4, 6],
   ['Cyrenaica', 'Libya, Libyen, Libia, Kyrenaika', 32.0, 21.8, 7],

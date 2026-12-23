@@ -112,7 +112,7 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
     ],
   },
   engineering: {
-    label: 'Engineering Marvel',
+    label: 'Engineering',
     description: 'Roads, aqueducts, bridges and baths',
     timelineYear: 100,
     layers: [

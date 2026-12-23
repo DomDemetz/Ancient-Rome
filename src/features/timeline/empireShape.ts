@@ -5,6 +5,12 @@ import sizes from '@/data/territories/empire-size.json'
 const SIZES = sizes as Array<[year: number, west: number, east: number]>
 const PEAK = Math.max(...SIZES.map(([, west, east]) => west + east))
 
+/** Square kilometers of the Roman state, both halves together. */
+export function romeSize(year: number): number {
+  const now = SIZES.findLast(([from]) => from <= year)
+  return now ? (now[1] + now[2]) * 1000 : 0
+}
+
 /** The outlines of both halves over a stretch of years, one unit wide per year
  *  and 100 high at the peak. The east stands on the ground, the west on it. */
 export function empireShape(min: number, max: number): { west: string; east: string } {

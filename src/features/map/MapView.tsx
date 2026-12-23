@@ -46,6 +46,7 @@ import { Chronicle, ChronicleRing } from '@/features/timeline/Chronicle'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { coveredNow, LAYERS_WIDTH, usePage } from '@/features/shell/room'
 import { centerFor, reveal, seenMiddle } from './seen'
+import { sizeIn, stateKey } from '@/data/empires/record'
 import { usePlaceNode } from '@/hooks/usePlaceNode'
 import { useSliced } from '@/hooks/useSliced'
 import { useTimelineStore } from '@/stores/useTimelineStore'
@@ -165,7 +166,9 @@ function OpenRecord({ linked }: { linked: { id: string | null; year: boolean } }
   const id = useFeatureDetailStore((s) => s.featureId)
   const told = useFeatureDetailStore((s) => s.featureFallback?.at)
   const place = usePlaceNode(id ?? '')
+  const layer = useFeatureDetailStore((s) => s.featureLayer)
   const site = useSliced('sites', id?.includes(':') ? id : null)
+  const state = useSliced('states', id && layer === 'empires' ? stateKey(id) : null)
   // a link only names the record: the place itself knows where it is
   const at = useMemo((): [number, number] | undefined => {
     if (told) return told
@@ -177,16 +180,19 @@ function OpenRecord({ linked }: { linked: { id: string | null; year: boolean } }
   const wanted = useRef(linked.id)
   useEffect(() => {
     if (wanted.current !== id) wanted.current = null
-    if (!wanted.current || !at) return
+    const to = at ?? state?.l
+    if (!wanted.current || !to) return
     wanted.current = null
-    useMapNavStore.getState().flyTo(at[0], at[1], place ? 8 : 11)
+    useMapNavStore.getState().flyTo(to[0], to[1], state ? 4 : place ? 8 : 11)
     if (linked.year) return
     const { currentYear, setYear } = useTimelineStore.getState()
-    const from = place?.startYear || site?.s
-    const to = place?.endYear || site?.e
-    if (from && currentYear < from) setYear(from)
-    else if (to && currentYear > to) setYear(to)
-  }, [id, at, place, site, linked])
+    if (state && !sizeIn(state.z, currentYear))
+      return setYear(state.z.reduce((a, b) => (b[2] > a[2] ? b : a))[0])
+    const first = place?.startYear || site?.s
+    const last = place?.endYear || site?.e
+    if (first && currentYear < first) setYear(first)
+    else if (last && currentYear > last) setYear(last)
+  }, [id, at, place, site, state, linked])
 
   useEffect(() => {
     if (!id) return

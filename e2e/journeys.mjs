@@ -34,6 +34,7 @@ const journeys = {
     h.ok('has its name', await h.waitForText(/Tyre\s*Major port/))
     h.ok('who names it', await h.waitForText(/the Amarna letters, Herodotus/))
     h.ok('and where that is from', await h.waitForText(/Ancient Ports/))
+    await h.page.waitForTimeout(2500) // the map is on its way there
     // no text, no picture, only the dot on the map: the page still says what it is
     await h.goto('/?place=vici:vici-22379')
     h.ok('also one with nothing but a name', await h.waitForText(/Gournia/))
@@ -71,6 +72,23 @@ const journeys = {
     await h.button('About and sources').click()
     h.ok('names the data', await h.waitForText(/Pleiades/))
     h.ok('names the paintings', /Vercingetorix throws down his arms/.test(await h.text()))
+  },
+  'another state': async (h) => {
+    await h.goto('/')
+    await h.searchAndPick('Parther')
+    h.ok('has a page', (await h.heading()) === 'Parthian Empire', await h.heading())
+    h.ok('with what it was', await h.waitForText(/Arsacid Empire/))
+    h.ok('its size beside that of Rome', await h.waitForText(/million km² in 117 AD, when Rome/))
+    h.ok('and the stories about it', await h.waitForText(/In the stories/))
+    await h.page.getByRole('button', { name: /Battle of Carrhae/ }).click()
+    h.ok('its battles open', await h.waitForText(/Crassus/))
+    h.ok('in their year', (await h.year()) === -53, `year=${await h.year()}`)
+    await h.goto('/?state=kingdom-of-pontus--87')
+    await h.page.waitForTimeout(3500)
+    h.ok('a link shows it when it was large', (await h.year()) < -60, `year=${await h.year()}`)
+    h.ok('and where', near(await h.view(), 42, 36, 6), h.page.url())
+    await h.goto('/?emperor=nobody')
+    h.ok('a link to nobody says so', await h.waitForText(/no record of this emperor/))
   },
   'what happened in a year': async (h) => {
     const line = h.page.locator('.chronicle')
@@ -416,8 +434,11 @@ const journeys = {
     await h.goto('/')
     await h.searchAndPick('Ephesus')
     h.ok('its page opens in the sheet', await h.waitForText(/Capital of the province of Asia/))
-    await h.page.waitForTimeout(2500)
-    const c = await h.view()
+    let c = await h.view()
+    for (let i = 0; i < 30 && !near(c, 37.94, 27.34, 0.1); i++) {
+      await h.page.waitForTimeout(300) // the flight, slower on a busy machine
+      c = await h.view()
+    }
     h.ok('and the city stands above it', near(c, 37.94, 27.34, 0.1), JSON.stringify(c))
     await h.button('Close panel').click()
     await h.page.waitForTimeout(500)

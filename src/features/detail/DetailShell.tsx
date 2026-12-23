@@ -125,6 +125,22 @@ function Picture({ url, alt, caption, license, portrait }: Hero) {
   )
 }
 
+/** While a record is on its way. */
+export function Loading() {
+  return (
+    <div className="animate-pulse space-y-3 px-7 pt-6" aria-busy>
+      <div className="h-8 w-48 rounded-lg bg-ivory/10" />
+      <div className="h-4 w-64 rounded bg-ivory/10" />
+      <div className="h-24 rounded-lg bg-ivory/5" />
+    </div>
+  )
+}
+
+/** A link to something that is not there. */
+export function Nothing({ onClose, children }: { onClose: () => void; children: string }) {
+  return <DetailShell title="No record" body={<p>{children}</p>} onClose={onClose} />
+}
+
 export interface DetailShellProps {
   onClose: () => void
   hero?: Hero | null

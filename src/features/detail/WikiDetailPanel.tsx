@@ -12,7 +12,7 @@ import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { NODE_KEY } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
 import { firstSentence } from '@/lib/prose'
-import { DetailShell, DetailLink, type DetailFact } from './DetailShell'
+import { DetailLink, DetailShell, Loading, Nothing, type DetailFact } from './DetailShell'
 import { entityOfRecord } from '@/data/entities/records'
 import { placeFacts, placeLine } from './place'
 import { People } from './People'
@@ -22,7 +22,8 @@ import { loadNotablePeople, type NotablePerson } from '@/data/people-layer'
 import { roleOf } from '@/data/people-layer/role'
 import { useWikipedia } from '@/hooks/useWikipedia'
 import { Nearby } from './Nearby'
-import { InStories } from './InStories'
+import { InStories, PersonInStories } from './InStories'
+import { StatePage } from './StatePage'
 import { usePlaceNode } from '@/hooks/usePlaceNode'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { CITY_PLANS } from '@/data/city-plans'
@@ -82,23 +83,12 @@ function PlaceMore({ place, title }: { place: PlaceNode; title: string }) {
       )}
       <People place={place} />
       <Nearby place={place} />
-      <InStories place={place} title={title} />
+      <InStories
+        names={[...new Set([title, place.name, ...(place.ancient ? [place.ancient[0]] : [])])]}
+        place={place}
+      />
     </>
   )
-}
-
-function Loading() {
-  return (
-    <div className="animate-pulse space-y-3 px-7 pt-6" aria-busy>
-      <div className="h-8 w-48 rounded-lg bg-ivory/10" />
-      <div className="h-4 w-64 rounded bg-ivory/10" />
-      <div className="h-24 rounded-lg bg-ivory/5" />
-    </div>
-  )
-}
-
-function Nothing({ onClose, children }: { onClose: () => void; children: string }) {
-  return <DetailShell title="No record" body={<p>{children}</p>} onClose={onClose} />
 }
 
 // --- Cross-ref detail (lightweight panel for 94% of nodes without wiki) ---
@@ -313,6 +303,13 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
       title={person.name}
       subtitle={roleOf(person)}
       body={wiki && wiki.extract ? <p>{wiki.extract}</p> : null}
+      more={
+        <PersonInStories
+          name={person.name}
+          from={person.born}
+          to={person.died ?? person.born + 80}
+        />
+      }
       facts={facts}
       connectionsEntityId={entityOfRecord(featureId)}
       links={
@@ -327,73 +324,6 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
             href={`https://www.wikidata.org/wiki/${person.wikidataId}`}
             label="Wikidata"
           />
-        </>
-      }
-    />
-  )
-}
-
-// --- Empire detail (lightweight) ---
-
-function EmpireDetailContent({ featureId }: { featureId: string }) {
-  const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
-  const [empire, setEmpire] = useState<{
-    name: string
-    from: number
-    to: number
-    wp?: string
-    qid?: string
-    area: number
-  } | null>(null)
-  const [seshat, setSeshat] = useState<import('@/data/empires').SeshatInfo | null>(null)
-
-  useEffect(() => {
-    import('@/data/empires').then(({ loadEmpires, loadSeshat }) => {
-      loadEmpires().then((data) => {
-        const e = data.find((d) => d.id === featureId)
-        if (e) {
-          setEmpire(e)
-          loadSeshat().then((s) => setSeshat(s[e.name] ?? null))
-        }
-      })
-    })
-  }, [featureId])
-
-  if (!empire) {
-    return <Loading />
-  }
-
-  const wpUrl = empire.wp
-    ? `https://en.wikipedia.org/wiki/${encodeURIComponent(empire.wp.replace(/ /g, '_'))}`
-    : null
-  const wdUrl = empire.qid ? `https://www.wikidata.org/wiki/${empire.qid}` : null
-
-  const facts: DetailFact[] = [
-    {
-      label: 'Period',
-      value: `${formatYear(empire.from)} – ${formatYear(empire.to)}`,
-      source: 'Cliopatria',
-    },
-  ]
-  if (empire.area > 0)
-    facts.push({
-      label: 'Area',
-      value: `${Math.round(empire.area).toLocaleString()} km²`,
-      source: 'Cliopatria',
-    })
-  if (seshat?.c) facts.push({ label: 'Capital', value: seshat.c, source: 'Seshat Databank' })
-
-  return (
-    <DetailShell
-      onClose={closeFeature}
-      title={empire.name}
-      body={seshat?.d ? <p>{seshat.d}</p> : undefined}
-      facts={facts}
-      sources={{ chips: ['Cliopatria / Seshat Global History Databank, CC BY 4.0'] }}
-      links={
-        <>
-          {wpUrl && <DetailLink href={wpUrl} label="Wikipedia" />}
-          {wdUrl && <DetailLink href={wdUrl} label="Wikidata" />}
         </>
       }
     />
@@ -455,7 +385,7 @@ function WikiDetailContent({
   const battle = site?.battle && battleText(site.battle.description)
 
   if (featureLayer === 'empires') {
-    return <EmpireDetailContent featureId={featureId} />
+    return <StatePage id={featureId} />
   }
 
   if (featureLayer === 'emperors') return <EmperorPage id={featureId} />

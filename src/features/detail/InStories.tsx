@@ -1,22 +1,28 @@
 import { useMemo } from 'react'
 import type { PlaceNode } from '@/data/places'
 import { useStories } from '@/features/stories/storyMode'
-import { stepsAbout } from '@/features/stories/stepsAbout'
+import { stepsAbout, stepsWith } from '@/features/stories/stepsAbout'
 import { formatYear } from '@/lib/geo'
 import { Section } from './DetailShell'
 
 const FIRST = 4
 
-export function InStories({ place, title }: { place: PlaceNode; title: string }) {
+type Steps = ReturnType<typeof stepsAbout>
+
+/** Where the stories speak of something, by any of its names, or are set in it. */
+export function InStories({ names, place }: { names: string[]; place?: PlaceNode }) {
+  const said = names.join('|')
+  const steps = useMemo(() => stepsAbout(said.split('|'), place), [said, place])
+  return <Told steps={steps} />
+}
+
+/** Where they speak of somebody. */
+export function PersonInStories(who: { name: string; from: number; to: number }) {
+  return <Told steps={stepsWith(who.name, who.from, who.to)} />
+}
+
+function Told({ steps }: { steps: Steps }) {
   const { enter } = useStories()
-  const steps = useMemo(
-    () =>
-      stepsAbout(
-        [...new Set([title, place.name, ...(place.ancient ? [place.ancient[0]] : [])])],
-        place,
-      ),
-    [place, title],
-  )
   if (steps.length === 0) return null
   return (
     <Section title="In the stories">

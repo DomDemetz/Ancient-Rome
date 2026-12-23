@@ -55,13 +55,15 @@ for e in empires:
     if e["area"] > b["best"]["area"]:
         b["best"] = e
 emp_search = []
+known_as = json.load(open(os.path.join(BASE, "empires", "known-as.json")))
 for name, b in by_name.items():
     best = b["best"]
+    lat, lng = known_as.get(name, {}).get("middle") or best["label"]
     emp_search.append({
         "id": best["id"],
         "n": name,
-        "lat": best["label"][0],
-        "lng": best["label"][1],
+        "lat": lat,
+        "lng": lng,
         "s": b["from"],
         "e": min(b["to"], 1453),
         "p": min(max((best["from"] + best["to"]) // 2, -753), 1453),

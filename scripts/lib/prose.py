@@ -106,6 +106,21 @@ def first_sentence(text):
     return text
 
 
+def opening(text, sentences=4, long=650):
+    """The first sentences of an article, as far as a page wants to read"""
+    text = tidy(re.sub(r"\s*\n+\s*", " ", text)).strip()
+    said = ""
+    for _ in range(sentences):
+        rest = text[len(said):].lstrip()
+        if not rest:
+            break
+        nxt = first_sentence(rest)
+        if said and len(said) + len(nxt) > long:
+            break
+        said = text[: text.index(nxt, len(said)) + len(nxt)] if nxt in text else text
+    return said
+
+
 NO_LABEL = re.compile(r"^(wikimedia|war memorial|protected area|building phasing|cultural (property|heritage))", re.I)
 OF_TODAY = re.compile(
     r"^(human settlement|(italian |spanish |urban )?municipality|commune|comune|village|town|city|district|quarter|"

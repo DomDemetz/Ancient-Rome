@@ -7,8 +7,9 @@ import { useWikipedia } from '@/hooks/useWikipedia'
 import { formatYear } from '@/lib/geo'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { useTimelineStore } from '@/stores/useTimelineStore'
-import { DetailLink, DetailShell, type DetailFact } from './DetailShell'
+import { DetailLink, DetailShell, Loading, Nothing, type DetailFact } from './DetailShell'
 import { dynastyLabel } from './dynasty'
+import { PersonInStories } from './InStories'
 
 const RISE: Record<string, string> = {
   inherited: 'Inherited the throne',
@@ -37,7 +38,7 @@ export function EmperorPage({ id }: { id: string }) {
   const [all, setAll] = useState<Emperor[]>([])
   const [qid, setQid] = useState<string>()
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
-  const emperor = all.find((e) => e.id === id)
+  const emperor = all.find((e) => e.id === id.toLowerCase())
 
   useEffect(() => {
     loadEmperors().then(setAll)
@@ -62,7 +63,9 @@ export function EmperorPage({ id }: { id: string }) {
     () => (emperor ? neighborsOf(all, emperor) : [undefined, undefined]),
     [all, emperor],
   )
-  if (!emperor) return null
+  if (!all.length) return <Loading />
+  if (!emperor)
+    return <Nothing onClose={closeFeature}>The atlas has no record of this emperor.</Nothing>
 
   const name = commonName(emperor)
   const facts: DetailFact[] = []
@@ -96,10 +99,13 @@ export function EmperorPage({ id }: { id: string }) {
         .join(' ')}
       body={<p>{emperor.description}</p>}
       more={
-        <div className="grid grid-cols-2 gap-2.5">
-          <Neighbor emperor={before} when="Before" />
-          <Neighbor emperor={after} when="After" />
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Neighbor emperor={before} when="Before" />
+            <Neighbor emperor={after} when="After" />
+          </div>
+          <PersonInStories name={name} from={emperor.reignStart} to={emperor.reignEnd} />
+        </>
       }
       facts={facts}
       connectionsEntityId={entityOfRecord(id)}

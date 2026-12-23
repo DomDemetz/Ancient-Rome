@@ -147,6 +147,36 @@ const CITY_ALSO: Record<string, string> = {
   Zurich: 'Turicum',
 }
 
+/** The states by their peoples, and as they are called around the Alps. */
+const STATE_ALSO: Record<string, string> = {
+  'Abbasid Caliphate': 'Abbasids, Abbasiden, Abbasidi',
+  'Antigonid Macedonia': 'Kingdom of Macedon, Macedon',
+  Carthage: 'Carthaginian Empire, Carthaginians, Karthager, Cartaginesi',
+  'First Bulgarian Empire': 'Bulgarians, Bulgaren, Bulgari',
+  Gothia: 'Goths, Goten, Goti',
+  'Great Seljuk Empire': 'Seljuks, Seldschuken, Selgiuchidi',
+  'Han Dynasty': 'China, Chinese Empire, Cina',
+  'Hunnic Empire': 'Huns, Hunnen, Unni',
+  Judea: 'Hasmoneans, Hasmonean Kingdom, Maccabees, Makkabäer, Maccabei',
+  'Kingdom of the Franks': 'Franks, Franken, Franchi, Frankish Kingdom',
+  'Kingdom of the Lombards': 'Lombards, Langobarden, Longobardi',
+  'Latin Empire': 'Crusaders, Kreuzfahrer, Crociati',
+  'Macedonian Empire': 'Alexander the Great, Alexanderreich, Macedon',
+  'Mongol Empire': 'Mongols, Mongolen, Mongoli',
+  Nabataeans: 'Nabataea, Nabatean Kingdom, Nabatäer, Nabatei',
+  'Ostrogothic Kingdom': 'Ostrogoths, Ostgoten, Ostrogoti',
+  'Ottoman Empire': 'Ottomans, Osmanen, Ottomani, Turks, Osmanisches Reich',
+  'Parthian Empire': 'Parthia, Parthians, Parthien, Parther, Parti',
+  'Ptolemaic Kingdom': 'Ptolemies, Ptolemäer, Tolomei',
+  'Rashidun Caliphate': 'Arabs, Araber, Arabi',
+  'Sasanian Empire':
+    'Persia, Persians, Persian Empire, Sassanid Empire, Sassanids, Perser, Sassaniden, Sasanidi',
+  'Seleucid Empire': 'Seleucids, Seleukiden, Seleucidi',
+  'Umayyad Caliphate': 'Umayyads, Umayyaden, Omayyadi',
+  'Vandal Kingdom': 'Vandals, Vandalen, Vandali',
+  'Visigothic Kingdom': 'Visigoths, Westgoten, Visigoti',
+}
+
 // Maps search categories to their layer visibility flag and toggle action.
 // `dataset` entries use the registry-driven datasetState system.
 const LAYER_MAP: Record<string, { show?: string; toggle?: string; dataset?: string }> = {
@@ -159,7 +189,7 @@ const LAYER_MAP: Record<string, { show?: string; toggle?: string; dataset?: stri
   Building: { dataset: 'building' },
   City: { show: 'showCities', toggle: 'toggleCities' },
   Emperor: { show: 'showEmperors', toggle: 'toggleEmperors' },
-  Empire: { show: 'showEmpires', toggle: 'toggleEmpires' },
+  State: { show: 'showEmpires', toggle: 'toggleEmpires' },
   Person: { show: 'showNotablePeople', toggle: 'toggleNotablePeople' },
   Shipwreck: { dataset: 'shipwreck' },
   Mine: { dataset: 'mine' },
@@ -345,6 +375,9 @@ export function goTo(item: SearchItem) {
   if (item.category === 'Emperor')
     useFeatureDetailStore.getState().openFeature(item.id.replace('emperor-', ''), 'emperors')
 
+  if (item.category === 'State')
+    useFeatureDetailStore.getState().openFeature(item.id.replace('empire-', ''), 'empires')
+
   // sites and settlements: their record in the side panel
   if (item.detail)
     useFeatureDetailStore.getState().openFeature(item.detail, 'crossref', undefined, {
@@ -512,13 +545,15 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       items.push({
         id: `empire-${e.id}`,
         name: e.n,
-        category: 'Empire',
+        category: 'State',
+        alt: STATE_ALSO[e.n]?.split(', '),
         color: CATEGORY_COLORS.empire,
         lat: e.lat,
         lng: e.lng,
         year: e.p,
         lifespan: [e.s, e.e],
         zoom: 4,
+        noMark: true,
         sub: `${formatYear(e.s)} \u2013 ${formatYear(e.e)}`,
       })
     }
@@ -737,6 +772,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       Mountains: 0,
       Sea: 0,
       Emperor: 1,
+      State: 1,
       Battle: 0.5,
       Legion: 2,
       Amphitheater: 3,

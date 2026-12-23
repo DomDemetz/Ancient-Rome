@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { AtlasEntity } from '@/data/entities/atlas'
 import type { Battle } from '@/data/battles'
+import type { StateRecord } from '@/data/empires/record'
 import type { PlaceNode } from '@/data/places'
 import type { CrossRefEnrichment, WikiEnrichment } from '@/data/wiki'
 import { sliceOf } from '@/lib/slice'
@@ -17,6 +18,8 @@ interface Stores {
   places: PlaceNode
   /** what the map has under an id, and from which sources */
   sites: Site
+  /** the other states, by stateKey */
+  states: StateRecord
 }
 
 const LISTS = {
@@ -24,6 +27,7 @@ const LISTS = {
   'cross-reference': () => import('virtual:slices/cross-reference'),
   places: () => import('virtual:slices/places'),
   sites: () => import('virtual:slices/sites'),
+  states: () => import('virtual:slices/states'),
 }
 
 const slices = new Map<string, Record<string, unknown>>()

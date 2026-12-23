@@ -34,7 +34,6 @@ load = lambda f: json.load(open(DATA / f))
 
 FAR = 25  # km between the record and the item: beyond that it is a namesake
 SAME = 1  # so close it is the same place, whatever each calls it
-SENTENCES, LONG = 4, 650
 # an article on the garrison, on a find or on a person is not one on the place
 NOT_A_PLACE = re.compile(
     r"^(cohors|legio|ala|classis|battle|siege|treaty|list of|bishop|diocese|inscription|codex|statue)\b"
@@ -67,21 +66,6 @@ def km(a, b):
     return math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(a[0]))) * 111.2
 
 
-def opening(text):
-    """Its first sentences, as far as a card's page wants to read"""
-    text = prose.tidy(re.sub(r"\s*\n+\s*", " ", text)).strip()
-    said = ""
-    for _ in range(SENTENCES):
-        rest = text[len(said):].lstrip()
-        if not rest:
-            break
-        nxt = prose.first_sentence(rest)
-        if said and len(said) + len(nxt) > LONG:
-            break
-        said = text[: text.index(nxt, len(said)) + len(nxt)] if nxt in text else text
-    return said
-
-
 def main(intros, coords):
     intros, coords = json.load(open(intros)), json.load(open(coords))
     by_qid = {v["q"]: (t, v) for t, v in intros.items() if v.get("q") and not v.get("dis")}
@@ -109,7 +93,7 @@ def main(intros, coords):
             if not e.get("extract") and len(cr.get("pleiadesDescription") or "") > 110:
                 continue
             title, page = by_qid[qid]
-            text = opening(page["x"])
+            text = prose.opening(page["x"])
             fix = fixes.get(key, {})
             names = [p.get("name"), cr.get("ancientName"), cr.get("modernName"), p.get("modern")]
             away = km((p["lat"], p["lng"]), coords[qid]) if qid in coords else math.inf if key in places else 5
