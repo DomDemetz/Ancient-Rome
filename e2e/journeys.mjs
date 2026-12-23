@@ -130,6 +130,16 @@ const journeys = {
     await h.button('Close panel').click()
     h.ok('closes again', !/Aquila Polemaeanus/.test(await h.text()))
   },
+  'the keyboard': async (h) => {
+    await h.goto('/?place=pl-900001&year=117&lat=37.94&lng=27.34&z=9')
+    await h.waitForText(/temple of Artemis at Ephesus/)
+    await h.page.keyboard.press('Escape')
+    await h.page.waitForTimeout(400)
+    h.ok('Esc closes a page', !/temple of Artemis/.test(await h.text()))
+    await h.page.keyboard.press('ControlOrMeta+k')
+    const typing = () => h.page.evaluate(() => document.activeElement?.getAttribute('role'))
+    h.ok('Cmd+K leads to the search', (await typing()) === 'combobox', await typing())
+  },
   'a link to a city': async (h) => {
     await h.goto('/?place=pl-900001&year=117&lat=37.94&lng=27.34&z=9')
     h.ok('opens on its page', await h.waitForText(/City in the province of Asia, today Efes/))

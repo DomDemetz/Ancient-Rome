@@ -11,7 +11,7 @@ import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { LayersPanel } from '@/features/layers/LayersPanel'
 import { SearchBar } from '@/features/search/SearchBar'
 import { Mark } from '@/features/shell/Mark'
-import { PAGE_WIDTH, SHEET_PEEK, usePage, usePageKey } from '@/features/shell/room'
+import { PAGE_WIDTH, SHEET_PEEK, pageNow, usePage, usePageKey } from '@/features/shell/room'
 import { Sheet } from '@/features/shell/Sheet'
 import { StartPage } from '@/features/shell/StartPage'
 import { useShareLink } from '@/features/shell/useShareLink'
@@ -21,6 +21,8 @@ import { StoryHead, StoryNav, StoryText } from '@/features/stories/StoryPanel'
 import { useStoryMode } from '@/features/stories/useStoryMode'
 import { TimelinePlayer } from '@/features/timeline/TimelinePlayer'
 import { stories } from '@/data'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
+import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUIStore } from '@/stores/useUIStore'
 
 /** The sign that leads back to the start, and the search. */
@@ -159,11 +161,31 @@ function Phone() {
   )
 }
 
+/** Esc closes the open page, as its cross does. A story is left by its button
+ *  only: one key would lose the place in it. */
+function useEscape() {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      // the search and the dialogs have an Esc of their own
+      if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return
+      if (document.querySelector('[role="dialog"]')) return
+      const page = pageNow()
+      if (page === 'record') useFeatureDetailStore.getState().closeFeature()
+      else if (page === 'entity') useSelectionStore.getState().select(null)
+      else if (page === 'stories') useUIStore.getState().setPage(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+}
+
 export function InvestigationBoard() {
   const storyMode = useStoryMode()
   useURLSync(storyMode)
   useMobileDetect()
   useReadMoreDelegate()
+  useEscape()
 
   const isMobile = useUIStore((s) => s.isMobile)
   const [searchParams] = useSearchParams()

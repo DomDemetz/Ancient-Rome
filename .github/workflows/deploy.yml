@@ -29,7 +29,8 @@ jobs:
       # any address under the old one lands on 404.html, and is forwarded too
       - run: |
           cp old-address/index.html old-address/404.html
-          cp public/og-image.png old-address/
+          # previews of links shared before ask for this name
+          cp public/og-image.jpg old-address/og-image.png
 
       - uses: actions/upload-pages-artifact@v3
         with:
