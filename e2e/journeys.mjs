@@ -142,14 +142,17 @@ const journeys = {
   },
   'a battle': async (h) => {
     await h.goto('/?year=-100&lat=44.8386&lng=-0.5783&z=7&layers=battles')
-    await h.page.waitForTimeout(2500)
-    // the battle of Burdigala stands in the middle of the map
+    // the battle of Burdigala stands in the middle of the map, once it is drawn
     const map = await h.page.locator('.leaflet-container').first().boundingBox()
-    await h.page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
-    await h.page.waitForTimeout(900)
-    const title = await h.page.evaluate(
-      () => document.querySelector('.map-tooltip-title')?.textContent ?? '',
-    )
+    let title = ''
+    for (let i = 0; i < 12 && !title; i++) {
+      await h.page.waitForTimeout(1000)
+      await h.page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
+      await h.page.waitForTimeout(300)
+      title = await h.page.evaluate(
+        () => document.querySelector('.map-tooltip-title')?.textContent ?? '',
+      )
+    }
     h.ok('its card opens', title.length > 0, title || 'none')
     h.ok('without a stutter', !/Battle of (Battle|Siege|Sack|Fall)\b/.test(title), title)
   },
@@ -288,8 +291,16 @@ async function run(name, walk) {
     search: async (q) => {
       await box.click()
       await box.fill(q)
-      await page.waitForTimeout(1500) // the big list loads with the first search
-      return page.locator('[role="option"]').allInnerTexts()
+      // the big list loads with the first search: read the rows once they have
+      // stood still for a second, with something in them
+      const rows = page.locator('[role="option"]')
+      let [seen, since] = ['', Date.now()]
+      for (const end = Date.now() + 15000; Date.now() < end; await page.waitForTimeout(100)) {
+        const now = (await rows.allInnerTexts()).join()
+        if (now !== seen) [seen, since] = [now, Date.now()]
+        if (seen && Date.now() - since > 1000) break
+      }
+      return rows.allInnerTexts()
     },
     searchAndPick: async (q) => {
       const rows = await h.search(q)
