@@ -47,7 +47,7 @@ export interface PresetDef {
 export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   conquest: {
     label: 'The Conquest',
-    description: 'Watch Rome conquer the Mediterranean',
+    description: 'Battles, legions and forts, from 200 BC on',
     timelineYear: -200,
     // Presence (the density grid) is intentionally left out — it clutters the
     // first-open view. It stays available as a manual toggle in the panel.
@@ -55,7 +55,7 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   },
   economy: {
     label: 'The Economy',
-    description: 'The commercial engine of empire',
+    description: 'Mines, ports, shipwrecks and trade routes',
     timelineYear: 100,
     layers: [
       'showRoads',
@@ -71,7 +71,7 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   },
   gods: {
     label: 'Gods & Temples',
-    description: 'From Jupiter to Christ — religious transformation',
+    description: 'Temples, sanctuaries and churches',
     timelineYear: 200,
     // temple country at temple zoom — the dataset is z7-gated
     view: { lat: 41.7, lng: 13.0, zoom: 7 },
@@ -89,7 +89,7 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   },
   riseAndFall: {
     label: 'Rise & Fall',
-    description: 'The full puzzle assembled — scrub 753 BC to 476 AD',
+    description: 'Twelve centuries played from the first year',
     timelineYear: -753,
     // 753 BC is an empty map by design — the preset IS the time-lapse, so
     // it starts itself instead of opening on a void and hoping for play.
@@ -113,7 +113,7 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   },
   engineering: {
     label: 'Engineering Marvel',
-    description: 'How Romans built a civilization',
+    description: 'Roads, aqueducts, bridges and baths',
     timelineYear: 100,
     layers: [
       'showRoads',
@@ -130,13 +130,13 @@ export const PRESETS: Record<Exclude<PresetName, 'custom'>, PresetDef> = {
   },
   world: {
     label: 'The World',
-    description: 'Every empire on earth — Rome among the powers, 753 BC to 1453',
+    description: 'Rome among all the states of its time',
     timelineYear: 550,
     layers: ['showEmpires', 'showCities', 'showEmperors', 'showRoads'],
   },
   byzantine: {
     label: 'Byzantium',
-    description: 'The Eastern Empire endures — 476 to the fall of Constantinople, 1453',
+    description: 'The East, after the West has fallen',
     timelineYear: 600,
     // Cities + the enduring road/trade network keep the medieval map alive
     // (settlements hand off to the Chandler cities past ~800).

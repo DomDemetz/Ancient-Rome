@@ -72,7 +72,7 @@ export function LegionDeploymentLayer({ data }: LegionDeploymentLayerProps) {
       {activeBases.map(({ legion, base }) => {
         const color = SYMBOL_COLORS[legion.symbol ?? ''] || '#c0392b'
 
-        const sub = `${base.location} · ${legion.status}`
+        const sub = `${base.location}, ${legion.status}`
         const details: string[] = [`${formatYear(base.fromYear)} \u2013 ${formatYear(base.toYear)}`]
         if (legion.description && !wikiLookup?.[legion.id]) details.push(legion.description)
 

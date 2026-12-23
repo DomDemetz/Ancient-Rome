@@ -1,10 +1,13 @@
 import { create } from 'zustand'
 import { useSelectionStore } from './useSelectionStore'
+import { useUIStore } from './useUIStore'
 
 export interface FeatureFallback {
   title?: string
   kind?: string
   dates?: string
+  /** where it stands: ringed on the map while its record is open */
+  at?: [lat: number, lng: number]
 }
 
 interface FeatureDetailState {
@@ -31,6 +34,7 @@ export const useFeatureDetailStore = create<FeatureDetailState & FeatureDetailAc
   openFeature: (id, layer, entityId, fallback) => {
     // Close entity detail panel synchronously to prevent dual-render flash
     useSelectionStore.getState().select(null)
+    useUIStore.getState().makeRoomForRecord()
     set({
       featureId: id,
       featureLayer: layer,

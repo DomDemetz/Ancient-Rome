@@ -9,6 +9,7 @@ import {
   FULL_MAX,
 } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
 import { ALL_LAYER_KEYS, useMapLayerStore } from '@/stores/useMapLayerStore'
 
@@ -34,6 +35,16 @@ export function datasetsToParam(): string {
 export function measureToParam(): string {
   const { showGraticule, showScaleBar } = useUIStore.getState()
   return [showGraticule && 'grid', showScaleBar && 'scale'].filter(Boolean).join(',')
+}
+
+/** The records a link can open, by the name of their parameter. */
+const RECORD_PARAMS = { place: 'crossref', person: 'people', emperor: 'emperors', state: 'empires' }
+
+/** The open record as a URL value: ?place=pl-900001 */
+export function recordToParam(): [name: string, id: string] | null {
+  const { featureId, featureLayer } = useFeatureDetailStore.getState()
+  const name = Object.entries(RECORD_PARAMS).find(([, layer]) => layer === featureLayer)?.[0]
+  return name && featureId ? [name, featureId] : null
 }
 
 export function useURLSync() {
@@ -62,6 +73,10 @@ export function useURLSync() {
 
     const entityId = params.get('entity')
     if (entityId) select(entityId)
+    for (const [name, layer] of Object.entries(RECORD_PARAMS)) {
+      const id = params.get(name)
+      if (id) useFeatureDetailStore.getState().openFeature(id, layer)
+    }
 
     const measure = (params.get('measure') ?? '').split(',')
     useUIStore.setState({
@@ -82,7 +97,7 @@ export function useURLSync() {
         rafId = null
         const selectedId = useSelectionStore.getState().selectedId
         const { currentYear } = useTimelineStore.getState()
-        const { activeStoryId } = useUIStore.getState()
+        const { activeStoryId, page } = useUIStore.getState()
         const mapView = useMapNavStore.getState().mapView
         // NEVER write an unchanged URL. The layer-store subscription fires on
         // every data load, and identical replaceState churn trips Safari's
@@ -108,6 +123,11 @@ export function useURLSync() {
         const measure = measureToParam()
         if (measure) next.set('measure', measure)
         else next.delete('measure')
+        const record = recordToParam()
+        for (const name of Object.keys(RECORD_PARAMS)) next.delete(name)
+        if (record) next.set(...record)
+        // the start page is the bare address: reloaded or passed on it is there again
+        if (page === 'start') for (const name of [...next.keys()]) next.delete(name)
         if (next.toString() === new URLSearchParams(window.location.search).toString()) return
         setSearchParams(next, { replace: true })
       })
@@ -116,6 +136,7 @@ export function useURLSync() {
     const unsubs = [
       useSelectionStore.subscribe(scheduleSync),
       useUIStore.subscribe(scheduleSync),
+      useFeatureDetailStore.subscribe(scheduleSync),
       // layer toggles change the shareable scene; data loads also fire this
       // subscription, but the identical-URL guard above makes those no-ops
       useMapLayerStore.subscribe(scheduleSync),

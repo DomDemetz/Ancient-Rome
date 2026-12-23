@@ -195,7 +195,7 @@ export function appendCrossRefTooltip(
     facts.push(ref)
   }
   if (facts.length) {
-    crHtml += `<div class="map-tooltip-fact">${esc(facts.join(' · '))}</div>`
+    crHtml += `<div class="map-tooltip-fact">${esc(facts.join(', '))}</div>`
   }
 
   if (cr.ancientAuthors?.length) {

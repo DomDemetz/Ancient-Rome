@@ -109,13 +109,13 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
       }
       const html = buildPopup({
         title,
-        sub: sub.join(' · '),
+        sub: sub.join(', '),
         details,
         source: e.p
           ? [...e.p]
               .map((c) => SOURCE_LABELS[c])
               .filter(Boolean)
-              .join(' · ')
+              .join(', ')
           : undefined,
         bodyHtml,
         // EVERY dot opens a panel — at minimum title/kind/dates + provenance

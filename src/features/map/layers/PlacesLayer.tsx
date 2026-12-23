@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
 import type { PlaceNode } from '@/data/places'
-import { isCapital, namedFrom, popAt, sizeAt } from './populationCurve'
+import { isCapital, namedFrom, sizeAt } from './populationCurve'
 import { DARE_HORIZON, inTerritoryWindow, inWindow } from './temporal'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
-import { requestKnowledgePlacesMinor, useWikiEnrichment } from '@/hooks/useWikiEnrichment'
+import { requestKnowledgePlacesMinor } from '@/hooks/useWikiEnrichment'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { PLACES_DETAIL_MIN_ZOOM, requestPlacesDetail } from '@/stores/useMapLayerStore'
-import { appendWikiTooltip, appendCrossRefTooltip, esc } from '@/lib/wiki-popup'
+import { esc } from '@/lib/wiki-popup'
 import {
   DARE_TYPE_TO_CATEGORY,
   SETTLEMENT_DARE_TYPES,
@@ -18,7 +19,8 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { CITY_PLANS } from '@/data/city-plans'
 import { useCityPlan } from './useCityPlan'
 import { NatureNames } from './NatureNames'
-import { baseTooltipHtml, displayName } from './placeTooltip'
+import { displayName } from './placeTooltip'
+import { reveal } from '../seen'
 import empiresSearchJson from '@/data/registry/empires-search.json'
 import { approximateStyle } from './approximate'
 import { keepOnTop, raiseCities } from './lineOrder'
@@ -85,8 +87,6 @@ export function PlacesLayer({
   const { zoom, bounds } = useMapViewport()
   const currentYear = useTimelineStore((s) => s.currentYear)
   const storyMarks = useUIStore((s) => s.storyMarks)
-  const knowledge = useWikiEnrichment('knowledge-places')
-  const sharedPopupRef = useRef<L.Popup | null>(null)
 
   useEffect(() => {
     if (zoom < PLACES_DETAIL_MIN_ZOOM) return
@@ -94,53 +94,20 @@ export function PlacesLayer({
     requestKnowledgePlacesMinor()
   }, [zoom])
 
-  const openPopup = useCallback(
+  const open = useCallback(
     (p: PlaceNode) => {
-      const pop = showCities && p.populations ? popAt(p.populations, currentYear) : null
-      const name = displayName(p, currentYear)
-      const k = knowledge?.[p.id]
-      const hasWiki = !!k?.extract
-      let html = appendWikiTooltip(
-        baseTooltipHtml(p, name, pop, currentYear),
-        p.id,
-        hasWiki ? knowledge : null,
-        'knowledge-places',
-        p.entity,
-      )
-      if (!hasWiki && k?.crossRef) {
-        html = appendCrossRefTooltip(html, k.crossRef, {
-          crKey: p.id,
-          pid: p.pid,
-          qid: p.qid,
-        })
-      }
-      if (!hasWiki && !k?.crossRef && (p.qid || p.pid || p.id.startsWith('wd-'))) {
-        const detailId = p.pid
-          ? `pleiades:${p.pid}`
-          : p.id.startsWith('wd-')
-            ? p.id
-            : `settlement:${p.id}`
-        html += `<button class="map-tooltip-readmore" data-wiki-id="${esc(detailId)}" data-wiki-layer="crossref">Read more</button>`
-      }
-      const plan = CITY_PLANS.find(
-        (c) => c.nodes.includes(p.id) && currentYear >= c.years[0] && currentYear <= c.years[1],
-      )
-      if (plan)
-        html += `<div><button class="map-tooltip-more" data-city-plan="${plan.id}">See the city</button></div>`
-      if (!sharedPopupRef.current) {
-        sharedPopupRef.current = L.popup({ offset: [0, -4], closeButton: false })
-      }
-      sharedPopupRef.current
-        .setLatLng([p.lat, p.lng])
-        .setContent(`<span>${html}</span>`)
-        .openOn(map)
+      const at: [number, number] = [p.lat, p.lng]
+      useFeatureDetailStore
+        .getState()
+        .openFeature(p.id, 'crossref', p.entity, { title: displayName(p, currentYear), at })
+      reveal(map, at)
     },
-    [knowledge, currentYear, showCities, map],
+    [currentYear, map],
   )
-  const openPopupRef = useRef(openPopup)
+  const openRef = useRef(open)
   useEffect(() => {
-    openPopupRef.current = openPopup
-  }, [openPopup])
+    openRef.current = open
+  }, [open])
 
   const named = useMemo(() => namedFrom(data, currentYear, zoom), [data, currentYear, zoom])
 
@@ -395,7 +362,7 @@ export function PlacesLayer({
           ...style,
           bubblingMouseEvents: false,
         })
-        marker.on('click', () => openPopupRef.current(p))
+        marker.on('click', () => openRef.current(p))
         if (hasLabel) {
           marker.bindTooltip(esc(name), {
             permanent: true,
@@ -437,5 +404,5 @@ export function PlacesLayer({
     }
   }, [])
 
-  return plan ? null : <NatureNames places={data} taken={taken} onOpen={openPopup} />
+  return plan ? null : <NatureNames places={data} taken={taken} onOpen={open} />
 }

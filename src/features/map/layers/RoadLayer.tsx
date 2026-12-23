@@ -92,7 +92,7 @@ function WideRoadLayer({ data }: RoadLayerProps) {
       sub.push(`Attested: ${y < 0 ? `${Math.abs(y)} BC` : `${y} AD`}`)
     }
     ;(layer as L.Path).bindPopup(
-      buildPopup({ title: props.name || 'Major road', sub: sub.join(' · ') }),
+      buildPopup({ title: props.name || 'Major road', sub: sub.join(', ') }),
     )
   }, [])
 

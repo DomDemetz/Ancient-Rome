@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useSelectionStore, getInitialSelectionState } from './useSelectionStore'
 import { useFilterStore, getInitialFilterState } from './useFilterStore'
+import { useFeatureDetailStore } from './useFeatureDetailStore'
 import { useUIStore, getInitialUIState } from './useUIStore'
 import { useTimelineStore, getInitialTimelineState } from './useTimelineStore'
 
@@ -135,17 +136,25 @@ describe('useFilterStore', () => {
 // ── UI Store ──────────────────────────────────────────────────────────────────
 
 describe('useUIStore', () => {
-  it('toggleDetail() toggles detailPanelOpen', () => {
-    expect(useUIStore.getState().detailPanelOpen).toBe(false)
-    useUIStore.getState().toggleDetail()
-    expect(useUIStore.getState().detailPanelOpen).toBe(true)
-    useUIStore.getState().toggleDetail()
-    expect(useUIStore.getState().detailPanelOpen).toBe(false)
+  it('greets with the start page, and a record takes its place', () => {
+    expect(useUIStore.getState().page).toBe('start')
+    useFeatureDetailStore.getState().openFeature('pl-900001', 'crossref')
+    expect(useUIStore.getState()).toMatchObject({ page: null, sheet: 'half' })
   })
 
-  it('toggleDetail(true) forces open', () => {
-    useUIStore.getState().toggleDetail(true)
-    expect(useUIStore.getState().detailPanelOpen).toBe(true)
+  it('a story takes the place of the page', () => {
+    useUIStore.getState().setPage('stories')
+    useUIStore.getState().setActiveStoryId('pompeii')
+    expect(useUIStore.getState()).toMatchObject({ page: null, activeStoryId: 'pompeii' })
+  })
+
+  it('on a phone a record closes the layers, which share the sheet with it', () => {
+    useUIStore.setState({ isMobile: true, layersPanelOpen: true })
+    useUIStore.getState().makeRoomForRecord()
+    expect(useUIStore.getState().layersPanelOpen).toBe(false)
+    useUIStore.setState({ isMobile: false, layersPanelOpen: true })
+    useUIStore.getState().makeRoomForRecord()
+    expect(useUIStore.getState().layersPanelOpen).toBe(true)
   })
 
   it('setMobile() sets isMobile', () => {

@@ -1,4 +1,6 @@
-import { Info } from 'lucide-react'
+import type { ReactElement } from 'react'
+import { stories } from '@/data'
+import { STORY_PICTURES } from '@/data/stories/pictures'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog'
 
 const SOURCES: Array<{ name: string; what: string; license: string; url: string }> = [
@@ -54,64 +56,66 @@ const SOURCES: Array<{ name: string; what: string; license: string; url: string 
   },
 ]
 
-/** The open-data story is the product's credibility — one click from the
- *  header instead of buried in a hover. */
-export function AboutDialog() {
+const LINK = 'text-gold underline-offset-4 hover:underline'
+
+/** What the atlas is made of: the data, and the pictures on the stories. */
+export function AboutDialog({ trigger }: { trigger: ReactElement }) {
   return (
     <Dialog>
-      <DialogTrigger
-        render={
-          <button
-            className="flex items-center justify-center size-9 min-w-[44px] min-h-[44px] rounded-lg text-slate-500 hover:text-slate-300 active:text-white transition-colors"
-            aria-label="About this atlas"
-          />
-        }
-      >
-        <Info className="size-4" />
-      </DialogTrigger>
-      <DialogContent className="max-w-lg bg-[#0c0c10] border border-white/[0.06] shadow-[0_16px_64px_rgba(0,0,0,0.7)] max-h-[80vh] overflow-y-auto">
+      <DialogTrigger render={trigger} />
+      <DialogContent className="max-h-[85vh] overflow-y-auto p-7">
         <DialogHeader>
-          <DialogTitle className="font-serif italic text-amber-500/80 text-lg">
+          <DialogTitle className="font-stone text-2xl text-ivory">
             Atlas of Ancient Rome
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 text-sm text-slate-300">
-          <p className="leading-relaxed">
-            An open atlas of the Roman world — every empire, city, road and battle from the founding
-            of Rome to the fall of Constantinople, 753 BC to 1453 AD, on one timeline.
+        <div className="space-y-6 text-[15px] leading-relaxed text-ivory-soft">
+          <p>
+            An open atlas of the Roman world: its cities, roads, battles and neighbors from 753 BC
+            to 1453, on one timeline. Every place links back to the source it comes from.
           </p>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-amber-500/60 mb-2">
-              Built entirely on open data
-            </p>
-            <div className="space-y-1.5">
+          <section>
+            <h3 className="mb-2 font-stone text-lg text-ivory">Open data</h3>
+            <ul className="space-y-2">
               {SOURCES.map((s) => (
-                <div key={s.name} className="flex items-baseline gap-2 text-xs">
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-300/90 hover:text-amber-200 shrink-0 underline-offset-2 hover:underline"
-                  >
+                <li key={s.name} className="text-sm leading-snug">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className={LINK}>
                     {s.name}
                   </a>
-                  <span className="text-slate-500 flex-1">{s.what}</span>
-                  <span className="text-[10px] text-slate-600 shrink-0">{s.license}</span>
-                </div>
+                  , {s.what} <span className="text-ivory-dim">({s.license})</span>
+                </li>
               ))}
-            </div>
-          </div>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Open source —{' '}
+            </ul>
+          </section>
+          <section>
+            <h3 className="mb-2 font-stone text-lg text-ivory">Paintings</h3>
+            <ul className="space-y-1.5 text-sm leading-snug">
+              {stories.map((story) => {
+                const p = STORY_PICTURES[story.id]
+                return (
+                  p?.title && (
+                    <li key={story.id}>
+                      {p.title} <span className="text-ivory-dim">({p.by})</span>
+                    </li>
+                  )
+                )
+              })}
+            </ul>
+            <p className="mt-2 text-sm text-ivory-dim">
+              All free of rights, from Wikimedia Commons.
+            </p>
+          </section>
+          <p className="text-sm">
+            The{' '}
             <a
               href="https://github.com/DomDemetz/Ancient-Rome"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-300/90 hover:text-amber-200 underline-offset-2 hover:underline"
+              className={LINK}
             >
-              code &amp; data on GitHub
-            </a>
-            . Corrections and contributions welcome; every place links back to its scholarly source.
+              code and the data
+            </a>{' '}
+            are open too. Corrections are welcome.
           </p>
         </div>
       </DialogContent>

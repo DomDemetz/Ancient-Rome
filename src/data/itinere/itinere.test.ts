@@ -43,7 +43,7 @@ describe('the detailed roads', () => {
     } // prettier-ignore
     expect(roadFacts(road)).toMatchObject({
       title: 'Via Appia',
-      sub: 'Main road · Capua – Beneventum',
+      sub: 'Main road, Capua – Beneventum',
       details: [
         'Built or repaired under Gnaeus Egnatius (146 BC)',
         'On the Peutinger Map and the Antonine Itinerary',

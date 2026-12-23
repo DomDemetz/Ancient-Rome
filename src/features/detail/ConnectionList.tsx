@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { Link, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { entityColors } from '@/lib/colors'
 import { getConnectionCategory, connectionCategoryColors } from '@/lib/colors'
 import { entities } from '@/data'
+import { Section } from './DetailShell'
 import type { Connection, Entity } from '@/types'
 
 interface ConnectionListProps {
@@ -30,78 +31,42 @@ export function ConnectionList({ entityId, connections }: ConnectionListProps) {
     [connections, entityId],
   )
 
-  if (relevant.length === 0) {
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500/50 flex items-center gap-1.5">
-            <Link className="size-3.5" />
-            Connections
-          </span>
-          <div className="flex-1 h-px bg-white/[0.05]" />
-        </div>
-        <p className="text-xs text-slate-500 italic">No connections found.</p>
-      </div>
-    )
-  }
+  if (relevant.length === 0) return null
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-3">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500/50 flex items-center gap-1.5">
-          <Link className="size-3.5" />
-          Connections ({relevant.length})
-        </span>
-        <div className="flex-1 h-px bg-white/[0.05]" />
-      </div>
-      <ul className="space-y-0.5">
+    <Section title="Connected to">
+      <ul className="-mx-2">
         {relevant.map((conn) => {
           const other = getConnectedEntity(entityId, conn)
-          const category = getConnectionCategory(conn.connectionType)
-          const categoryColor = connectionCategoryColors[category]
           return (
             <li key={conn.id}>
               <button
-                className={`w-full flex items-center gap-2 rounded-xl border border-transparent transition-all px-3 py-2.5 text-left group ${
-                  other
-                    ? 'hover:bg-white/[0.03] hover:border-white/[0.05] cursor-pointer'
-                    : 'opacity-50 cursor-default'
-                }`}
+                className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors enabled:hover:bg-ivory/5 disabled:opacity-50"
                 onClick={() => other && select(other.id)}
                 disabled={!other}
               >
                 <span
-                  className="size-2 rounded-full shrink-0"
-                  style={{ backgroundColor: categoryColor }}
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: other
+                      ? entityColors[other.entityType]
+                      : connectionCategoryColors[getConnectionCategory(conn.connectionType)],
+                  }}
                 />
-                <span className="flex-1 min-w-0">
-                  <span className="text-sm text-slate-200 group-hover:text-amber-500 transition-colors truncate block">
-                    {other ? (
-                      <>
-                        <span
-                          className="size-1.5 rounded-full inline-block mr-1"
-                          style={{
-                            backgroundColor: other ? entityColors[other.entityType] : 'transparent',
-                          }}
-                        />
-                        {other.name}
-                      </>
-                    ) : conn.source === entityId ? (
-                      conn.target
-                    ) : (
-                      conn.source
-                    )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] text-ivory">
+                    {other?.name ?? (conn.source === entityId ? conn.target : conn.source)}
                   </span>
-                  <span className="text-[10px] text-slate-500 capitalize">
+                  <span className="block text-sm text-ivory-dim first-letter:uppercase">
                     {formatConnectionType(conn.connectionType, other)}
                   </span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-slate-600 group-hover:text-amber-500 transition-colors" />
+                <ChevronRight className="size-4 shrink-0 text-ivory-dim" />
               </button>
             </li>
           )
         })}
       </ul>
-    </div>
+    </Section>
   )
 }

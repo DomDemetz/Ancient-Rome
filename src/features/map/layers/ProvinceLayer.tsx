@@ -168,7 +168,7 @@ export function ProvinceLayer({ data, labels, changes, senatorialProvinces }: Pr
       path.bindPopup(
         buildPopup({
           title: name,
-          sub: diocese ? `Province · Diocese of ${diocese}` : 'Province',
+          sub: diocese ? `Province, Diocese of ${diocese}` : 'Province',
           details: period ? [`Organization as of ${period}`] : undefined,
           source: source === 'DARMC' ? 'DARMC / Mapping Past Societies' : undefined,
         }),

@@ -36,7 +36,7 @@ function battleSlots(b: Battle): { title: string; sub: string; details: string[]
   const winner = winnerOf(b.outcome, b.combatants)
   if (winner) details.push(winner)
   if (known(b.commander)) details.push(`Commander: ${b.commander}`)
-  const sides = known(b.combatants) ? ` · ${b.combatants}` : ''
+  const sides = known(b.combatants) ? `, ${b.combatants}` : ''
   return { title, sub: `${formatYear(b.year)}${sides}`, details }
 }
 

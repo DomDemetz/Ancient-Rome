@@ -109,6 +109,7 @@ python3 scripts/floor-roman-kinds.py entities
 python3 scripts/place-grid-squares.py entities
 python3 scripts/build-entity-search.py
 python3 scripts/build-knowledge.py
+python3 scripts/build-sights.py
 # the runtime atlas (one renderer's data) derives from table + knowledge,
 # so it runs after both
 python3 scripts/build-entity-atlas.py

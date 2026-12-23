@@ -1,9 +1,17 @@
 import { create } from 'zustand'
 import type { StoryMark } from '@/types'
 
+/** What stands in the page beside the map (on a phone: in the sheet) when
+ *  neither a story nor a record is open. */
+export type Page = 'start' | 'stories' | null
+
+/** How far the phone's sheet is pulled up. */
+export type Detent = 'peek' | 'half' | 'full'
+
 interface UIState {
-  detailPanelOpen: boolean
   isMobile: boolean
+  page: Page
+  sheet: Detent
   // Id of the active guided tour, or null. Mirrored here (not just in
   // useStoryMode's local state) so useURLSync can own the ?story param in its
   // single write path rather than a competing writer racing it.
@@ -15,69 +23,77 @@ interface UIState {
   planTarget: string | null
   /** a battle picked in the search: its card opens when the map gets there */
   battleTarget: string | null
+  showTerritories: boolean
   // Measurement aids. They live here, not in the layer store: presets and
   // story steps rewrite the layer set, and a classroom's grid must survive that.
   showGraticule: boolean
   showScaleBar: boolean
   rulerActive: boolean
-  // On desktop the open panel takes its own column and the map gives way.
   layersPanelOpen: boolean
 }
 
 interface UIActions {
-  toggleDetail: (open?: boolean) => void
   setMobile: (isMobile: boolean) => void
+  setPage: (page: Page) => void
+  setSheet: (sheet: Detent) => void
+  /** a record opens: it takes the page's place, and the phone's sheet comes up */
+  makeRoomForRecord: () => void
   setActiveStoryId: (id: string | null) => void
   setStoryMarks: (marks?: StoryMark[], dots?: [number, number][]) => void
   setPlanTarget: (name: string | null) => void
   setBattleTarget: (id: string | null) => void
+  toggleTerritories: () => void
   toggleGraticule: () => void
   toggleScaleBar: () => void
   toggleRuler: () => void
   setLayersPanelOpen: (open: boolean) => void
 }
 
-/** First-time discoverability: new visitors see the presets and 20+ layers
- *  at once. Desktop only — a full-screen drawer would be intrusive on a
- *  phone. Decided before first paint, so the map is born at its final size. */
-function firstVisitOnDesktop(): boolean {
-  try {
-    return !localStorage.getItem('layersPanelSeen') && window.innerWidth >= 768
-  } catch {
-    return false
-  }
+/** The start page greets whoever comes to the bare address. A link with a
+ *  scene in it (a year, a view, a story) opens on that scene. */
+function firstPage(): Page {
+  return typeof window !== 'undefined' && window.location.search.length > 1 ? null : 'start'
 }
 
 const initialState: UIState = {
-  detailPanelOpen: false,
-  isMobile: false,
+  isMobile: typeof window !== 'undefined' && window.innerWidth <= 768,
+  page: firstPage(),
+  sheet: firstPage() ? 'half' : 'peek',
   activeStoryId: null,
   storyMarks: [],
   storyDots: [],
   planTarget: null,
   battleTarget: null,
+  showTerritories: true,
   showGraticule: false,
   showScaleBar: false,
   rulerActive: false,
-  layersPanelOpen: firstVisitOnDesktop(),
+  layersPanelOpen: false,
 }
 
 export const useUIStore = create<UIState & UIActions>((set) => ({
   ...initialState,
 
-  toggleDetail: (open) =>
-    set((state) => ({
-      detailPanelOpen: open !== undefined ? open : !state.detailPanelOpen,
+  setMobile: (isMobile) => set({ isMobile }),
+  setPage: (page) => set({ page, sheet: page ? 'half' : 'peek' }),
+  setSheet: (sheet) => set({ sheet }),
+
+  makeRoomForRecord: () =>
+    set((s) => ({
+      page: null,
+      sheet: 'half',
+      layersPanelOpen: s.layersPanelOpen && !s.isMobile,
     })),
 
-  setMobile: (isMobile) => set({ isMobile }),
-
-  setActiveStoryId: (id) => set({ activeStoryId: id }),
+  setActiveStoryId: (id) =>
+    set(id ? { activeStoryId: id, page: null, sheet: 'half' } : { activeStoryId: null }),
 
   setStoryMarks: (storyMarks = [], storyDots = []) => set({ storyMarks, storyDots }),
 
   setPlanTarget: (planTarget) => set({ planTarget }),
   setBattleTarget: (battleTarget) => set({ battleTarget }),
+
+  toggleTerritories: () => set((state) => ({ showTerritories: !state.showTerritories })),
 
   toggleGraticule: () => set((state) => ({ showGraticule: !state.showGraticule })),
 
@@ -85,7 +101,8 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
 
   toggleRuler: () => set((state) => ({ rulerActive: !state.rulerActive })),
 
-  setLayersPanelOpen: (layersPanelOpen) => set({ layersPanelOpen }),
+  setLayersPanelOpen: (layersPanelOpen) =>
+    set(layersPanelOpen ? { layersPanelOpen, sheet: 'half' } : { layersPanelOpen }),
 }))
 
 export function getInitialUIState(): UIState {

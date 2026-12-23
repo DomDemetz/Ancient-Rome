@@ -3,11 +3,11 @@ import { CircleMarker, Marker, Polyline, useMap, useMapEvents } from 'react-leaf
 import L from 'leaflet'
 import { greatCircleMeters, greatCirclePath, distanceLabels, type LatLngPair } from '@/lib/measure'
 
-const LINE_STYLE: L.PathOptions = { color: '#fbbf24', weight: 2, interactive: false }
+const LINE_STYLE: L.PathOptions = { color: '#e6b450', weight: 2, interactive: false }
 const END_STYLE: L.PathOptions = {
-  color: '#0a0a0c',
+  color: '#2b1a1c',
   weight: 1.5,
-  fillColor: '#fbbf24',
+  fillColor: '#e6b450',
   fillOpacity: 1,
   interactive: false,
 }

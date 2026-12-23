@@ -4,31 +4,58 @@ import { entities, stories } from '@/data'
 import { formatYear } from '@/lib/geo'
 import { cn } from '@/lib/utils'
 import { useSelectionStore } from '@/stores/useSelectionStore'
-import { useUIStore } from '@/stores/useUIStore'
-import type { Story } from '@/types'
-
-interface StoryPanelProps {
-  story: Story
-  stepIndex: number
-  onStep: (index: number) => void
-  onStart: (story: Story) => void
-  onExit: () => void
-}
+import { useStories } from './storyMode'
 
 const nameOf = new Map(entities.map((e) => [e.id, e.name]))
 
-/** A story beside its map: a column on the left, on a phone the lower half. */
-export function StoryPanel({ story, stepIndex, onStep, onStart, onExit }: StoryPanelProps) {
-  const isMobile = useUIStore((s) => s.isMobile)
-  const selectedId = useSelectionStore((s) => s.selectedId)
+/** The story's name and its steps; on a phone the upper edge of the sheet. */
+export function StoryHead() {
+  const { activeStory: story, stepIndex, goTo, exit } = useStories()
+  if (!story) return null
+  return (
+    <div className="shrink-0 pr-3 pl-5 md:pt-3 md:pl-7">
+      <div className="flex items-center justify-between gap-3">
+        <p className="truncate font-stone text-lg text-ivory-soft">{story.title}</p>
+        <button
+          onClick={exit}
+          aria-label="Exit story"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-ivory-dim transition-colors hover:bg-porphyry-soft hover:text-ivory"
+        >
+          <X className="size-5" />
+        </button>
+      </div>
+      <div className="flex gap-1 pr-2 md:pr-4">
+        {story.steps.map((s, i) => (
+          <button
+            key={s.id}
+            onClick={() => goTo(i)}
+            aria-label={`Step ${i + 1}: ${s.title}`}
+            aria-current={i === stepIndex ? 'step' : undefined}
+            title={s.title}
+            className="group flex-1 py-2.5"
+          >
+            <span
+              className={cn(
+                'block h-1 rounded-full transition-colors duration-500',
+                i <= stepIndex ? 'bg-gold' : 'bg-ivory/15 group-hover:bg-ivory/40',
+              )}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function StoryText() {
+  const { activeStory: story, stepIndex, goTo } = useStories()
   const select = useSelectionStore((s) => s.select)
-  const step = story.steps[stepIndex]
-  const last = stepIndex === story.steps.length - 1
-  const next = stories[(stories.indexOf(story) + 1) % stories.length]
+  const step = story?.steps[stepIndex]
+  const last = !!story && stepIndex === story.steps.length - 1
 
   const text = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    text.current?.scrollTo(0, 0)
+    text.current?.scrollIntoView({ block: 'start' })
   }, [step])
 
   // arrow keys turn the pages, unless they are busy on the timeline or the map
@@ -36,129 +63,73 @@ export function StoryPanel({ story, stepIndex, onStep, onStart, onExit }: StoryP
     const onKey = (e: KeyboardEvent) => {
       const at = document.activeElement
       if (at && at !== document.body && !at.closest('[data-story]')) return
-      if (e.key === 'ArrowRight' && !last) onStep(stepIndex + 1)
-      if (e.key === 'ArrowLeft' && stepIndex > 0) onStep(stepIndex - 1)
+      if (e.key === 'ArrowRight' && !last) goTo(stepIndex + 1)
+      if (e.key === 'ArrowLeft' && stepIndex > 0) goTo(stepIndex - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [stepIndex, last, onStep])
+  }, [stepIndex, last, goTo])
 
+  if (!step) return null
   return (
-    <section
-      data-story
-      aria-label={`Story: ${story.title}`}
-      className={cn(
-        'flex flex-col shrink-0 bg-[#0c0c10] border-white/[0.08]',
-        isMobile ? 'h-[46%] border-t' : 'w-[380px] border-r',
-      )}
-    >
-      <div className={cn('shrink-0', isMobile ? 'px-4 pt-1' : 'px-7 pt-5')}>
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-serif italic text-sm text-amber-500/80 truncate">{story.title}</p>
-          <button
-            onClick={onExit}
-            aria-label="Exit story"
-            className="flex items-center justify-center size-11 -mr-3 shrink-0 text-slate-500 hover:text-white transition-colors"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        <div className="flex gap-1">
-          {story.steps.map((s, i) => (
-            <button
-              key={s.id}
-              onClick={() => onStep(i)}
-              aria-label={`Step ${i + 1}: ${s.title}`}
-              aria-current={i === stepIndex ? 'step' : undefined}
-              title={s.title}
-              className="group flex-1 py-2"
-            >
-              <span
-                className={cn(
-                  'block h-[3px] rounded-full transition-colors duration-500',
-                  i <= stepIndex ? 'bg-amber-500' : 'bg-white/10 group-hover:bg-white/30',
-                )}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div
-        ref={text}
-        className={cn('flex-1 min-h-0 overflow-y-auto', isMobile ? 'px-4 py-2' : 'px-7 pt-5 pb-6')}
-      >
-        <div key={step.id} className="animate-fade-up">
-          {step.year !== undefined && (
-            <p className="text-sm font-semibold text-amber-400/90 tabular-nums">
-              {formatYear(step.year)}
-            </p>
-          )}
-          <h2
-            className={cn(
-              'font-serif font-bold text-amber-50 leading-tight text-balance',
-              isMobile ? 'text-xl mb-2' : 'text-[26px] mt-1 mb-4',
-            )}
-          >
-            {step.title}
-          </h2>
-          {step.content.split('\n\n').map((p) => (
-            <p key={p} className="text-[15px] leading-[1.65] text-slate-300 mb-3.5 text-pretty">
-              {p}
-            </p>
-          ))}
-          {step.entityIds && step.entityIds.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1.5">
-              {step.entityIds.map((id) => (
-                <button
-                  key={id}
-                  onClick={() => select(selectedId === id ? null : id)}
-                  aria-pressed={selectedId === id}
-                  className={cn(
-                    'rounded-full border px-3 text-xs transition-colors',
-                    isMobile ? 'py-2' : 'py-1',
-                    selectedId === id
-                      ? 'border-amber-500/60 bg-amber-500/15 text-amber-200'
-                      : 'border-white/10 text-slate-400 hover:text-amber-200 hover:border-amber-500/40',
-                  )}
-                >
-                  {nameOf.get(id) ?? id}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          'shrink-0 flex items-center gap-2 border-t border-white/[0.06]',
-          isMobile ? 'px-4 py-2' : 'px-7 py-4',
+    <div ref={text} className="px-5 pt-1 pb-5 md:px-7 md:pt-5">
+      <div key={step.id} className="animate-fade-up">
+        {step.year !== undefined && (
+          <p className="text-[15px] text-gold">{formatYear(step.year)}</p>
         )}
-        style={
-          isMobile
-            ? { paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom, 0px))' }
-            : undefined
-        }
-      >
-        <button
-          onClick={() => onStep(stepIndex - 1)}
-          disabled={stepIndex === 0}
-          aria-label="Previous step"
-          className="flex items-center justify-center size-11 rounded-full border border-white/10 text-slate-300 hover:text-white hover:border-white/25 disabled:opacity-30 disabled:pointer-events-none transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-        </button>
-        <button
-          onClick={() => (last ? onStart(next) : onStep(stepIndex + 1))}
-          className="flex flex-1 items-center justify-center gap-2 h-11 px-4 min-w-0 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold active:scale-[0.98] transition-all"
-        >
-          <span className="truncate">
-            {last ? `Next story: ${next.title}` : `Next: ${story.steps[stepIndex + 1].title}`}
-          </span>
-          <ArrowRight className="size-4 shrink-0" />
-        </button>
+        <h2 className="mt-0.5 mb-3 font-stone text-2xl leading-tight text-balance text-ivory md:mb-4 md:text-[2rem]">
+          {step.title}
+        </h2>
+        {step.content.split('\n\n').map((p) => (
+          <p key={p} className="mb-4 text-base leading-[1.65] text-pretty text-ivory-soft">
+            {p}
+          </p>
+        ))}
+        {step.entityIds && step.entityIds.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {step.entityIds.map((id) => (
+              <button
+                key={id}
+                onClick={() => select(id)}
+                className="rounded-full bg-ivory/10 px-3.5 py-2 text-sm text-ivory transition-colors hover:bg-ivory/20"
+              >
+                {nameOf.get(id) ?? id}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-    </section>
+    </div>
+  )
+}
+
+export function StoryNav() {
+  const { activeStory: story, stepIndex, goTo, enter } = useStories()
+  if (!story) return null
+  const last = stepIndex === story.steps.length - 1
+  const next = stories[(stories.indexOf(story) + 1) % stories.length]!
+  return (
+    <div
+      className="flex shrink-0 items-center gap-2 px-4 pt-2 md:px-6 md:pt-3"
+      style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
+    >
+      <button
+        onClick={() => goTo(stepIndex - 1)}
+        disabled={stepIndex === 0}
+        aria-label="Previous step"
+        className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-porphyry-soft text-ivory transition-colors hover:bg-ivory/20 disabled:pointer-events-none disabled:opacity-40"
+      >
+        <ArrowLeft className="size-5" />
+      </button>
+      <button
+        onClick={() => (last ? enter(next) : goTo(stepIndex + 1))}
+        className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-gold px-4 text-[15px] font-medium text-porphyry-deep transition-colors hover:bg-ivory"
+      >
+        <span className="truncate">
+          {last ? `Next story: ${next.title}` : `Next: ${story.steps[stepIndex + 1]!.title}`}
+        </span>
+        <ArrowRight className="size-[1.125rem] shrink-0" />
+      </button>
+    </div>
   )
 }

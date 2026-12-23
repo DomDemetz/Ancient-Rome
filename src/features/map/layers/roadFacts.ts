@@ -38,7 +38,7 @@ export function roadFacts(r: DetailRoad): {
   const kind = r.main ? 'Main road' : 'Secondary road'
   return {
     title: names[0] ?? (section || kind),
-    sub: names[0] && section ? `${kind} · ${section}` : section ? kind : '',
+    sub: names[0] && section ? `${kind}, ${section}` : section ? kind : '',
     details,
     source: 'Itiner-e',
   }

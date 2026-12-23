@@ -27,13 +27,13 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback
       return (
         <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-          <p className="text-sm font-medium text-slate-300 mb-2">Something went wrong</p>
-          <p className="text-xs text-slate-500 max-w-sm mb-4">
+          <p className="mb-2 font-stone text-xl text-ivory">Something went wrong</p>
+          <p className="mb-4 max-w-sm text-sm text-ivory-dim">
             {this.state.error?.message ?? 'An unexpected error occurred.'}
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 text-xs rounded-lg border border-white/[0.08] bg-white/[0.03] text-slate-300 hover:text-white hover:border-white/[0.12] transition-all"
+            className="h-11 rounded-xl bg-porphyry-soft px-5 text-[15px] text-ivory transition-colors hover:bg-ivory/20"
           >
             Try again
           </button>

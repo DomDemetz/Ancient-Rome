@@ -5,6 +5,7 @@ import { DATASET_REGISTRY } from '@/data/datasetRegistry'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
+import { cn } from '@/lib/utils'
 import { INSCRIPTION_COLOR } from '@/data/epigraphy'
 
 /**
@@ -32,41 +33,36 @@ export function SitesLegend() {
   const dotsRenderable = zoom == null || zoom >= 5
 
   return (
-    <div
-      className="bg-[#0a0a0c]/85 backdrop-blur-md border border-white/[0.08] rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] text-xs text-[#ddd] max-w-[200px]"
-      style={{ pointerEvents: 'all' }}
-    >
+    <div className="pointer-events-auto max-w-56 rounded-xl bg-porphyry text-sm text-ivory-soft shadow-lift">
       <button
         onClick={() => setCollapsed((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-1.5 cursor-pointer bg-transparent border-none text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400"
+        aria-expanded={!collapsed}
+        className="flex w-full items-center justify-between gap-6 px-4 py-2.5 text-ivory"
       >
-        <span>Sites</span>
+        <span>What the dots are</span>
         {collapsed ? (
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="size-4 text-ivory-dim" />
         ) : (
-          <ChevronDown className="w-3.5 h-3.5" />
+          <ChevronDown className="size-4 text-ivory-dim" />
         )}
       </button>
 
       {!collapsed && !dotsRenderable && (
-        <div className="px-3 pb-2 text-[10px] italic text-slate-500">
-          Zoom in to see individual sites
-        </div>
+        <div className="px-4 pb-3 text-ivory-dim">Zoom in to see them</div>
       )}
       {!collapsed && dotsRenderable && (
-        <div className="px-3 pb-2 flex flex-col gap-1">
+        <div className="flex flex-col px-4 pb-3">
           {DATASET_REGISTRY.filter((cfg) => datasetState[cfg.id]?.show).map((cfg) => {
             const on = datasetState[cfg.id]?.show ?? false
             return (
               <button
                 key={cfg.id}
                 onClick={() => toggleDataset(cfg.id)}
-                className={`flex items-center gap-2 cursor-pointer bg-transparent border-none py-px text-left text-xs ${
-                  on ? 'text-slate-300' : 'text-slate-600'
-                }`}
+                title={`Hide ${cfg.label.toLowerCase()}`}
+                className={cn('flex items-center gap-2.5 py-1 text-left', !on && 'opacity-50')}
               >
                 <span
-                  className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+                  className="size-2.5 shrink-0 rounded-full"
                   style={{ background: cfg.fillColor, opacity: on ? 1 : 0.3 }}
                 />
                 <span>{cfg.label}</span>
@@ -74,12 +70,9 @@ export function SitesLegend() {
             )
           })}
           {showEpigraphy && (
-            <button
-              onClick={toggleEpigraphy}
-              className="flex items-center gap-2 cursor-pointer bg-transparent border-none py-px text-left text-xs text-slate-300"
-            >
+            <button onClick={toggleEpigraphy} className="flex items-center gap-2.5 py-1 text-left">
               <span
-                className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+                className="size-2.5 shrink-0 rounded-full"
                 style={{ background: INSCRIPTION_COLOR }}
               />
               <span>Inscriptions</span>

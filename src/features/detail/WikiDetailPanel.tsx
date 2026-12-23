@@ -1,51 +1,33 @@
 import { useEffect, useState } from 'react'
-import { Shield, AlertTriangle } from 'lucide-react'
-import { useFeatureDetailStore, type FeatureFallback } from '@/stores/useFeatureDetailStore'
+import { AlertTriangle } from 'lucide-react'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
-import { useUIStore } from '@/stores/useUIStore'
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/ui/drawer'
 import { useWikiEnrichment, useCrossRef } from '@/hooks/useWikiEnrichment'
 import { NODE_KEY, detailStoreOf } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
 import { firstSentence } from '@/lib/prose'
 import { DetailShell, DetailLink, type DetailFact } from './DetailShell'
+import { placeFacts, placeLine } from './place'
+import { People } from './People'
+import { EmperorPage } from './EmperorPage'
+import { displayName } from '@/features/map/layers/placeTooltip'
+import { loadNotablePeople, type NotablePerson } from '@/data/people-layer'
+import { useWikipedia } from '@/hooks/useWikipedia'
+import { Nearby } from './Nearby'
+import { InStories } from './InStories'
+import { usePlaceNode } from '@/hooks/usePlaceNode'
+import { useTimelineStore } from '@/stores/useTimelineStore'
+import { CITY_PLANS } from '@/data/city-plans'
+import type { PlaceNode } from '@/data/places'
 
 // Every variant below is a thin content-mapper feeding DetailShell slots —
 // ONE display contract for the whole panel (see DetailShell's docstring).
 
-// --- Header badges (slot 1 content) ---
-
+/** Who stands behind a text that no database backs. */
 function SourceBadge({ quality }: { quality?: 'academic' | 'sourced' | 'unsourced' }) {
   if (!quality) return null
-  const config = {
-    academic: {
-      label: 'Academic',
-      className: 'text-amber-300/90 bg-amber-400/10 border-amber-400/25',
-    },
-    sourced: { label: 'Sourced', className: 'text-amber-400 bg-amber-400/10 border-amber-400/20' },
-    unsourced: {
-      label: 'Community',
-      className: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
-    },
-  }[quality]
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider border rounded ${config.className}`}
-    >
-      <Shield className="size-2.5" />
-      {config.label}
-    </span>
-  )
-}
-
-function SourcesCountBadge({ count }: { count: number }) {
-  return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider border rounded text-amber-300/90 bg-amber-400/10 border-amber-400/25">
-      <Shield className="size-2.5" />
-      {count} source{count > 1 ? 's' : ''}
-    </span>
-  )
+  const label = { academic: 'Academic', sourced: 'Sourced', unsourced: 'Community' }[quality]
+  return <span className="text-ivory-dim">({label.toLowerCase()})</span>
 }
 
 // --- Fact hygiene guards ---
@@ -60,23 +42,67 @@ const hasUnit = (v: string) => /[a-z²]/i.test(v)
 // rather than show an anachronism as fact.
 const inAtlasWindow = (y: number) => y >= -10000 && y <= 1500
 
+/** Facts that the line under a place's name and the map's own dates already say. */
+const SAID = new Set(['Province', 'Modern', 'Attested', 'Until', 'Dates', 'Greek', 'Trade role'])
+
+/** What a place's page has beyond the record: its people, what stands around it,
+ *  and the stories that pass through. */
+function PlaceMore({ place, title }: { place: PlaceNode; title: string }) {
+  const year = useTimelineStore((s) => s.currentYear)
+  const plan = CITY_PLANS.find(
+    (c) => c.nodes.includes(place.id) && year >= c.years[0] && year <= c.years[1],
+  )
+  return (
+    <>
+      {plan && (
+        <button
+          data-city-plan={plan.id}
+          className="h-12 w-full rounded-xl bg-gold text-[15px] font-medium text-porphyry-deep transition-colors hover:bg-ivory"
+        >
+          Walk through its streets
+        </button>
+      )}
+      <People place={place} />
+      <Nearby place={place} />
+      <InStories place={place} title={title} />
+    </>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="animate-pulse space-y-3 px-7 pt-6" aria-busy>
+      <div className="h-8 w-48 rounded-lg bg-ivory/10" />
+      <div className="h-4 w-64 rounded bg-ivory/10" />
+      <div className="h-24 rounded-lg bg-ivory/5" />
+    </div>
+  )
+}
+
+function Nothing({ onClose, children }: { onClose: () => void; children: string }) {
+  return <DetailShell title="No record" body={<p>{children}</p>} onClose={onClose} />
+}
+
 // --- Cross-ref detail (lightweight panel for 94% of nodes without wiki) ---
 
 function CrossRefDetailContent({
   cr,
   crKey,
+  name,
+  place,
   entityId,
   onClose,
 }: {
+  /** what the map calls it, so that the page is about what was clicked */
+  name?: string
+  place?: PlaceNode
   cr: import('@/data/wiki').CrossRefEnrichment
   crKey: string
   entityId?: string | null
   onClose: () => void
 }) {
   const clicked = useFeatureDetailStore((s) => s.featureFallback)
-  // the name on the map, so that the panel is about what was clicked
-  const title =
-    clicked?.title ?? cr.ancientName ?? cr.modernName ?? cr.name ?? cr.label ?? 'Unnamed site'
+  const title = name ?? cr.ancientName ?? cr.modernName ?? cr.name ?? cr.label ?? 'Unnamed site'
   const isDiscovery = crKey.startsWith('discovery-')
   const bareId = crKey.includes(':') ? crKey.split(':')[1] : null
   const hasPleiadesSrc = cr.sources?.includes('Pleiades')
@@ -126,13 +152,13 @@ function CrossRefDetailContent({
   if (cr.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
   if (cr.ancientTextMentions)
     facts.push({
-      label: 'Text mentions',
+      label: 'Mentions in ancient texts',
       value: cr.ancientTextMentions.toLocaleString(),
       source: 'Pelagios',
     })
   if (cr.ancientAuthors?.length)
     facts.push({
-      label: 'Ancient authors',
+      label: 'Named by',
       value: cr.ancientAuthors.join(', '),
       source: 'Pelagios',
     })
@@ -169,9 +195,8 @@ function CrossRefDetailContent({
         : null
       if (!cityName) return null
       return (
-        <p className="text-sm text-slate-400 leading-relaxed">
-          Located in: <span className="text-slate-300">{cityName}</span>
-          {cr.description && <span className="text-slate-500"> — {cr.description}</span>}
+        <p>
+          In {cityName}.{cr.description && ` ${cr.description}`}
         </p>
       )
     }
@@ -180,22 +205,11 @@ function CrossRefDetailContent({
     const displayDesc =
       !desc || isCiteOnly ? (cr.wikiExtract ?? cr.wikidataDescription ?? cr.description) : desc
     if (!displayDesc) return null
-    return (
-      <p className="text-sm text-slate-300 leading-relaxed">
-        {displayDesc}
-        {isCiteOnly && cr.wikidataDescription && (
-          <span className="text-[9px] text-slate-600 ml-1">— Wikidata</span>
-        )}
-      </p>
-    )
+    return <p>{displayDesc}</p>
   })()
 
   return (
     <DetailShell
-      kicker="Historical Record"
-      badge={
-        cr.sources && cr.sources.length > 0 ? <SourcesCountBadge count={cr.sources.length} /> : null
-      }
       onClose={onClose}
       hero={
         cr.imageUrl
@@ -203,10 +217,17 @@ function CrossRefDetailContent({
           : null
       }
       title={title}
-      subtitle={cr.modernName && cr.modernName !== title ? cr.modernName : null}
+      subtitle={
+        place
+          ? placeLine(place, title, cr.province)
+          : cr.modernName && cr.modernName !== title
+            ? cr.modernName
+            : (clicked?.kind ?? null)
+      }
       subtitle2={cr.greekName ?? null}
       body={body}
-      facts={facts}
+      more={place && <PlaceMore place={place} title={title} />}
+      facts={place ? [...placeFacts(place), ...facts.filter((f) => !SAID.has(f.label))] : facts}
       sources={cr.sources && cr.sources.length > 0 ? { chips: cr.sources } : null}
       links={
         <>
@@ -214,7 +235,6 @@ function CrossRefDetailContent({
             <DetailLink
               href={cr.wikiUrl}
               label={cr.containedInQid ? 'Wikipedia (the place)' : 'Wikipedia'}
-              book
             />
           )}
           {(cr.qid || cr.containedInQid) && (
@@ -251,65 +271,16 @@ function CrossRefDetailContent({
 
 function PeopleDetailContent({ featureId }: { featureId: string }) {
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
-  const [person, setPerson] = useState<import('@/data/people-layer').NotablePerson | null>(null)
-  const [wikiExtract, setWikiExtract] = useState<string | null>(null)
-  const [wikiImage, setWikiImage] = useState<string | null>(null)
-  const [wikiTitle, setWikiTitle] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
+  const [people, setPeople] = useState<NotablePerson[] | null>(null)
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      const { loadNotablePeople } = await import('@/data/people-layer')
-      const people = await loadNotablePeople()
-      const p = people.find((d) => d.wikidataId === featureId)
-      if (cancelled) return
-      if (p) setPerson(p)
+    loadNotablePeople().then(setPeople)
+  }, [])
+  const wiki = useWikipedia(featureId)
+  const person = people?.find((p) => p.wikidataId === featureId)
 
-      try {
-        const wdResp = await fetch(
-          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${featureId}&props=sitelinks&format=json&origin=*`,
-        )
-        const wdData = await wdResp.json()
-        const title = wdData?.entities?.[featureId]?.sitelinks?.enwiki?.title
-        if (title) {
-          const wikiResp = await fetch(
-            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
-          )
-          if (wikiResp.ok) {
-            const data = await wikiResp.json()
-            if (!cancelled) {
-              setWikiExtract(data.extract ?? null)
-              setWikiImage(data.thumbnail?.source ?? null)
-              setWikiTitle(title)
-            }
-          }
-        }
-      } catch {
-        // Wikipedia fetch failed — show person data without extract
-      }
-      if (!cancelled) setLoading(false)
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [featureId])
-
-  if (loading && !person) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="h-3 w-32 rounded bg-white/[0.06] animate-pulse" />
-      </div>
-    )
-  }
-
-  if (!person) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-slate-500 text-sm">Person not found.</p>
-      </div>
-    )
-  }
+  if (!people) return <Loading />
+  if (!person)
+    return <Nothing onClose={closeFeature}>The atlas has no record of this person.</Nothing>
 
   const facts: DetailFact[] = [
     {
@@ -323,22 +294,18 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
 
   return (
     <DetailShell
-      kicker="Notable Person"
       onClose={closeFeature}
-      hero={wikiImage ? { url: wikiImage, alt: person.name } : null}
+      hero={wiki && wiki.image ? { url: wiki.image, alt: person.name, portrait: true } : null}
       title={person.name}
-      kind={person.role && person.role !== 'unknown' ? person.role : null}
-      body={
-        wikiExtract ? <p className="text-sm text-slate-300 leading-relaxed">{wikiExtract}</p> : null
-      }
+      subtitle={person.role && person.role !== 'unknown' ? person.role : null}
+      body={wiki && wiki.extract ? <p>{wiki.extract}</p> : null}
       facts={facts}
       links={
         <>
-          {wikiTitle && (
+          {wiki && (
             <DetailLink
-              href={`https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle)}`}
+              href={`https://en.wikipedia.org/wiki/${encodeURIComponent(wiki.title)}`}
               label="Wikipedia"
-              book
             />
           )}
           <DetailLink
@@ -378,11 +345,7 @@ function EmpireDetailContent({ featureId }: { featureId: string }) {
   }, [featureId])
 
   if (!empire) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="h-3 w-32 rounded bg-white/[0.06] animate-pulse" />
-      </div>
-    )
+    return <Loading />
   }
 
   const wpUrl = empire.wp
@@ -407,17 +370,14 @@ function EmpireDetailContent({ featureId }: { featureId: string }) {
 
   return (
     <DetailShell
-      kicker="Empire"
       onClose={closeFeature}
       title={empire.name}
-      body={
-        seshat?.d ? <p className="text-sm leading-relaxed text-white/70">{seshat.d}</p> : undefined
-      }
+      body={seshat?.d ? <p>{seshat.d}</p> : undefined}
       facts={facts}
       sources={{ chips: ['Cliopatria / Seshat Global History Databank, CC BY 4.0'] }}
       links={
         <>
-          {wpUrl && <DetailLink href={wpUrl} label="Wikipedia" book />}
+          {wpUrl && <DetailLink href={wpUrl} label="Wikipedia" />}
           {wdUrl && <DetailLink href={wdUrl} label="Wikidata" />}
         </>
       }
@@ -438,64 +398,48 @@ function WikiDetailContent({
 }) {
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
   const fb = useFeatureDetailStore((s) => s.featureFallback)
-  const wikiLayer =
-    featureLayer === 'empires' || featureLayer === 'people'
-      ? null
-      : featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
-        ? detailStoreOf(featureId)
-        : featureLayer === 'cities'
-          ? 'settlements'
-          : featureLayer
+  const wikiLayer = ['empires', 'people', 'emperors'].includes(featureLayer)
+    ? null
+    : featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
+      ? detailStoreOf(featureId)
+      : featureLayer === 'cities'
+        ? 'settlements'
+        : featureLayer
   const lookup = useWikiEnrichment(wikiLayer)
   const crossRef = useCrossRef()
+  const place = usePlaceNode(featureId)
+  const onMap = useTimelineStore((s) => place && displayName(place, s.currentYear))
+  const name = fb?.title ?? onMap
+  // what the map already knows of the place, while its full record is on the way
+  const quick = useWikiEnrichment(place ? 'knowledge-places' : null)
 
   if (featureLayer === 'empires') {
     return <EmpireDetailContent featureId={featureId} />
   }
 
+  if (featureLayer === 'emperors') return <EmperorPage id={featureId} />
+
   if (featureLayer === 'people') {
     return <PeopleDetailContent featureId={featureId} />
   }
 
-  const loading = wikiLayer !== null && lookup === null
-  const wiki = lookup?.[featureId] ?? null
+  const loading = wikiLayer !== null && lookup === null && !(place && quick?.[place.id])
+  const wiki = lookup?.[featureId] ?? (place && quick?.[place.id]) ?? null
 
-  if (loading) {
-    return (
-      <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.05] shrink-0">
-          <div className="h-3 w-32 rounded bg-white/[0.06] animate-pulse" />
-          <div className="h-6 w-6 rounded bg-white/[0.04]" />
-        </div>
-        <div className="p-4 sm:p-6 space-y-4">
-          <div className="space-y-2">
-            <div className="h-5 w-48 rounded bg-white/[0.06] animate-pulse" />
-            <div className="h-3 w-24 rounded bg-white/[0.04] animate-pulse" />
-          </div>
-          <div className="h-px bg-white/[0.05]" />
-          <div className="space-y-2">
-            <div className="h-3 w-full rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-full rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-3/4 rounded bg-white/[0.04] animate-pulse" />
-          </div>
-          <div className="h-px bg-white/[0.05]" />
-          <div className="grid grid-cols-2 gap-2">
-            <div className="h-3 w-20 rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-28 rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-24 rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-16 rounded bg-white/[0.04] animate-pulse" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <Loading />
 
   if (!wiki?.extract) {
-    const crOnly = wiki?.crossRef ?? crossRef?.[featureId] ?? null
+    const crOnly =
+      wiki?.crossRef ??
+      crossRef?.[featureId] ??
+      (place?.pid ? crossRef?.[`pleiades:${place.pid}`] : undefined) ??
+      null
     if (crOnly) {
       return (
         <CrossRefDetailContent
           cr={crOnly}
+          name={name}
+          place={place}
           crKey={featureId}
           entityId={featureEntityId}
           onClose={closeFeature}
@@ -508,40 +452,30 @@ function WikiDetailContent({
     // "No record found." for the whole load (load failure resolves the
     // cache to {}, so this can't skeleton forever)
     if (wikiLayer?.startsWith('knowledge-') && !crossRef) {
-      return (
-        <div className="space-y-4 p-6">
-          <div className="h-48 rounded-lg bg-white/[0.04] animate-pulse" />
-          <div className="space-y-2">
-            <div className="h-5 w-48 rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-full rounded bg-white/[0.04] animate-pulse" />
-            <div className="h-3 w-3/4 rounded bg-white/[0.04] animate-pulse" />
-          </div>
-        </div>
-      )
+      return <Loading />
     }
     // no knowledge entry — every dot still deserves a panel: render the
     // minimal record the popup carried (title/kind/dates) + provenance links
-    if (fb?.title) {
+    if (name) {
       return (
         <DetailShell
-          kicker="Site Record"
-          title={fb.title}
-          subtitle={[fb.kind, fb.dates].filter(Boolean).join(' · ')}
+          title={name}
+          subtitle={
+            place ? placeLine(place, name) : [fb?.kind, fb?.dates].filter(Boolean).join(', ')
+          }
+          more={place && <PlaceMore place={place} title={name} />}
+          facts={place && placeFacts(place)}
           onClose={closeFeature}
           links={<RecordSourceLinks lookupKeys={[featureId]} />}
         />
       )
     }
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-slate-500 text-sm">No record found.</p>
-      </div>
-    )
+    return <Nothing onClose={closeFeature}>The atlas has no record of this place.</Nothing>
   }
 
   const s = wiki.structured
   const cr = wiki.crossRef
-  const title = fb?.title ?? cr?.ancientName ?? wiki.wikiTitle ?? 'Unnamed site'
+  const title = name ?? cr?.ancientName ?? wiki.wikiTitle ?? 'Unnamed site'
   const wikipediaUrl = wiki.wikipediaUrl ?? cr?.wikiUrl
   const heroImage =
     wiki.images?.[0] ??
@@ -579,13 +513,13 @@ function WikiDetailContent({
   if (cr?.buildingType) facts.push({ label: 'Type', value: cr.buildingType, source: 'Pleiades' })
   if (cr?.ancientTextMentions)
     facts.push({
-      label: 'Text mentions',
+      label: 'Mentions in ancient texts',
       value: cr.ancientTextMentions.toLocaleString(),
       source: 'Pelagios',
     })
   if (cr?.ancientAuthors?.length)
     facts.push({
-      label: 'Ancient authors',
+      label: 'Named by',
       value: cr.ancientAuthors.join(', '),
       source: 'Pelagios',
     })
@@ -657,63 +591,40 @@ function WikiDetailContent({
     <>
       {/* Relevance warning */}
       {wiki.wrongArticle && (
-        <div className="flex items-start gap-2 p-2.5 rounded bg-red-500/10 border border-red-500/20">
-          <AlertTriangle className="size-3.5 text-red-400 shrink-0 mt-0.5" />
-          <div className="text-[11px] text-red-300 leading-snug">
+        <div className="flex items-start gap-2.5 rounded-lg bg-ivory/5 p-3">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold" />
+          <div className="text-sm leading-snug">
             <strong>Likely wrong article.</strong> {wiki.wrongArticle}. This entry may not refer to
             the historical Roman-era site.
           </div>
         </div>
       )}
       {!wiki.wrongArticle && wiki.romanRelevance != null && wiki.romanRelevance < 0.3 && (
-        <div className="flex items-start gap-2 p-2.5 rounded bg-amber-500/10 border border-amber-500/20">
-          <AlertTriangle className="size-3.5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-[11px] text-amber-300/80 leading-snug">
+        <div className="flex items-start gap-2.5 rounded-lg bg-ivory/5 p-3">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold" />
+          <div className="text-sm leading-snug">
             This article primarily covers the modern period. Roman-era content may be limited or
             absent.
           </div>
         </div>
       )}
 
-      {/* One-line hook — first sentence of the resolved best description */}
-      {hook && <p className="text-sm text-slate-300 leading-relaxed">{hook}</p>}
+      {hook && <p>{hook}</p>}
+      {pleiades && <p>{pleiades}</p>}
+      {narrative && <p className="whitespace-pre-line">{narrative}</p>}
 
-      {/* Narrative context — Pleiades description first if available */}
-      {pleiades && (
-        <div className="text-[13px] text-slate-300 leading-relaxed">
-          {pleiades}
-          <span className="text-[9px] text-slate-600 ml-1">— Pleiades</span>
-        </div>
-      )}
-      {narrative && (
-        <div
-          className={`text-[13px] leading-relaxed whitespace-pre-line ${pleiades ? 'text-slate-500' : 'text-slate-400'}`}
-        >
-          {narrative}
-        </div>
-      )}
-
-      {/* Additional images */}
       {wiki.images && wiki.images.length > 1 && (
-        <div className="space-y-2">
-          <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
-            Images
-          </h3>
-          <div className="grid grid-cols-2 gap-2">
-            {wiki.images.slice(1, 5).map((img, i) => (
-              <div key={i} className="relative">
-                <img
-                  src={img.url}
-                  alt={img.caption}
-                  className="w-full h-20 object-cover rounded"
-                  loading="lazy"
-                />
-                <span className="absolute bottom-0.5 right-1 text-[7px] text-white/30">
-                  {img.license}
-                </span>
-              </div>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          {wiki.images.slice(1, 5).map((img) => (
+            <img
+              key={img.url}
+              src={img.url}
+              alt={img.caption}
+              title={[img.caption, img.license].filter(Boolean).join(', ')}
+              className="h-24 w-full rounded-lg object-cover"
+              loading="lazy"
+            />
+          ))}
         </div>
       )}
     </>
@@ -722,59 +633,38 @@ function WikiDetailContent({
   // slot 6 extra — ancient text citations + Wikipedia resolution metadata
   const sourcesExtra = (
     <>
-      {/* Ancient text sources from Wikidata P1343 */}
       {s?.describedIn && s.describedIn.length > 0 && (
-        <div className="space-y-1.5">
-          <h4 className="text-[9px] uppercase tracking-wider text-slate-600">
-            Ancient Text Citations
-          </h4>
-          {s.describedIn.map((src, i) => (
-            <div key={i} className="text-[11px] text-slate-400">
-              <span className="text-slate-300 italic">{src.title}</span>
-              {src.author && <span className="text-slate-500"> — {src.author}</span>}
-              {src.passage && <span className="text-slate-600 text-[10px]"> ({src.passage})</span>}
-            </div>
-          ))}
+        <div>
+          <h4 className="mb-1 text-ivory-dim">Described in</h4>
+          <ul className="space-y-1 text-ivory-soft">
+            {s.describedIn.map((src) => (
+              <li key={`${src.title}${src.passage}`}>
+                <cite>{src.title}</cite>
+                {src.author && `, ${src.author}`}
+                {src.passage && ` (${src.passage})`}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-
-      {/* Wikipedia metadata */}
-      <div className="space-y-1">
-        <h4 className="text-[9px] uppercase tracking-wider text-slate-600">Wikipedia</h4>
-        <div className="grid grid-cols-2 gap-2 text-[10px]">
-          {wiki.wikidataId && (
-            <>
-              <span className="text-slate-600">Wikidata</span>
-              <span className="text-slate-400">{wiki.wikidataId}</span>
-            </>
-          )}
-          <span className="text-slate-600">Resolved via</span>
-          <span className="text-slate-400">{wiki.resolvedVia}</span>
-          <span className="text-slate-600">Confidence</span>
-          <span className="text-slate-400">{(wiki.confidence * 100).toFixed(0)}%</span>
-          {wiki.romanRelevance != null && (
-            <>
-              <span className="text-slate-600">Roman relevance</span>
-              <span className="text-slate-400">{(wiki.romanRelevance * 100).toFixed(0)}%</span>
-            </>
-          )}
-        </div>
-      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-ivory-soft">
+        <dt className="text-ivory-dim">Article found by</dt>
+        <dd>{wiki.resolvedVia}</dd>
+        <dt className="text-ivory-dim">Certainty of the match</dt>
+        <dd>{(wiki.confidence * 100).toFixed(0)}%</dd>
+        {wiki.romanRelevance != null && (
+          <>
+            <dt className="text-ivory-dim">Of it about Roman times</dt>
+            <dd>{(wiki.romanRelevance * 100).toFixed(0)}%</dd>
+          </>
+        )}
+      </dl>
     </>
   )
 
   return (
     <DetailShell
-      kicker={
-        cr ? 'Historical Record' : wiki.descriptionSource === 'record' ? 'Site Record' : 'Wikipedia'
-      }
-      badge={
-        cr?.sources?.length ? (
-          <SourcesCountBadge count={cr.sources.length} />
-        ) : (
-          <SourceBadge quality={wiki.sourceQuality} />
-        )
-      }
+      badge={!cr?.sources?.length && <SourceBadge quality={wiki.sourceQuality} />}
       onClose={closeFeature}
       hero={
         heroImage
@@ -787,25 +677,20 @@ function WikiDetailContent({
       }
       title={title}
       subtitle={
-        [...new Set([wiki.wikiTitle, cr?.modernName])]
-          .filter((n) => n && n !== title)
-          .join(' · ') || null
+        place
+          ? placeLine(place, title, cr?.province)
+          : [...new Set([fb?.kind ?? cr?.buildingType, wiki.wikiTitle, cr?.modernName])]
+              .filter((n) => n && n !== title)
+              .join(', ') || null
       }
       subtitle2={cr?.greekName ?? null}
-      kind={
-        cr?.buildingType ??
-        (featureLayer === 'cities'
-          ? 'city'
-          : wikiLayer?.startsWith('knowledge-')
-            ? null
-            : featureLayer.replace(/s$/, ''))
-      }
       body={body}
-      facts={facts}
+      more={place && <PlaceMore place={place} title={title} />}
+      facts={place ? [...placeFacts(place), ...facts.filter((f) => !SAID.has(f.label))] : facts}
       sources={{ chips: cr?.sources, extra: sourcesExtra }}
       links={
         <>
-          {wikipediaUrl && <DetailLink href={wikipediaUrl} label="Wikipedia" book />}
+          {wikipediaUrl && <DetailLink href={wikipediaUrl} label="Wikipedia" />}
           {wiki.wikidataUrl && <DetailLink href={wiki.wikidataUrl} label="Wikidata" />}
           {/* per-record provenance links (vici.org page, Pleiades place, ...) */}
           <RecordSourceLinks
@@ -819,87 +704,18 @@ function WikiDetailContent({
   )
 }
 
-/** What the popup said: the panel keeps its name, and shows this much even
- *  where no knowledge entry exists. */
-function cardOf(btn: HTMLElement): FeatureFallback {
-  const say = (part: string) =>
-    btn.closest('.leaflet-popup-content')?.querySelector(`.map-tooltip-${part}`)?.textContent ??
-    undefined
-  return {
-    title: say('title'),
-    kind: say('sub'),
-    dates: say('detail')
-      ?.match(/(from )?\d+ (BC|AD)[^·]*/)?.[0]
-      .trim(),
-  }
-}
-
-/** Global click delegate for "Read more" buttons in map popups.
- *  Uses capture phase so the event fires before Leaflet's stopPropagation
- *  on the popup pane can swallow it during the bubble phase. */
-function useReadMoreDelegate() {
-  const openFeature = useFeatureDetailStore((s) => s.openFeature)
-
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      const btn = (e.target as HTMLElement).closest('.map-tooltip-readmore') as HTMLElement | null
-      if (!btn) return
-      const id = btn.dataset.wikiId
-      const layer = btn.dataset.wikiLayer
-      if (id && layer) openFeature(id, layer, btn.dataset.entityId, cardOf(btn))
-    }
-    document.addEventListener('click', handleClick, true)
-    return () => document.removeEventListener('click', handleClick, true)
-  }, [openFeature])
-}
-
 export function WikiDetailPanel() {
-  useReadMoreDelegate()
-
   const featureId = useFeatureDetailStore((s) => s.featureId)
   const featureLayer = useFeatureDetailStore((s) => s.featureLayer)
   const featureEntityId = useFeatureDetailStore((s) => s.featureEntityId)
-  const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
-  const isMobile = useUIStore((s) => s.isMobile)
-
   if (!featureId || !featureLayer) return null
-
-  if (isMobile) {
-    return (
-      <Drawer
-        open={!!featureId}
-        onOpenChange={(open) => {
-          if (!open) closeFeature()
-        }}
-      >
-        {/* h-[80vh], NOT max-h + a second scroller: every content variant is a
-            DetailShell carrying its own overflow-y-auto. Nesting two scrollers
-            broke touch scrolling entirely — the inner one claimed the gesture,
-            had nothing to scroll, and its overscroll-contain stopped the
-            chain to the outer one. One fixed-height wrapper, one scroller. */}
-        <DrawerContent className="bg-[#0c0c10] border-white/[0.05] h-[80vh] flex flex-col">
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>Wikipedia Detail</DrawerTitle>
-          </DrawerHeader>
-          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <WikiDetailContent
-              featureId={featureId}
-              featureLayer={featureLayer}
-              featureEntityId={featureEntityId}
-            />
-          </div>
-        </DrawerContent>
-      </Drawer>
-    )
-  }
-
   return (
-    <aside className="w-[340px] h-full shrink-0 border-l border-white/[0.05] bg-[#0c0c10] overflow-hidden flex flex-col">
-      <WikiDetailContent
-        featureId={featureId}
-        featureLayer={featureLayer}
-        featureEntityId={featureEntityId}
-      />
-    </aside>
+    <WikiDetailContent
+      // a new record begins at its top
+      key={featureId}
+      featureId={featureId}
+      featureLayer={featureLayer}
+      featureEntityId={featureEntityId}
+    />
   )
 }

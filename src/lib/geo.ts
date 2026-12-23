@@ -25,3 +25,13 @@ export function formatYear(year: number): string {
   }
   return `${year} AD`
 }
+
+/** The distance between two places, near enough for a walk or a ride. */
+export function kmBetween(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number },
+): number {
+  const rad = Math.PI / 180
+  const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad)
+  return 6371 * Math.hypot(x, (b.lat - a.lat) * rad)
+}

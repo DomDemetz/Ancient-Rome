@@ -1,20 +1,162 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { TopBar } from './TopBar'
+import { Layers, Share2, Check } from 'lucide-react'
 import { DetailPanel } from '@/features/detail/DetailPanel'
+import { useReadMoreDelegate } from '@/features/detail/useReadMoreDelegate'
 import { WikiDetailPanel } from '@/features/detail/WikiDetailPanel'
 import { useURLSync } from '@/app/useURLSync'
 import { useMobileDetect } from '@/app/useMobileDetect'
 import { MapView } from '@/features/map/MapView'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
+import { LayersPanel } from '@/features/layers/LayersPanel'
+import { SearchBar } from '@/features/search/SearchBar'
+import { Mark } from '@/features/shell/Mark'
+import { PAGE_WIDTH, SHEET_PEEK, usePage } from '@/features/shell/room'
+import { Sheet } from '@/features/shell/Sheet'
+import { StartPage } from '@/features/shell/StartPage'
+import { useShareLink } from '@/features/shell/useShareLink'
+import { StoriesPage } from '@/features/stories/StoriesPage'
+import { StoryModeContext } from '@/features/stories/storyMode'
+import { StoryHead, StoryNav, StoryText } from '@/features/stories/StoryPanel'
 import { useStoryMode } from '@/features/stories/useStoryMode'
-import { StoryPanel } from '@/features/stories/StoryPanel'
+import { TimelinePlayer } from '@/features/timeline/TimelinePlayer'
 import { stories } from '@/data'
 import { useUIStore } from '@/stores/useUIStore'
+
+/** The sign that leads back to the start, and the search. */
+function TopRow({ floating }: { floating?: boolean }) {
+  const setPage = useUIStore((s) => s.setPage)
+  return (
+    <div className="flex h-[4.5rem] shrink-0 items-center gap-2 px-3">
+      <button
+        onClick={() => setPage('start')}
+        aria-label="Atlas of Ancient Rome: to the start"
+        title="To the start"
+        className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-gold transition-colors hover:text-ivory ${
+          floating ? 'bg-porphyry shadow-lift' : 'bg-porphyry-soft'
+        }`}
+      >
+        <Mark className="size-6" />
+      </button>
+      <SearchBar floating={floating} className="min-w-0 flex-1" />
+    </div>
+  )
+}
+
+function Desktop() {
+  const page = usePage()
+  return (
+    <div className="flex h-dvh flex-col">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <ErrorBoundary>
+          <MapView />
+        </ErrorBoundary>
+
+        {page === 'start' && <StartPage />}
+        {page === null && (
+          <div className="absolute top-0 left-0 z-[1005]" style={{ width: PAGE_WIDTH }}>
+            <TopRow floating />
+          </div>
+        )}
+        {page !== null && page !== 'start' && (
+          <aside
+            className="absolute inset-y-0 left-0 z-[1005] flex flex-col bg-porphyry shadow-lift"
+            style={{ width: PAGE_WIDTH }}
+          >
+            {page === 'story' ? (
+              <div data-story className="flex min-h-0 flex-1 flex-col">
+                <StoryHead />
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <StoryText />
+                </div>
+                <StoryNav />
+              </div>
+            ) : (
+              <>
+                <TopRow />
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                  {page === 'stories' && <StoriesPage />}
+                  {page === 'record' && <WikiDetailPanel />}
+                  {page === 'entity' && <DetailPanel />}
+                </div>
+              </>
+            )}
+          </aside>
+        )}
+      </div>
+      <TimelinePlayer />
+    </div>
+  )
+}
+
+function Phone() {
+  const page = usePage()
+  const layersOpen = useUIStore((s) => s.layersPanelOpen)
+  const setLayersOpen = useUIStore((s) => s.setLayersPanelOpen)
+  const { copied, share } = useShareLink()
+  const inStory = page === 'story' && !layersOpen
+
+  return (
+    <div className="relative h-dvh overflow-hidden">
+      <div className="absolute inset-x-0 top-0" style={{ bottom: SHEET_PEEK - 16 }}>
+        <ErrorBoundary>
+          <MapView />
+        </ErrorBoundary>
+      </div>
+
+      {!inStory && (
+        <div
+          // over the sheet, or the list of the search would end behind it
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1060] *:first:pointer-events-auto"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        >
+          <TopRow floating />
+          <div className="flex flex-col items-end gap-2 px-3">
+            <button
+              onClick={() => setLayersOpen(!layersOpen)}
+              aria-label="Layers"
+              aria-pressed={layersOpen}
+              className="pointer-events-auto flex size-12 items-center justify-center rounded-xl bg-porphyry text-ivory shadow-lift aria-pressed:bg-gold aria-pressed:text-porphyry-deep"
+            >
+              <Layers className="size-5" />
+            </button>
+            <button
+              onClick={share}
+              aria-label={copied ? 'Link copied' : 'Copy a link to this view'}
+              className="pointer-events-auto flex size-12 items-center justify-center rounded-xl bg-porphyry text-ivory shadow-lift"
+            >
+              {copied ? <Check className="size-5 text-gold" /> : <Share2 className="size-5" />}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Sheet
+        head={inStory ? <StoryHead /> : <TimelinePlayer compact />}
+        foot={inStory && <StoryNav />}
+      >
+        {layersOpen ? (
+          <LayersPanel />
+        ) : (
+          (page === 'start' && <StartPage />) ||
+          (page === 'stories' && <StoriesPage />) ||
+          (page === 'story' && (
+            <div data-story>
+              <StoryText />
+            </div>
+          )) ||
+          (page === 'record' && <WikiDetailPanel />) ||
+          (page === 'entity' && <DetailPanel />)
+        )}
+      </Sheet>
+    </div>
+  )
+}
 
 export function InvestigationBoard() {
   useURLSync()
   useMobileDetect()
+  useReadMoreDelegate()
 
   const storyMode = useStoryMode()
   const isMobile = useUIStore((s) => s.isMobile)
@@ -29,32 +171,5 @@ export function InvestigationBoard() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
-    <div className="flex flex-col h-dvh">
-      <TopBar storyMode={storyMode} />
-
-      {/* a story stands beside the map, on a phone below it */}
-      <div className={`flex flex-1 overflow-hidden ${isMobile ? 'flex-col-reverse' : ''}`}>
-        {storyMode.activeStory && (
-          <StoryPanel
-            story={storyMode.activeStory}
-            stepIndex={storyMode.stepIndex}
-            onStep={storyMode.goTo}
-            onStart={storyMode.enter}
-            onExit={storyMode.exit}
-          />
-        )}
-        <div className="flex-1 overflow-hidden relative">
-          <ErrorBoundary>
-            <MapView />
-          </ErrorBoundary>
-        </div>
-
-        {/* Detail panels — shown when an entity is selected; self-hide when
-            nothing is selected. */}
-        <DetailPanel />
-        <WikiDetailPanel />
-      </div>
-    </div>
-  )
+  return <StoryModeContext value={storyMode}>{isMobile ? <Phone /> : <Desktop />}</StoryModeContext>
 }

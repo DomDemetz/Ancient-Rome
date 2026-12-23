@@ -28,12 +28,12 @@ export function ScaleLegend() {
 
   return (
     <div
-      className="bg-[#0a0a0c]/85 backdrop-blur-md border border-white/[0.08] rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] px-3 py-2 text-[10px] text-slate-300 tabular-nums pointer-events-auto"
+      className="pointer-events-auto rounded-xl bg-porphyry px-4 py-3 text-[13px] text-ivory-soft tabular-nums shadow-lift"
       title="1 Roman mile = 1,000 paces = 5,000 Roman feet ≈ 1.48 km. Distances are true at the centre of the view: the map stretches toward the north."
     >
       {(showScaleBar || showGraticule) && (
-        <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
-          {showScaleBar ? 'Scale' : 'Grid'} <span className="font-normal">at map centre</span>
+        <div className="mb-1.5 text-ivory-dim">
+          {showScaleBar ? 'Scale' : 'Grid'} in the middle of the map
         </div>
       )}
       {showScaleBar && (
@@ -41,7 +41,7 @@ export function ScaleLegend() {
           {scaleRows(view.lat, view.zoom, MAX_BAR_PX).map((r) => (
             <div key={r.label} className="flex items-center gap-2">
               <span
-                className="h-1.5 border-x border-b border-slate-300/80 shrink-0"
+                className="h-1.5 border-x border-b border-ivory-soft shrink-0"
                 style={{ width: r.px }}
               />
               <span className="whitespace-nowrap">{r.label}</span>
@@ -50,25 +50,21 @@ export function ScaleLegend() {
         </div>
       )}
       {showGraticule && (
-        <div className={showScaleBar ? 'mt-1.5 pt-1.5 border-t border-white/[0.06]' : ''}>
+        <div className={showScaleBar ? 'mt-2 border-t border-line pt-2' : ''}>
           <div>
-            Grid lines every <span className="text-amber-50">{formatArc(step)}</span>
+            Grid lines every <span className="text-ivory">{formatArc(step)}</span>
           </div>
-          <div className="text-slate-400">
-            {formatDistance(cell.ns)} north–south · {formatDistance(cell.ew)} east–west
+          <div className="text-ivory-dim">
+            {formatDistance(cell.ns)} north to south, {formatDistance(cell.ew)} east to west
           </div>
         </div>
       )}
       {rulerActive && (
-        <div
-          className={
-            showScaleBar || showGraticule ? 'mt-1.5 pt-1.5 border-t border-white/[0.06]' : ''
-          }
-        >
-          <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-amber-500/70">
+        <div className={showScaleBar || showGraticule ? 'mt-2 border-t border-line pt-2' : ''}>
+          <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-ivory0/70">
             Ruler
           </div>
-          <div className="text-slate-400">Click two points for the straight-line distance</div>
+          <div className="text-ivory-dim">Click two points for the straight-line distance</div>
         </div>
       )}
     </div>

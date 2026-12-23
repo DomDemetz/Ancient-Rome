@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import type { PlaceNode } from '@/data/places'
+import { goTo, loadSiteSearch, siteItem, type SearchItem } from '@/features/search/searchItems'
+import { Section } from './DetailShell'
+import { kmBetween } from '@/lib/geo'
+import { formatKm } from './place'
+
+const WITHIN_KM = 20
+const FIRST = 5
+
+interface Sight {
+  item: SearchItem
+  km: number
+  picture: string
+}
+
+/** What stands around a place, the nearest with a picture first. Only what the
+ *  atlas can say something about: a bare dot is no recommendation. */
+async function sightsAround(place: PlaceNode): Promise<Sight[]> {
+  const [rows, known] = await Promise.all([
+    loadSiteSearch(),
+    import('@/data/registry/sights.json').then((m) => m.default as Record<string, string>),
+  ])
+  const seen = new Set<string>()
+  return rows
+    .filter((r) => r.k in known)
+    .map((r) => ({
+      item: siteItem(r),
+      km: kmBetween(place, { lat: r.la, lng: r.lo }),
+      picture: known[r.k]!,
+    }))
+    .filter(({ item, km }) => km <= WITHIN_KM && item.detail !== place.id)
+    .sort((a, b) => Number(!a.picture) - Number(!b.picture) || a.km - b.km)
+    .filter(({ item }) => !seen.has(item.name) && seen.add(item.name))
+}
+
+export function Nearby({ place }: { place: PlaceNode }) {
+  const [found, setFound] = useState<{ of: string; sights: Sight[] } | null>(null)
+  const [all, setAll] = useState(false)
+  useEffect(() => {
+    let gone = false
+    sightsAround(place).then(
+      (sights) => !gone && setFound({ of: place.id, sights }),
+      () => {}, // offline: the page stands without it
+    )
+    return () => {
+      gone = true
+    }
+  }, [place])
+
+  const sights = found?.of === place.id ? found.sights : []
+  if (sights.length === 0) return null
+  return (
+    <Section title="To see nearby">
+      <ul className="-mx-2">
+        {sights.slice(0, all ? 60 : FIRST).map(({ item, km, picture }) => (
+          <li key={item.id}>
+            <button
+              onClick={() => goTo(item)}
+              className="flex w-full items-center gap-3.5 rounded-lg p-2 text-left transition-colors hover:bg-ivory/5"
+            >
+              {picture ? (
+                <img
+                  src={picture}
+                  alt=""
+                  loading="lazy"
+                  className="h-14 w-18 shrink-0 rounded-md bg-porphyry-soft object-cover"
+                />
+              ) : (
+                <span className="flex h-14 w-18 shrink-0 items-center justify-center rounded-md bg-porphyry-soft">
+                  <span className="size-3 rounded-full" style={{ backgroundColor: item.color }} />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="line-clamp-2 text-[15px] leading-snug text-ivory">
+                  {item.name}
+                </span>
+                <span className="block text-sm text-ivory-dim">
+                  {item.category}, {formatKm(km)}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!all && sights.length > FIRST && (
+        <button
+          onClick={() => setAll(true)}
+          className="mt-2 h-11 w-full rounded-xl bg-porphyry-soft text-[15px] text-ivory transition-colors hover:bg-ivory/20"
+        >
+          Show {Math.min(60, sights.length) - FIRST} more
+        </button>
+      )}
+    </Section>
+  )
+}

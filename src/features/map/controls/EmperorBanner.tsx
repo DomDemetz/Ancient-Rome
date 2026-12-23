@@ -4,7 +4,11 @@ import { rulersOf } from '@/data/emperors'
 import { commonName } from '@/data/emperors/names'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useUIStore } from '@/stores/useUIStore'
+import { dynastyLabel } from '@/features/detail/dynasty'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { formatYear } from '@/lib/geo'
+import { cn } from '@/lib/utils'
+import { middleOffset, usePage } from '@/features/shell/room'
 
 interface EmperorBannerProps {
   emperors: Emperor[]
@@ -33,56 +37,59 @@ const DYNASTY_COLORS: Record<string, string> = {
   Palaiologan: '#7c3aed',
 }
 
-/** "Justinian I / JUSTINIAN" read as a stutter, so say what the subtitle IS;
- *  but a crisis, a tetrarchy or a year with five emperors is no dynasty. */
-const dynastyLabel = (d: string) => (/Crisis|Tetrarchy|Year of|Final/.test(d) ? d : `${d} dynasty`)
-
 export function EmperorBanner({ emperors }: EmperorBannerProps) {
   const currentYear = useTimelineStore((s) => s.currentYear)
   const isMobile = useUIStore((s) => s.isMobile)
   const rulers = useMemo(() => rulersOf(emperors, currentYear), [emperors, currentYear])
+  usePage() // moves over when a page opens or closes
+  useUIStore((s) => s.layersPanelOpen)
+  const openFeature = useFeatureDetailStore((s) => s.openFeature)
   if (rulers.length === 0) return null
   const pair = rulers.length > 1
 
+  // in the middle of the part of the map that can be seen
+  const [aside] = middleOffset()
   return (
     <div
-      className={`absolute z-[1000] pointer-events-none ${
-        isMobile ? 'top-8 left-2' : 'top-3 left-1/2 -translate-x-1/2'
-      }`}
+      className={cn(
+        'pointer-events-none absolute z-[1000]',
+        isMobile ? 'top-20 left-3' : 'top-3 -translate-x-1/2',
+      )}
+      style={isMobile ? undefined : { left: `calc(50% + ${aside}px)` }}
     >
       <div
-        className={`bg-[#0a0a0c]/85 backdrop-blur-md border border-white/[0.12] rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] flex ${
-          isMobile ? 'flex-col gap-1 px-3 py-1.5' : 'gap-6 px-5 py-2'
-        }`}
+        className={cn(
+          'flex rounded-xl bg-porphyry shadow-lift',
+          isMobile ? 'flex-col gap-1 px-3 py-2' : 'gap-7 px-5 py-2.5',
+        )}
       >
         {rulers.map((e) => (
-          <div key={e.id} className="flex items-center gap-2.5">
-            <div
-              className={`w-1.5 rounded-full shrink-0 ${isMobile && pair ? 'h-5' : 'h-8'}`}
-              style={{ backgroundColor: DYNASTY_COLORS[e.dynasty ?? ''] ?? '#9ca3af' }}
+          <button
+            key={e.id}
+            onClick={() => openFeature(e.id, 'emperors')}
+            className="pointer-events-auto flex items-center gap-3 text-left"
+          >
+            <span
+              className={cn('w-1 shrink-0 rounded-full', isMobile ? 'h-5' : 'h-9')}
+              style={{
+                backgroundColor: DYNASTY_COLORS[e.dynasty ?? ''] ?? 'var(--color-ivory-dim)',
+              }}
             />
-            <div className="flex flex-col min-w-0 whitespace-nowrap">
-              <span className="text-sm font-semibold font-serif italic text-white/90 truncate max-w-[210px] sm:max-w-none">
+            <span className="min-w-0 whitespace-nowrap">
+              <span className="block max-w-52 truncate font-stone text-lg leading-tight text-ivory sm:max-w-none">
                 {commonName(e)}
-                {!isMobile && !pair && commonName(e) !== e.name && (
-                  <span className="ml-2 text-[11px] font-normal text-slate-400">{e.name}</span>
-                )}
                 {pair && isMobile && (
-                  <span className="text-[10px] not-italic font-sans font-normal text-slate-400">
-                    {e.half === 'west' ? ' · West' : ' · East'}
-                  </span>
+                  <span className="ml-1.5 font-sans text-sm text-ivory-dim">in the {e.half}</span>
                 )}
               </span>
               {!isMobile && (
-                <span className="text-[9px] uppercase tracking-[0.1em] text-slate-500">
-                  {pair
-                    ? `${e.half === 'west' ? 'West' : 'East'} · `
-                    : e.dynasty && `${dynastyLabel(e.dynasty)} · `}
-                  {formatYear(e.reignStart)} &ndash; {formatYear(e.reignEnd)}
+                <span className="block text-[13px] text-ivory-dim">
+                  {pair ? `In the ${e.half}, ` : e.dynasty && `${dynastyLabel(e.dynasty)}, `}
+                  {formatYear(e.reignStart)} to {formatYear(e.reignEnd)}
                 </span>
               )}
-            </div>
-          </div>
+            </span>
+          </button>
         ))}
       </div>
     </div>

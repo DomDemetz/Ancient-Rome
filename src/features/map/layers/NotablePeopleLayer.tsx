@@ -21,7 +21,7 @@ function buildTooltipHtml(p: NotablePerson): string {
   if (p.domain) details.push(p.domain)
   return buildPopup({
     title: p.name,
-    sub: sub.join(' · '),
+    sub: sub.join(', '),
     details,
     readMore: { id: p.wikidataId, layer: 'people', entityId: p.wikidataId, label: 'Read more' },
   })

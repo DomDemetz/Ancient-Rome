@@ -60,7 +60,7 @@ export function EpigraphyLayer({ data }: EpigraphyLayerProps) {
               dangerouslySetInnerHTML={{
                 __html: buildPopup({
                   title: p.n || 'Unnamed find spot',
-                  sub: ['Inscriptions', p.m].filter(Boolean).join(' · '),
+                  sub: ['Inscriptions', p.m].filter(Boolean).join(', '),
                   details: [
                     `${around.n.toLocaleString('en')} dated around ${formatYear(around.from)} to ${formatYear(around.from + 50)}`,
                     `${p.c.toLocaleString('en')} recorded in all`,

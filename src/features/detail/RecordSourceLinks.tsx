@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { DetailLink } from './DetailShell'
 import { isByHand, linkFor } from './recordLink'
 
 /**
@@ -57,22 +57,12 @@ export function RecordSourceLinks({
   }, [JSON.stringify(lookupKeys), JSON.stringify(skipUrls)])
 
   if (byHand)
-    return (
-      <span className="text-[11px] text-stone-400">Our own list. The place is approximate.</span>
-    )
+    return <span className="text-sm text-ivory-dim">Our own list. The place is approximate.</span>
   if (!links.length) return null
   return (
     <>
       {links.map((l) => (
-        <a
-          key={l.url}
-          href={l.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] text-amber-400 hover:text-amber-300"
-        >
-          <ExternalLink className="size-3" /> {l.label}
-        </a>
+        <DetailLink key={l.url} href={l.url} label={l.label} />
       ))}
     </>
   )

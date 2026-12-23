@@ -70,8 +70,8 @@ function sitePopupHtml(site: TradeNode): string {
   const role = TRADE_ROLE_LABELS[site.siteType] ?? 'Trade site'
   return buildPopup({
     title: site.name,
-    sub: [site.modern, site.province].filter(Boolean).join(' · '),
-    details: [`${role} · ORBIS network`],
+    sub: [site.modern, site.province].filter(Boolean).join(', '),
+    details: [`${role}, ORBIS network`],
   })
 }
 

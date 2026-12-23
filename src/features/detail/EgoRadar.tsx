@@ -82,8 +82,7 @@ export function EgoRadar({ entityId, connections }: EgoRadarProps) {
   })
 
   return (
-    <div className="space-y-1">
-      <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Connections</p>
+    <div>
       <div className="flex justify-center">
         {/* 32px side margins: the left/right axis labels center ~11px from
             the edge and were clipping to 'ultural' / 'ilitary' */}
@@ -96,7 +95,7 @@ export function EgoRadar({ entityId, connections }: EgoRadarProps) {
               cy={CENTER}
               r={((i + 1) / GRID_CIRCLES) * MAX_RADIUS}
               fill="none"
-              stroke="rgba(255,255,255,0.06)"
+              stroke="var(--color-line)"
               strokeWidth="1"
               opacity="0.5"
             />
@@ -110,7 +109,7 @@ export function EgoRadar({ entityId, connections }: EgoRadarProps) {
               y1={CENTER}
               x2={CENTER + MAX_RADIUS * Math.cos(angle)}
               y2={CENTER + MAX_RADIUS * Math.sin(angle)}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="var(--color-line)"
               strokeWidth="1"
               opacity="0.5"
             />
@@ -120,9 +119,9 @@ export function EgoRadar({ entityId, connections }: EgoRadarProps) {
           {maxCount > 0 && (
             <polygon
               points={polygonPoints}
-              fill="#f59e0b"
+              fill="var(--color-gold)"
               fillOpacity="0.15"
-              stroke="#f59e0b"
+              stroke="var(--color-gold)"
               strokeWidth="1.5"
               strokeOpacity="0.6"
             />

@@ -4,6 +4,8 @@ import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
 import { useMapLayerStore, ALL_LAYER_KEYS } from '@/stores/useMapLayerStore'
 import { useUIStore } from '@/stores/useUIStore'
+import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
+import { PAGE_WIDTH, SHEET_HALF } from '@/features/shell/room'
 import type { Story } from '@/types'
 import { frame } from './frame'
 
@@ -68,8 +70,8 @@ export function useStoryMode() {
       const phoneZoom = step.phoneZoom ?? (zoom > 5 && zoom < 12 ? zoom - 1 : zoom)
       const at = { lat, lng, zoom: isMobile ? phoneZoom : zoom }
       // the room the map has beside the text, or above it
-      const width = window.innerWidth - (isMobile ? 0 : 380)
-      const height = isMobile ? window.innerHeight * 0.54 - 44 : window.innerHeight - 116
+      const width = window.innerWidth - (isMobile ? 0 : PAGE_WIDTH)
+      const height = window.innerHeight * (isMobile ? 1 - SHEET_HALF : 1) - (isMobile ? 0 : 104)
       const v = frame(at, step.marks, width, height)
       useMapNavStore.getState().flyTo(v.lat, v.lng, v.zoom)
     }
@@ -77,10 +79,11 @@ export function useStoryMode() {
     useUIStore.getState().setStoryMarks(step.marks, step.dots)
     // a record opened in the last step has nothing to do with this one
     useSelectionStore.getState().select(null)
+    useFeatureDetailStore.getState().closeFeature()
   }, [])
 
   const enter = useCallback(
-    (story: Story) => {
+    (story: Story, step = 0) => {
       // from one story straight into the next: the first view is the one to return to
       if (!before.current) {
         const layers = useMapLayerStore.getState()
@@ -101,7 +104,7 @@ export function useStoryMode() {
       // place, and the map can make room.
       useUIStore.getState().setActiveStoryId(story.id)
       useUIStore.getState().setLayersPanelOpen(false)
-      show(story, 0, true)
+      show(story, step, true)
     },
     [show],
   )

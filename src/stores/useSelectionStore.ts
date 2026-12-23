@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { useFeatureDetailStore } from './useFeatureDetailStore'
+import { useUIStore } from './useUIStore'
 
 const MAX_BREADCRUMBS = 50
 
@@ -34,6 +35,7 @@ export const useSelectionStore = create<SelectionState & SelectionActions>((set)
     // only reference each other inside action functions, not at init.
     if (id !== null) {
       useFeatureDetailStore.getState().closeFeature()
+      useUIStore.getState().makeRoomForRecord()
     }
     set((state) => {
       const newBreadcrumbs =
