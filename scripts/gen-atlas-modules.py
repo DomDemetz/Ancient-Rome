@@ -136,6 +136,8 @@ export interface AtlasEntity {{
   /** attestation window — only when a source attests it */
   s?: number
   e?: number
+  /** true spot unknown: within so many km of la/lo (layers/approximate.ts) */
+  w?: number
   /** 1 knowledge-bearing · 2 named · 3 unnamed texture */
   t: 1 | 2 | 3
   /** provenance codes — see SOURCE_LABELS in AtlasLayer */

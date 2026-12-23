@@ -30,6 +30,8 @@ export interface PlaceNode {
   orbis?: { id: string; type: string }
   /** nearest major city: [name, km, compass] — "42 km NE of Londinium" */
   near?: [string, number, string]
+  /** true spot unknown: within so many km of lat/lng (layers/approximate.ts) */
+  within?: number
   /** absorbed narrative-graph entity (the curated connections graph) */
   entity?: string
   entityConnections?: number

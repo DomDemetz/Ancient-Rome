@@ -531,39 +531,6 @@ async function main() {
   }
   console.log(`Aqueducts: ${aqueducts.length}`)
 
-  // 9. Presses
-  const presses = await loadJson<
-    Array<{
-      id: string
-      name: string
-      lat: number
-      lng: number
-      pressType?: string
-      startYear?: number
-      endYear?: number
-      description?: string
-      source?: string
-    }>
-  >('src/data/presses/presses.json')
-
-  for (const p of presses) {
-    entities.push({
-      id: `press:${p.id}`,
-      type: 'press',
-      subtype: p.pressType,
-      name: p.name,
-      lat: p.lat,
-      lng: p.lng,
-      startYear: p.startYear,
-      endYear: p.endYear,
-      source: p.source ?? 'compiled',
-      props: {
-        ...(p.description && { description: p.description }),
-      },
-    })
-  }
-  console.log(`Presses: ${presses.length}`)
-
   // 10. New Pleiades entities (from downloaded dump)
   try {
     const pleiadesNew = await loadJson<
@@ -744,7 +711,6 @@ async function main() {
     'shipwreck',
     'mine',
     'aqueduct',
-    'press',
     'port',
   ]
   const chunkDir = 'src/data/unified'

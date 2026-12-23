@@ -45,12 +45,6 @@ ENTITY_CONFIGS = {
         "wikidata_type": "Q852190",  # shipwreck
         "name_key": "name",
     },
-    "presses": {
-        "file": "press.json",
-        "cr_prefix": "press",
-        "wikidata_type": None,
-        "name_key": "name",
-    },
 }
 
 def haversine(lat1, lng1, lat2, lng2):

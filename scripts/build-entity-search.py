@@ -76,7 +76,7 @@ def main():
     rows = []
     aliases_added = 0
     for e in table:
-        if not e.get("name") or e.get("lat") is None:
+        if not e.get("name") or e.get("lat") is None or e.get("within") == 0:
             continue
         # settlements are indexed at runtime from the already-loaded places
         # layer (zero shipped bytes; post-merge, so already deduplicated) —
@@ -101,6 +101,8 @@ def main():
             "la": round(e["lat"], 4),
             "lo": round(e["lng"], 4),
         }
+        if e.get("within"):
+            row["w"] = e["within"]
         if e.get("subtype"):
             row["st"] = e["subtype"]
         if e.get("attestedFrom") is not None:

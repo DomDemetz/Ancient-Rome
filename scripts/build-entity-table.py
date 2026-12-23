@@ -22,6 +22,7 @@ from pathlib import Path
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
+from vici_kinds import FINER, SUBTYPE, industry_kind, load_categories
 
 
 DATA = Path(__file__).resolve().parent.parent / "src" / "data"
@@ -99,12 +100,17 @@ def main():
     # wikidata identity references, so dare/pid union unconditionally
     vici_cw = json.load(open(DATA / "registry" / "crosswalk-vici.json"))
     vici_index = json.load(open(DATA / "vici" / "chunks.json"))
+    vici_cat = load_categories()
+    mined = json.load(open(DATA / "registry" / "vici-other-kinds.json"))
     for info in vici_index.values():
         for x in json.load(open(DATA / "vici" / info["file"])):
             key = f"vici:{x['id']}"
             if key in sources:
                 continue
             kind = x.get("siteType") or "other"
+            if vici_cat.get(x["id"]) == "industry":
+                kind, st = industry_kind(x.get("name"), x.get("description"))
+                x = {**x, "subtype": st}
             cw = vici_cw.get(x["id"]) or {}
             if cw.get("qid"):
                 x = {**x, "qid": cw["qid"]}
@@ -307,6 +313,7 @@ def main():
         name_src = None
         coords = None
         coords_src = None
+        within = None
         qid = None
         for k in keys:
             r = sources[k]["rec"]
@@ -314,6 +321,7 @@ def main():
                 name, name_src = r["name"], k
             if coords is None and r.get("lat") is not None:
                 coords, coords_src = [r["lat"], r["lng"]], k
+                within = r.get("within")  # see place-grid-squares.py
             qid = qid or r.get("qid")
         # a rel=same merge means the "settlement" node was really this
         # structure all along (DARE typed it villa/temple; places ingest
@@ -321,6 +329,12 @@ def main():
         kinds = [sources[k]["kind"] for k in keys]
         kind = (next((kk for kk in kinds if kk not in ("settlement", "other")), None)
                 or next((kk for kk in kinds if kk != "other"), kinds[0]))
+        # where vici alone vouches for the kind, vici's own category is finer
+        said = [k for k in keys if sources[k]["kind"] == kind]
+        category = None
+        if all(k.startswith("vici:") for k in said) and said[0][5:] not in mined:
+            category = (kind, vici_cat.get(said[0][5:]))
+            kind = FINER.get(category, kind)
         ent = {
             "id": keys[0],
             "kind": kind,
@@ -331,8 +345,11 @@ def main():
             "sources": keys,
             "provenance": {"name": name_src, "coords": coords_src},
         }
+        if within is not None:
+            ent["within"] = within
         # subtype for buildings/unified
         st = rec.get("buildingType") or rec.get("subtype")
+        st = st or SUBTYPE.get(category)
         if st:
             ent["subtype"] = st
         # attestation window: widest across sources — but vici stamps

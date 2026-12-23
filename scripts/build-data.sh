@@ -13,6 +13,7 @@ echo "════════════════════════�
 echo "  STEP 1 · Build canonical place nodes"
 echo "══════════════════════════════════════════"
 python3 scripts/build-entities.py
+python3 scripts/place-grid-squares.py places
 echo ""
 
 echo "══════════════════════════════════════════"
@@ -31,9 +32,9 @@ python3 scripts/attach-nodes-to-unified.py
 echo ""
 
 echo "══════════════════════════════════════════"
-echo "  STEP 1c2 · Era-bucket the empires monolith"
+echo "  STEP 1c2 · Pack territories and empires for the browser"
 echo "══════════════════════════════════════════"
-python3 scripts/chunk-empires.py
+npx tsx scripts/pack-shapes.ts
 python3 scripts/slim-itinere.py
 echo ""
 
@@ -103,6 +104,7 @@ echo "════════════════════════�
 # MonumentLabels reads entity-search.json (stale dates kept labeling
 # 100 AD Rome with Villa Maxentii after the chunks were fixed, 2026-07-10)
 python3 scripts/build-entity-table.py
+python3 scripts/place-grid-squares.py entities
 python3 scripts/build-entity-search.py
 python3 scripts/build-knowledge.py
 # the runtime atlas (one renderer's data) derives from table + knowledge,

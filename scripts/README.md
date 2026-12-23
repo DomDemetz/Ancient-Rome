@@ -15,7 +15,7 @@ place it by family; when a one-shot patch has been applied and committed,
    `enforce-qid-tombstones.py` → `floor-estimated-dates.py` →
    `floor-era-named-dates.py` → `apply-event-caps.py` →
    `attach-nodes-to-unified.py`
-3. `chunk-empires.py`, `slim-itinere.py`, `integrate-orbis-nodes.py`
+3. `pack-shapes.ts` (territories and empires as TopoJSON), `slim-itinere.py`, `integrate-orbis-nodes.py`
 4. **Derived stores** (STEP 2b): `build-entity-table.py` →
    `build-entity-search.py` → `build-knowledge.py` → `build-manifest.py`.
    The entity table/search manifest MUST rebuild after any upstream date or
@@ -25,6 +25,28 @@ place it by family; when a one-shot patch has been applied and committed,
 Validation: `npm run validate` (schemas) and `npm run validate:entities`
 (ratchet vs `validation-baseline.json` + `validate-golden.py`). The ratchet
 only ever goes DOWN: fix at the pipeline, or justify the reset in the commit.
+
+## The ground (`public/ground/`, rebuilt by hand)
+
+Sea, lakes, rivers and relief are the project's own map tiles; nothing comes
+from a tile service. Rebuild only when a source or the look changes:
+
+1. `fetch-ground-sources.sh <dir>` — AWMC, Natural Earth (~900 MB, outside the repo)
+2. `build-water-tiles.py <dir>/water` — the ancient coast by period, lakes, rivers
+3. `build-ground-tint.py <dir>/tint` — vegetation color
+4. `build-ground-tiles.ts <dir>/elevation --fetch` — relief z0-7; closer zooms are
+   shaded in the browser by the same `src/features/map/ground/relief.ts`
+5. `extend-to-sea.py <dir>/water territories`, then `... empires` — lets the borders run
+   out under the sea.
+   Rerun after `clip-to-land.py` or any change to `territories.json`, then
+   `npx tsx scripts/pack-shapes.ts`
+
+`route-sea-lanes.py` lays ORBIS's sea lanes on the same water (after `enrich-temporal.ts`);
+`check-coast.py` lists sites that stand in the sea and ports far from any water;
+`place-grid-squares.py` (part of `build-data`) handles the sites known only to a map square.
+
+`fix-water.py` + `water-corrections.json` keep modern reservoirs and canals out of
+`dare/water.json`; `generate-dare-layers.ts` runs it.
 
 ## Ingest tools (`ingest-*`, `generate-*`, `process-*`)
 

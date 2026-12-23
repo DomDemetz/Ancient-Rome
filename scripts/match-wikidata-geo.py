@@ -55,12 +55,6 @@ DATASETS = {
         "radius_km": 10,
         "name_threshold": 0.3,
     },
-    "presses": {
-        "file": "press.json",
-        "types": {"Q839954", "Q41176"},  # archaeological site, building
-        "radius_km": 5,
-        "name_threshold": 0.3,
-    },
     "amphitheaters": {
         "file": "amphitheater.json",
         "types": {"Q11303", "Q24354", "Q839954"},
@@ -191,7 +185,7 @@ ANCIENT_CONTEXT_WORDS = {
 
 # Entity types where city/commune matches are never valid
 SPECIFIC_FEATURE_TYPES = {
-    'amphitheater', 'aqueduct', 'mine', 'press', 'shipwreck',
+    'amphitheater', 'aqueduct', 'mine', 'shipwreck',
     'bridge', 'temple', 'tomb', 'villa',
 }
 

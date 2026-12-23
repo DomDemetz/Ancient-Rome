@@ -6,6 +6,7 @@ Exit 1 on any failure. See src/data/golden/golden-places.json.
 """
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -77,6 +78,19 @@ if share50 > cap:
     failures.append(f"constructionYear=50 share {share50:.0%} exceeds {cap:.0%} "
                     f"— the fallback-date bug is back")
 
+# --- sites are what their source says, and stand where it says ---
+table = json.load(open(DATA / "entities" / "entity-table.json"))
+kind_of = {e["id"]: e["kind"] for e in table}
+for g in golden["kinds"]:
+    if kind_of.get(g["id"]) != g["kind"]:
+        failures.append(f"{g['id']} is '{kind_of.get(g['id'])}', not '{g['kind']}' ({g['why']})")
+# the middle of a map square is not a place (scripts/place-grid-squares.py)
+posing = [e["id"] for e in table if "within" not in e and e["kind"] != "battle"
+          and re.fullmatch(r"(pleiades|building|mine|religion):\d+", e["provenance"]["coords"])
+          and e["lat"] % 0.25 == 0 and e["lng"] % 0.25 == 0]
+if posing:
+    failures.append(f"{len(posing)} sites known to a map square pose as exact: {posing[:5]}")
+
 if failures:
     print(f"GOLDEN SET: {len(failures)} failure(s)")
     for f in failures:
@@ -84,4 +98,4 @@ if failures:
     sys.exit(1)
 print(f"GOLDEN SET: all checks passed "
       f"({len(golden['settlements'])} settlements, {len(golden['battles'])} battles, "
-      f"{len(golden['notBuildings'])} negative assertions, type + date guards)")
+      f"{len(golden['notBuildings'])} negative assertions, {len(golden['kinds'])} kinds, type + date guards)")

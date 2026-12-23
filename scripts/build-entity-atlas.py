@@ -18,6 +18,7 @@ Row format (compact, ships to the client per-category):
   st  subtype where present (circus, amphora cargo, gold, ...)
   la/lo  coords
   s/e attestation window (omitted when unknown)
+  w   true spot unknown: within so many km (place-grid-squares.py)
   t   tier: 1 knowledge-bearing, 2 named, 3 unnamed survey texture
 """
 
@@ -137,6 +138,9 @@ def main():
         if e["lat"] is None:
             skipped["no coords"] += 1
             continue
+        if e.get("within") == 0:
+            skipped["map square without land"] += 1
+            continue
         node_ids = [n for n in (node_id_of(s) for s in e["sources"]) if n]
         struct_row = None
         if node_ids:
@@ -194,6 +198,8 @@ def main():
         cat = kind  # one chunk per kind — the toggles ARE the things (Dominik 2026-07-11)
         row = {"i": e["id"], "la": round(e["lat"], 4), "lo": round(e["lng"], 4),
                "k": kind, "p": source_codes(e["sources"])}
+        if e.get("within"):
+            row["w"] = e["within"]
         st = e.get("subtype")
         # a subtype that is just the kind through a synonym ("Port · Harbour")
         # is noise, not information

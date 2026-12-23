@@ -134,7 +134,6 @@ source_types = [
     ("aqueduct.json", "aqueduct"),
     ("shipwreck.json", "shipwreck"),
     ("religious-site.json", "religion"),
-    ("press.json", "press"),
     ("port.json", "port"),
 ]
 for fname, short in source_types:

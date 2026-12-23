@@ -243,7 +243,6 @@ const LAYER_SINGULAR: Record<string, string> = {
   buildings: 'building',
   settlements: 'settlement',
   entities: 'entity',
-  presses: 'press',
 }
 
 /**
