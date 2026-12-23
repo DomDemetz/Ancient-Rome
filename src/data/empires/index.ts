@@ -25,37 +25,30 @@ export interface EmpireShape {
 }
 
 import { loadJsonRaw } from '@/data/loadJson'
+import { unpackShapes, type ShapeTopology } from '@/data/topo'
+import { EMPIRE_ERAS } from './eras'
 
-/** Era buckets — keep in sync with scripts/chunk-empires.py. A shape
- *  spanning a boundary lives in every bucket it overlaps; merge with
- *  dedupeEmpires. */
-export const EMPIRE_ERAS: Array<[number, number]> = [
-  [-3700, -800],
-  [-800, 0],
-  [0, 500],
-  [500, 1000],
-  [1000, 1500],
-  [1500, 1800],
-  [1800, 2025],
-]
+export { EMPIRE_ERAS }
 
 export function empireEraIndex(year: number): number {
   const i = EMPIRE_ERAS.findIndex(([lo, hi]) => year >= lo && year < hi)
   return i === -1 ? (year < -3700 ? 0 : EMPIRE_ERAS.length - 1) : i
 }
 
-const ERA_LOADERS: Array<() => Promise<EmpireShape[]>> = [
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-0.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-1.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-2.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-3.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-4.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-5.json?raw')),
-  () => loadJsonRaw<EmpireShape[]>(() => import('./era-6.json?raw')),
+type Packed = ShapeTopology<Omit<EmpireShape, 'geometry'>>
+const ERA_FILES: Array<() => Promise<{ default: string }>> = [
+  () => import('./era-0.topo.json?raw'),
+  () => import('./era-1.topo.json?raw'),
+  () => import('./era-2.topo.json?raw'),
+  () => import('./era-3.topo.json?raw'),
+  () => import('./era-4.topo.json?raw'),
+  () => import('./era-5.topo.json?raw'),
+  () => import('./era-6.topo.json?raw'),
 ]
 
 export async function loadEmpiresEra(i: number): Promise<EmpireShape[]> {
-  return ERA_LOADERS[Math.max(0, Math.min(ERA_LOADERS.length - 1, i))]()
+  const topo = await loadJsonRaw<Packed>(ERA_FILES[Math.max(0, Math.min(ERA_FILES.length - 1, i))])
+  return unpackShapes(topo).map(({ properties, geometry }) => ({ ...properties, geometry }))
 }
 
 export function dedupeEmpires(...batches: EmpireShape[][]): EmpireShape[] {
@@ -91,6 +84,6 @@ export async function loadSeshat(): Promise<Record<string, SeshatInfo>> {
 
 /** Full monolith (all eras) — kept for tooling; the map loads eras. */
 export async function loadEmpires(): Promise<EmpireShape[]> {
-  const all = await Promise.all(ERA_LOADERS.map((l) => l()))
+  const all = await Promise.all(ERA_FILES.map((_, i) => loadEmpiresEra(i)))
   return dedupeEmpires(...all)
 }

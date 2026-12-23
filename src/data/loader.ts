@@ -1,3 +1,5 @@
+import { loadJsonRaw } from './loadJson'
+import { unpackShapes, type ShapeTopology } from './topo'
 import { EntitySchema, ConnectionSchema, StorySchema, TerritorySnapshotSchema } from './schemas'
 import type { Entity, Connection, Story, TerritorySnapshot } from '@/types'
 
@@ -64,13 +66,21 @@ export function loadAndValidateData() {
   return { entities, connections, stories }
 }
 
-// territories.json is 3.8 MB — the single biggest chunk of the entry
-// bundle when imported statically. Lazy: first paint doesn't wait for it.
+// Rome's borders through time (1 MB packed). Lazy: first paint doesn't wait.
 let _territories: Promise<TerritorySnapshot[]> | null = null
 export function loadTerritories(): Promise<TerritorySnapshot[]> {
   if (!_territories) {
-    _territories = import('./territories/territories.json').then((m) =>
-      validateArray(m.default, TerritorySnapshotSchema, 'territories'),
+    _territories = loadJsonRaw<ShapeTopology<Omit<TerritorySnapshot, 'boundaries'>>>(
+      () => import('./territories/territories.topo.json?raw'),
+    ).then((topo) =>
+      validateArray(
+        unpackShapes(topo).map(({ properties, geometry }) => ({
+          ...properties,
+          boundaries: { type: 'Feature', properties: {}, geometry },
+        })),
+        TerritorySnapshotSchema,
+        'territories',
+      ),
     )
   }
   return _territories

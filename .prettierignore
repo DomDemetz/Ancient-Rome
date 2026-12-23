@@ -22,3 +22,6 @@ src/data/buildings/*.json
 
 # built map tiles (scripts/build-water-tiles.py, build-ground-tiles.ts)
 public/ground/
+
+# packed for the browser by scripts/pack-shapes.ts
+src/data/**/*.topo.json
