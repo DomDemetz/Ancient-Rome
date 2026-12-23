@@ -2,7 +2,7 @@ import { filePage } from '@/lib/picture'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { detailStoreOf } from '@/hooks/useEntityKnowledge'
+import { SLICES, sliceOf } from '@/lib/slice'
 import { SETTLEMENT_DARE_TYPES } from '@/features/map/layers/settlementStyles'
 import { appendWikiTooltip } from '@/lib/wiki-popup'
 import type { WikiLookup } from '@/data/wiki'
@@ -41,13 +41,38 @@ describe('knowledge/places.json', () => {
 
 describe('the side panel', () => {
   // "Details" on 24,000 towns said "No record found": the popup sent their node
-  // ids to a store keyed by something else
-  it('looks for every record in the store that holds it', () => {
-    for (const store of ['places-detail', 'features-detail']) {
-      const ids = Object.keys(JSON.parse(readFileSync(join(__dirname, `${store}.json`), 'utf8')))
-      expect(ids.length).toBeGreaterThan(5000)
-      expect(ids.filter((id) => detailStoreOf(id) !== `knowledge-${store}`)).toEqual([])
-    }
+  // ids to a store keyed by something else. Now there is one, cut into slices.
+  it('finds every record in its slice, and the slices stay small', () => {
+    const [places, features] = ['places-detail', 'features-detail'].map((store) =>
+      JSON.parse(readFileSync(join(__dirname, `${store}.json`), 'utf8')),
+    ) as [WikiLookup, WikiLookup]
+    expect(Object.keys(places).length).toBeGreaterThan(5000)
+    // both stores are served as one: an id may be in one of them only
+    expect(Object.keys(places).filter((id) => id in features)).toEqual([])
+    const size = new Array<number>(SLICES).fill(0)
+    for (const [id, row] of Object.entries({ ...places, ...features }))
+      size[sliceOf(id)]! += JSON.stringify(row).length
+    expect(Math.max(...size)).toBeLessThan(300_000)
+  })
+})
+
+describe('what the records claim', () => {
+  // an import once took the colors of a heat map for "mentions in ancient
+  // texts" and made up who had written them, on 4,900 towns
+  it('names no invented authors', () => {
+    for (const file of [
+      'places-detail',
+      'features-detail',
+      'places-core',
+      'places-minor',
+      'features',
+    ])
+      expect(readFileSync(join(__dirname, `${file}.json`), 'utf8')).not.toMatch(
+        /ancientAuthors|ancientTextMentions|Pelagios/,
+      )
+    expect(readFileSync(join(__dirname, '../wiki/cross-reference.json'), 'utf8')).not.toMatch(
+      /ancientAuthors|ancientTextMentions|Pelagios/,
+    )
   })
 })
 

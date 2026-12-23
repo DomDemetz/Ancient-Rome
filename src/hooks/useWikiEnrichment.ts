@@ -86,10 +86,7 @@ const LAYER_LOADERS: Record<string, () => Promise<WikiLookup>> = {
   // two tiers: core-node knowledge (~2 MB) loads with the layer; the
   // minor-node tier (~4 MB) only on requestKnowledgePlacesMinor()
   'knowledge-places': async () => (await import('@/data/wiki')).loadKnowledgePlacesCore(),
-  'knowledge-places-detail': async () => (await import('@/data/wiki')).loadKnowledgePlacesDetail(),
   'knowledge-features': async () => (await import('@/data/wiki')).loadKnowledgeFeatures(),
-  'knowledge-features-detail': async () =>
-    (await import('@/data/wiki')).loadKnowledgeFeaturesDetail(),
   cities: makeLayerLoader(
     async () => (await import('@/data/wiki')).loadSettlementWiki(),
     'settlements',
@@ -144,21 +141,6 @@ export function requestKnowledgePlacesMinor(): void {
 
 const loading = new Set<string>()
 const failed = new Set<string>()
-
-export function useCrossRef(): CrossRefLookup | null {
-  const snapshot = useSyncExternalStore(subscribe, () => crossRefCache)
-
-  useEffect(() => {
-    if (crossRefCache || crossRefLoading) return
-    ensureCrossRefLoaded().then(notify)
-  }, [])
-
-  return snapshot
-}
-
-export function isCrossRefLoading(): boolean {
-  return crossRefLoading && !crossRefCache
-}
 
 export function useWikiEnrichment(layer: string | null): WikiLookup | null {
   const lookup = useSyncExternalStore(subscribe, () => (layer ? (cache.get(layer) ?? null) : null))

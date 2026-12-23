@@ -247,14 +247,25 @@ for pid, text in W("city-texts.json").items():
     e.pop("wrongArticle", None)
     e.update(extract=text, romanEraExtract=text, description=text,
              descriptionSource="curated", romanRelevance=1)
+
+# ---- is the text about antiquity at all ----
+# romanRelevance counts words, and counted Motya, the Verona Arena and the
+# battle of Dyrrhachium as modern: their texts were hidden behind a warning.
+# It only stands where an article opens with the town of today.
+for e in k_feat.values():
+    e.pop("romanRelevance", None)
+for e in k_places.values():
+    if e.get("romanRelevance", 1) < 0.3 and not prose.about_today(e.get("extract") or ""):
+        e.pop("romanRelevance")
+
 # ---- two-tier places store ----
 # A card shows one sentence, a picture and a fact or two, so that is all the
 # map loads: places-core at the start, places-minor from zoom 7, features with
 # the first card. places-detail and features-detail keep the full records for
 # the side panel (useWikiEnrichment '...-detail'), and the next build starts
 # from them. places.json is core and minor in one, for the tests and scripts.
-POPUP_CR = ("imageUrl", "province", "tradeRole", "ancientAuthors", "sources",
-            "ancientTextMentions", "capacity", "buildingType",
+POPUP_CR = ("imageUrl", "province", "tradeRole", "sources",
+            "capacity", "buildingType",
             "containedInQid", "wikiUrl", "label")
 DESCRIPTIONS = ("pleiadesDescription", "wikidataDescription", "description")
 

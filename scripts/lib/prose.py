@@ -9,6 +9,23 @@ first_sentence(): what a card shows. Its twin is src/lib/prose.ts.
 
 import re
 
+ANCIENT = re.compile(
+    r"\bancient|\bRoman\b|archaeolog|\bruin|antiquit|prehistoric|\bwas (?:an?|the|one|founded)\b|\bBCE?\b|Etruscan|"
+    r"Phoenician|Punic|Byzantine|Greek (?:city|colony|town)|necropolis|mythical|\bformer\b|Iron Age|Bronze Age|"
+    r"Neolithic|\bextinct|\babandoned|\btell\b|Hellenistic|\bfort\b",
+    re.I,
+)
+
+
+def about_today(text):
+    """Does an article open with the town of today? "Toulon is a city in the
+    Provence" does, "Motya was an ancient city" does not."""
+    first = first_sentence(text)
+    rest = text[len(first):].strip()
+    opening = f"{first} {first_sentence(rest)}" if rest else first
+    return bool(re.search(r"\b(?:is|are)\b", first)) and not ANCIENT.search(opening)
+
+
 IPA = "ːˈˌθðʃʒŋɪʊɛɔəɑæʁʎβɣɾʀɲʔʕɟɨɯœøʏ̯̞̥̩̃"
 SOUND = re.compile(rf"\s*\[[^\[\]]*[{IPA}][^\[\]]*\]|\s/[^/\s(]*[{IPA}][^/(]*/")
 LANGUAGE = r"[A-Z][\w-]+(?: [A-Z]?[\w-]+){0,3}"

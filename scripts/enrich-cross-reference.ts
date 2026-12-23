@@ -2,7 +2,7 @@
  * Cross-Reference Enrichment Script
  *
  * Builds structured "fact cards" for each map feature by cross-referencing
- * existing academic data sources (DARE, Pleiades, Pelagios, ORBIS, EDH).
+ * existing academic data sources (DARE, Pleiades, ORBIS, EDH).
  *
  * ACCURACY RULES:
  * - Name matching first, spatial matching only as fallback with strict type guards
@@ -32,8 +32,6 @@ interface CrossRefEnrichment {
   pleiadesDescription?: string
   pleiadesType?: string
   /** How many ancient text passages reference this SPECIFIC place (name-matched only) */
-  ancientTextMentions?: number
-  ancientAuthors?: string[]
   /** ORBIS trade site type — only for sites actually in ORBIS */
   tradeRole?: string
   combatants?: string
@@ -71,15 +69,6 @@ interface PleiadesPlace {
   startYear?: number
   endYear?: number
   description?: string
-}
-
-interface PelagiosPlace {
-  id: string
-  name: string
-  lat: number
-  lng: number
-  mentionCount: number
-  datasets?: string[]
 }
 
 interface OrbisSite {
@@ -207,13 +196,12 @@ async function main() {
   console.log('Loading data sources...')
   const dare = await loadJSON<DareSettlement[]>('dare/settlements.json')
   const pleiades = await loadJSON<PleiadesPlace[]>('pleiades-all.json')
-  const pelagios = await loadJSON<PelagiosPlace[]>('pelagios-places.json')
   const orbis = await loadJSON<{ sites: OrbisSite[] }>('trade/orbis.json')
   const battles = await loadJSON<Battle[]>('battles/battles.json')
   const amphitheaters = await loadJSON<Amphitheater[]>('amphitheaters/amphitheaters.json')
   const buildings = await loadJSON<Building[]>('buildings/buildings.json')
 
-  console.log(`  DARE: ${dare.length}, Pleiades: ${pleiades.length}, Pelagios: ${pelagios.length}`)
+  console.log(`  DARE: ${dare.length}, Pleiades: ${pleiades.length}`)
   console.log(`  ORBIS: ${orbis.sites.length}, Battles: ${battles.length}`)
   console.log(`  Amphitheaters: ${amphitheaters.length}, Buildings: ${buildings.length}`)
 
@@ -225,11 +213,6 @@ async function main() {
     const arr = pleiadesNameIndex.get(key) ?? []
     arr.push(p)
     pleiadesNameIndex.set(key, arr)
-  }
-
-  const pelagiosNameIndex = new Map<string, PelagiosPlace>()
-  for (const p of pelagios) {
-    pelagiosNameIndex.set(normalizeName(p.name), p)
   }
 
   const orbisNameIndex = new Map<string, OrbisSite>()
@@ -245,7 +228,7 @@ async function main() {
 
   // === SETTLEMENTS ===
   console.log('\nEnriching settlements...')
-  const stats = { pleiades: 0, pelagios: 0, orbis: 0, total: 0 }
+  const stats = { pleiades: 0, orbis: 0, total: 0 }
 
   for (const d of dare) {
     const enrichment: CrossRefEnrichment = { sources: ['DARE'] }
@@ -283,16 +266,6 @@ async function main() {
       }
     }
 
-    // --- Pelagios: NAME MATCH ONLY — never spatial ---
-    // This prevents Athens' 423k mentions from bleeding to nearby demes
-    const peMatch = pelagiosNameIndex.get(normalizeName(d.name))
-    if (peMatch && peMatch.mentionCount > 0) {
-      enrichment.ancientTextMentions = peMatch.mentionCount
-      if (peMatch.datasets?.length) enrichment.ancientAuthors = peMatch.datasets
-      enrichment.sources.push('Pelagios')
-      stats.pelagios++
-    }
-
     // --- ORBIS: name match first, tight spatial fallback ---
     const orbMatch = orbisNameIndex.get(normalizeName(d.name))
     if (orbMatch) {
@@ -318,9 +291,7 @@ async function main() {
     output[`settlement:${d.id}`] = enrichment
     stats.total++
   }
-  console.log(
-    `  ${stats.total} settlements: Pleiades ${stats.pleiades}, Pelagios ${stats.pelagios}, ORBIS ${stats.orbis}`,
-  )
+  console.log(`  ${stats.total} settlements: Pleiades ${stats.pleiades}, ORBIS ${stats.orbis}`)
 
   // === AMPHITHEATERS ===
   console.log('Enriching amphitheaters...')
@@ -353,16 +324,6 @@ async function main() {
     if (plMatch?.description && plMatch.description.length > 20) {
       enrichment.pleiadesDescription = plMatch.description
       enrichment.sources.push('Pleiades')
-    }
-
-    // Pelagios by city name (not amphitheater name)
-    if (a.city) {
-      const peMatch = pelagiosNameIndex.get(normalizeName(a.city))
-      if (peMatch && peMatch.mentionCount > 0) {
-        enrichment.ancientTextMentions = peMatch.mentionCount
-        if (peMatch.datasets?.length) enrichment.ancientAuthors = peMatch.datasets
-        enrichment.sources.push('Pelagios')
-      }
     }
 
     output[`amphitheater:${a.id}`] = enrichment
@@ -444,13 +405,11 @@ async function main() {
   // Stats
   const all = Object.values(output)
   const withProvince = all.filter((e) => e.province).length
-  const withPelagios = all.filter((e) => e.ancientTextMentions).length
   const withPleiades = all.filter((e) => e.pleiadesDescription).length
   const avgSources = (all.reduce((s, e) => s + e.sources.length, 0) / all.length).toFixed(1)
 
   console.log(`\nComplete: ${all.length} entries`)
   console.log(`  With Roman province: ${withProvince}`)
-  console.log(`  With ancient text mentions (name-matched): ${withPelagios}`)
   console.log(`  With Pleiades description (type-guarded): ${withPleiades}`)
   console.log(`  Average sources per entry: ${avgSources}`)
   console.log(`\nDropped: EDH inscriptions (50km grid too coarse for site-level attribution)`)

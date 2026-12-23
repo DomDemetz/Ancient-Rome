@@ -83,9 +83,13 @@ export function loadSiteSearch(): Promise<SiteSearchEntry[]> {
       _siteSearchCache = sites.default as SiteSearchEntry[]
       return _siteSearchCache
     })
+    // a dropped connection is not the last word: the next opening asks again
+    _siteSearchPromise.catch(() => (_siteSearchPromise = null))
   }
   return _siteSearchPromise
 }
+/** Is the big list there? "Nothing found" is only true once it is. */
+export const searchReady = () => _siteSearchCache !== null
 // Buildings on the city plans that have no record of their own, by city
 // (scripts/city-plans/plan.py)
 type PlanNames = Record<
@@ -125,6 +129,7 @@ import { natureName } from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
 import type { Entity } from '@/types'
 import { roleOf } from '@/data/people-layer/role'
+import { ENTITY_RECORDS, entityOfRecord } from '@/data/entities/records'
 import { REGIONS } from './regions'
 
 const MAX_RESULTS = 8
@@ -339,7 +344,10 @@ export function goTo(item: SearchItem) {
     if (item.lifespan) {
       // Cities live across a range — only jump if it doesn't exist "now"
       const now = useTimelineStore.getState().currentYear
-      if (now < item.lifespan[0] || now > item.lifespan[1]) setYear(item.year)
+      // then to the nearer end of it: Pompeii in its last year, not its first
+      if (now < item.lifespan[0]) setYear(item.year)
+      else if (now > item.lifespan[1])
+        setYear(item.year === item.lifespan[0] ? item.lifespan[1] : item.year)
     } else {
       setYear(item.year)
     }
@@ -391,7 +399,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
   )
 
   useEffect(() => {
-    if (open && !_siteSearchCache) loadSiteSearch().then(setSiteSearch)
+    if (open && !_siteSearchCache) loadSiteSearch().then(setSiteSearch, () => {})
   }, [open])
 
   // minor places are searchable only through placesData's detail tier,
@@ -433,11 +441,10 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       }
       return fallback
     }
-    // a town of the connections graph is found under its own record, which
-    // has the text, the picture and the same connections
-    const absorbed = new Set(layerData.placesData?.flatMap((p) => p.entity ?? []))
     for (const e of entities) {
-      if (absorbed.has(e.id)) continue
+      // Rome, Vespasian, the Colosseum: found under their own record, which
+      // has the text, the picture and the same connections
+      if (ENTITY_RECORDS.has(e.id)) continue
       if (e.entityType === 'person' && manifestPeople.has(e.name.toLowerCase())) continue
       const item: SearchItem = {
         id: `entity-${e.id}`,
@@ -447,6 +454,8 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
         entityId: e.id,
       }
       const own = coordsById.get(e.id) ?? inheritedCoords(e.id)
+      if (e.entityType === 'event') item.year = e.date
+      if (e.entityType === 'infrastructure') item.zoom = e.infraType === 'aqueduct' ? 12 : 8
       if (own) {
         item.lat = own.lat
         item.lng = own.lng
@@ -472,12 +481,13 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       items.push(item)
     }
 
-    // Roads (from GeoJSON features)
+    // Roads (from GeoJSON features); the Appian Way has its page above
+    const graphNames = new Set(entities.map((e) => e.name))
     if (layerData.roadsData) {
       const seen = new Set<string>()
       for (const f of layerData.roadsData.features) {
         const name = f.properties?.name
-        if (!name || seen.has(name)) continue
+        if (!name || seen.has(name) || graphNames.has(name)) continue
         seen.add(name)
         // Get centroid of first geometry coordinates
         const coords = getFeatureCentroid(f)
@@ -535,7 +545,9 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
     }
 
     // Notable people — searchable via manifest; clicking flies to birthplace
+    const emperors = new Set(EMPEROR_SEARCH.map((e) => commonName({ id: e.id, name: e.n })))
     for (const p of PEOPLE_SEARCH) {
+      if (emperors.has(p.n)) continue
       items.push({
         id: `person-${p.id}`,
         name: p.n,
@@ -559,7 +571,13 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
 
     // Notable buildings & archaeological sites — one row per canonical
     // entity (duplicates across silos already collapsed in the table)
-    for (const s of siteSearch) items.push(siteItem(s))
+    for (const s of siteSearch) {
+      const item = siteItem(s)
+      // the Colosseum is the Amphitheatrum Flavium of the record
+      const known = entityOfRecord(s.k)
+      const common = known && entities.find((e) => e.id === known)?.name
+      items.push(common ? { ...item, name: common, alt: [s.n, s.a ?? []].flat() } : item)
+    }
 
     for (const [city, rows] of Object.entries(siteSearch.length ? _planNames : {}))
       for (const [name, latin, lat, lng, from, to] of rows)
@@ -739,6 +757,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       // popup carries the entity connections anyway)
       Location: 1,
       Region: 0,
+      Infrastructure: 1,
       River: 0,
       Mountains: 0,
       Sea: 0,
@@ -811,6 +830,10 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
     const catCount: Record<string, number> = {}
     const out: SearchItem[] = []
     for (const r of raw) {
+      // no guesses before the big list is there: "Circus Maximus" was
+      // Petronius Maximus for whoever typed faster than it loaded
+      if (!siteSearch.length && Math.min(grade(r.item.name), ...others(r.item).map(grade)) > 0)
+        continue
       const dedup = `${r.item.name}|${r.item.lat?.toFixed(2)},${r.item.lng?.toFixed(2)}`
       if (seen.has(dedup) || (r.item.detail && seen.has(r.item.detail))) continue
       seen.add(dedup)
@@ -827,7 +850,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       if (out.length >= MAX_RESULTS) break
     }
     return out
-  }, [fuse, query])
+  }, [fuse, query, siteSearch.length])
 }
 
 /** Extract a centroid from a GeoJSON feature for flyTo */

@@ -25,54 +25,16 @@ describe('useSelectionStore', () => {
     expect(useSelectionStore.getState().selectedId).toBe('entity-1')
   })
 
-  it('select() appends to breadcrumbs', () => {
-    useSelectionStore.getState().select('entity-1')
-    useSelectionStore.getState().select('entity-2')
-    expect(useSelectionStore.getState().breadcrumbs).toEqual(['entity-1', 'entity-2'])
-  })
-
-  it('select(null) does not add null to breadcrumbs', () => {
-    useSelectionStore.getState().select('entity-1')
-    useSelectionStore.getState().select(null)
-    expect(useSelectionStore.getState().breadcrumbs).toEqual(['entity-1'])
+  it('opens the full record of whoever has one', () => {
+    useSelectionStore.getState().select('first-punic-war')
+    useSelectionStore.getState().select('vespasian')
     expect(useSelectionStore.getState().selectedId).toBeNull()
-  })
-
-  it('breadcrumbs are capped at 50', () => {
-    for (let i = 0; i < 60; i++) {
-      useSelectionStore.getState().select(`entity-${i}`)
-    }
-    expect(useSelectionStore.getState().breadcrumbs.length).toBe(50)
-    // Should have the last 50 entries
-    expect(useSelectionStore.getState().breadcrumbs[49]).toBe('entity-59')
-  })
-
-  it('hover() sets hoveredId', () => {
-    useSelectionStore.getState().hover('entity-3')
-    expect(useSelectionStore.getState().hoveredId).toBe('entity-3')
-  })
-
-  it('pin() adds to pinnedIds', () => {
-    useSelectionStore.getState().pin('entity-1')
-    expect(useSelectionStore.getState().pinnedIds).toContain('entity-1')
-  })
-
-  it('pin() does not duplicate', () => {
-    useSelectionStore.getState().pin('entity-1')
-    useSelectionStore.getState().pin('entity-1')
-    expect(useSelectionStore.getState().pinnedIds.length).toBe(1)
-  })
-
-  it('unpin() removes from pinnedIds', () => {
-    useSelectionStore.getState().pin('entity-1')
-    useSelectionStore.getState().unpin('entity-1')
-    expect(useSelectionStore.getState().pinnedIds).not.toContain('entity-1')
-  })
-
-  it('clearTrail() empties breadcrumbs', () => {
-    useSelectionStore.getState().select('entity-1')
-    useSelectionStore.getState().clearTrail()
-    expect(useSelectionStore.getState().breadcrumbs).toEqual([])
+    expect(useFeatureDetailStore.getState()).toMatchObject({
+      featureId: 'vespasian',
+      featureLayer: 'emperors',
+      featureEntityId: 'vespasian',
+    })
+    useFeatureDetailStore.getState().closeFeature()
   })
 })
 

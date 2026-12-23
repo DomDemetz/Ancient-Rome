@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { goTo, useSearch, type SearchItem } from './searchItems'
+import { goTo, searchReady, useSearch, type SearchItem } from './searchItems'
 
 const SUGGESTIONS = ['Rome', 'Justinian I', 'Battle of Actium', 'Sasanian Empire', 'Alexandria']
 
@@ -152,9 +152,11 @@ export function SearchBar({ floating, className }: SearchBarProps) {
           ) : (
             <div className="px-4 py-3.5">
               <p className="text-sm text-ivory-soft">
-                {nothing
-                  ? `Nothing found for “${query.trim()}”. Try another spelling, or one of these:`
-                  : 'For example'}
+                {nothing && !searchReady()
+                  ? 'One moment, the full list is loading. Until then:'
+                  : nothing
+                    ? `Nothing found for “${query.trim()}”. Try another spelling, or one of these:`
+                    : 'For example'}
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {SUGGESTIONS.map((name) => (

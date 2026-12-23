@@ -103,10 +103,32 @@ const journeys = {
     await h.goto('/?year=100&lat=48&lng=2&z=5')
     await h.searchAndPick('Colosseum')
     h.ok('its page opens', await h.waitForText(/largest amphitheatre|Vespasian/))
+    h.ok('under its common name', (await h.heading()) === 'Colosseum', await h.heading())
+    h.ok('with whom it is connected', await h.waitForText(/Connected to[\s\S]*Vespasian/))
+    h.ok('no warning on it', !/town of today/.test(await h.text()))
     await h.page.waitForTimeout(2600)
     const c = await h.view()
     h.ok('the map flew to Rome', atRome(c), JSON.stringify(c))
     h.ok('to the building, not to the city', c.z === 16, `z=${c.z}`)
+  },
+  'what stands in no city': async (h) => {
+    await h.goto('/')
+    await h.searchAndPick("Hadrian's Wall")
+    h.ok('its page opens', await h.waitForText(/Fortification, begun in 122 AD/))
+    h.ok('with a picture', (await h.page.locator('article figure img').count()) === 1)
+    await h.page.waitForTimeout(2600)
+    const c = await h.view()
+    h.ok('the map is in the north of England', near(c, 55, -2.3, 0.6), JSON.stringify(c))
+    await h.page.getByRole('button', { name: /^Hadrian\s*built/i }).click()
+    h.ok('leads to the emperor', await h.waitForText(/Emperor from 117 AD to 138 AD/))
+    h.ok('and he back to it', await h.waitForText(/Connected to[\s\S]*Hadrian's Wall/))
+  },
+  'a city that ended': async (h) => {
+    await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
+    await h.searchAndPick('Pompeii')
+    h.ok('its page opens', await h.waitForText(/Vesuvius/))
+    await h.page.waitForTimeout(1500)
+    h.ok('in its last year', (await h.year()) === 79, `year=${await h.year()}`)
   },
   'the city itself': async (h) => {
     await h.goto('/?year=100&lat=48&lng=2&z=5')

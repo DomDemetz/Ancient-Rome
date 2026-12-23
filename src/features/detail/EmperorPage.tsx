@@ -1,3 +1,4 @@
+import { entityOfRecord } from '@/data/entities/records'
 import { useEffect, useMemo, useState } from 'react'
 import { loadEmperors, neighborsOf, type Emperor } from '@/data/emperors'
 import { commonName } from '@/data/emperors/names'
@@ -101,6 +102,7 @@ export function EmperorPage({ id }: { id: string }) {
         </div>
       }
       facts={facts}
+      connectionsEntityId={entityOfRecord(id)}
       links={
         <>
           {wiki && (

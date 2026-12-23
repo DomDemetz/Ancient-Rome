@@ -190,14 +190,6 @@ describe('appendCrossRefTooltip — unenriched place popups', () => {
     expect(multi).toContain('3 sources')
   })
 
-  it('shows ancient authors when available', () => {
-    const html = appendCrossRefTooltip(base, {
-      ancientAuthors: ['Pliny', 'Strabo'],
-      sources: ['pleiades', 'Pelagios'],
-    })
-    expect(html).toContain('Cited by: Pliny, Strabo')
-  })
-
   it('shows trade role when not generic city', () => {
     const port = appendCrossRefTooltip(base, {
       tradeRole: 'port',

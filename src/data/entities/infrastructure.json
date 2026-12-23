@@ -7,7 +7,13 @@
     "builtBy": "Appius Claudius Caecus",
     "builtYear": -312,
     "infraType": "road",
-    "sources": ["https://en.wikipedia.org/wiki/Appian_Way"]
+    "sources": [
+      "https://en.wikipedia.org/wiki/Appian_Way"
+    ],
+    "coordinates": {
+      "lat": 41.35,
+      "lng": 13.9
+    }
   },
   {
     "id": "aqua-claudia",
@@ -16,7 +22,13 @@
     "description": "One of the most impressive Roman aqueducts, begun by Caligula in 38 AD and completed by Claudius in 52 AD. It carried water over 69 kilometers from springs in the Anio valley to Rome, with monumental arches crossing the countryside.",
     "builtYear": 52,
     "infraType": "aqueduct",
-    "sources": ["https://en.wikipedia.org/wiki/Aqua_Claudia"]
+    "sources": [
+      "https://en.wikipedia.org/wiki/Aqua_Claudia"
+    ],
+    "coordinates": {
+      "lat": 41.849,
+      "lng": 12.557
+    }
   },
   {
     "id": "colosseum",
@@ -26,7 +38,9 @@
     "builtBy": "vespasian",
     "builtYear": 80,
     "infraType": "amphitheatre",
-    "sources": ["https://en.wikipedia.org/wiki/Colosseum"]
+    "sources": [
+      "https://en.wikipedia.org/wiki/Colosseum"
+    ]
   },
   {
     "id": "hadrians-wall",
@@ -36,6 +50,12 @@
     "builtBy": "hadrian",
     "builtYear": 122,
     "infraType": "fortification",
-    "sources": ["https://en.wikipedia.org/wiki/Hadrian%27s_Wall"]
+    "sources": [
+      "https://en.wikipedia.org/wiki/Hadrian%27s_Wall"
+    ],
+    "coordinates": {
+      "lat": 55.013,
+      "lng": -2.33
+    }
   }
 ]

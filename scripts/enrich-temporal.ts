@@ -7,7 +7,7 @@
  *
  * Layers enriched:
  * - Phase 1: Fortifications, AWMC Aqueducts, Trade Network (ORBIS)
- * - Phase 2: Settlements (undated), Vici Sites (undated), DARMC Places, IDAI Sites, Pelagios Places
+ * - Phase 2: Settlements (undated), Vici Sites (undated), DARMC Places, IDAI Sites
  *
  * Usage: npx tsx scripts/enrich-temporal.ts [stage ...]
  * Stages: fortifications, aqueducts, trade, points. No args = all stages.
@@ -484,40 +484,6 @@ async function enrichPointData(
   console.log(`  ✓ Updated ${outPath}`)
 }
 
-async function enrichPelagiosPlaces(
-  sortedSnapshots: TerritorySnapshot[],
-  index: ReturnType<typeof buildTerritoryIndex>,
-) {
-  console.log('\n── Pelagios Places ──')
-  const data = await loadJSON<PointRecord[]>('../src/data/pelagios-places.json')
-  console.log(`  Records: ${data.length}`)
-
-  // Pelagios has no startYear/endYear fields, so enrich all records
-  let correlated = 0
-  let outside = 0
-
-  const enriched = data.map((record) => {
-    const samplePts: Position[] = [[record.lng, record.lat]]
-    const { territoryYear, declineYear } = computeTerritoryYears(
-      samplePts,
-      sortedSnapshots,
-      index.snapshotsByYear,
-      index.sortedYears,
-    )
-
-    if (territoryYear !== null) correlated++
-    else outside++
-
-    return { ...record, territoryYear, declineYear }
-  })
-
-  console.log(`  Correlated: ${correlated}, Outside: ${outside}`)
-
-  const outPath = resolvePath('../src/data/pelagios-places.json')
-  await writeFile(outPath, JSON.stringify(enriched) + '\n')
-  console.log(`  ✓ Updated ${outPath}`)
-}
-
 // ── Main ──
 
 async function main() {
@@ -570,7 +536,6 @@ async function main() {
       sortedSnapshots,
       index,
     )
-    await enrichPelagiosPlaces(sortedSnapshots, index)
   }
 
   console.log('\n✓ Layers enriched.')

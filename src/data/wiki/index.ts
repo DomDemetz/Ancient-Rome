@@ -116,16 +116,6 @@ export async function loadKnowledgePlacesMinor(): Promise<WikiLookup> {
   return loadJsonRaw<WikiLookup>(() => import('../knowledge/places-minor.json?raw'))
 }
 
-/** Full-fidelity places knowledge (all crossRef fields) — detail panel only.
- *  places.json is the slim popup tier; this loads on first Read more. */
-export async function loadKnowledgePlacesDetail(): Promise<WikiLookup> {
-  return loadJsonRaw<WikiLookup>(() => import('../knowledge/places-detail.json?raw'))
-}
-
-export async function loadKnowledgeFeaturesDetail(): Promise<WikiLookup> {
-  return loadJsonRaw<WikiLookup>(() => import('../knowledge/features-detail.json?raw'))
-}
-
 export async function loadKnowledgeFeatures(): Promise<WikiLookup> {
   return loadJsonRaw<WikiLookup>(() => import('../knowledge/features.json?raw'))
 }
@@ -186,9 +176,6 @@ export interface CrossRefEnrichment {
   startYear?: number
   endYear?: number
   pleiadesDescription?: string
-  /** Ancient text mentions — name-matched only, never spatially attributed */
-  ancientTextMentions?: number
-  ancientAuthors?: string[]
   tradeRole?: string
   combatants?: string
   commander?: string

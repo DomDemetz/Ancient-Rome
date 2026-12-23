@@ -12,11 +12,6 @@ interface ConnectionListProps {
   connections: Connection[]
 }
 
-function getConnectedEntity(entityId: string, conn: Connection): Entity | undefined {
-  const otherId = conn.source === entityId ? conn.target : conn.source
-  return entities.find((e) => e.id === otherId)
-}
-
 function formatConnectionType(type: string, other?: Entity): string {
   // events aren't 'located in' a place — they happened there
   if (type === 'located_in' && other?.entityType === 'event') return 'happened in'
@@ -26,20 +21,27 @@ function formatConnectionType(type: string, other?: Entity): string {
 export function ConnectionList({ entityId, connections }: ConnectionListProps) {
   const select = useSelectionStore((s) => s.select)
 
-  const relevant = useMemo(
-    () => connections.filter((c) => c.source === entityId || c.target === entityId),
-    [connections, entityId],
-  )
+  // one row for each: Titus is Vespasian's son and his successor
+  const rows = useMemo(() => {
+    const byOther = new Map<string, Connection[]>()
+    for (const c of connections) {
+      if (c.source !== entityId && c.target !== entityId) continue
+      const other = c.source === entityId ? c.target : c.source
+      byOther.set(other, [...(byOther.get(other) ?? []), c])
+    }
+    return [...byOther]
+  }, [connections, entityId])
 
-  if (relevant.length === 0) return null
+  if (rows.length === 0) return null
 
   return (
     <Section title="Connected to">
       <ul className="-mx-2">
-        {relevant.map((conn) => {
-          const other = getConnectedEntity(entityId, conn)
+        {rows.map(([otherId, conns]) => {
+          const other = entities.find((e) => e.id === otherId)
+          const kinds = new Set(conns.map((c) => formatConnectionType(c.connectionType, other)))
           return (
-            <li key={conn.id}>
+            <li key={otherId}>
               <button
                 className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors enabled:hover:bg-ivory/5 disabled:opacity-50"
                 onClick={() => other && select(other.id)}
@@ -50,15 +52,15 @@ export function ConnectionList({ entityId, connections }: ConnectionListProps) {
                   style={{
                     backgroundColor: other
                       ? entityColors[other.entityType]
-                      : connectionCategoryColors[getConnectionCategory(conn.connectionType)],
+                      : connectionCategoryColors[getConnectionCategory(conns[0]!.connectionType)],
                   }}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] text-ivory">
-                    {other?.name ?? (conn.source === entityId ? conn.target : conn.source)}
+                    {other?.name ?? otherId}
                   </span>
                   <span className="block text-sm text-ivory-dim first-letter:uppercase">
-                    {formatConnectionType(conn.connectionType, other)}
+                    {[...kinds].join(', ')}
                   </span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-ivory-dim" />

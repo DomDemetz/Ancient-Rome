@@ -1,12 +1,15 @@
+import { entities } from '@/data'
 import { useEffect, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
-import { useWikiEnrichment, useCrossRef } from '@/hooks/useWikiEnrichment'
-import { NODE_KEY, detailStoreOf } from '@/hooks/useEntityKnowledge'
+import { useSliced } from '@/hooks/useSliced'
+import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
+import { NODE_KEY } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
 import { firstSentence } from '@/lib/prose'
 import { DetailShell, DetailLink, type DetailFact } from './DetailShell'
+import { entityOfRecord } from '@/data/entities/records'
 import { placeFacts, placeLine } from './place'
 import { People } from './People'
 import { EmperorPage } from './EmperorPage'
@@ -151,19 +154,6 @@ function CrossRefDetailContent({
   if (cr.combatants) facts.push({ label: 'Combatants', value: cr.combatants })
   if (cr.commander) facts.push({ label: 'Commander', value: cr.commander })
   if (cr.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
-  if (cr.ancientTextMentions)
-    facts.push({
-      label: 'Mentions in ancient texts',
-      value: cr.ancientTextMentions.toLocaleString(),
-      source: 'Pelagios',
-    })
-  if (cr.ancientAuthors?.length)
-    facts.push({
-      label: 'Named by',
-      value: cr.ancientAuthors.join(', '),
-      source: 'Pelagios',
-    })
-
   const wd = cr.wdProps
   if (wd) {
     if (wd.inception && inAtlasWindow(wd.inception))
@@ -301,6 +291,7 @@ function PeopleDetailContent({ featureId }: { featureId: string }) {
       subtitle={roleOf(person)}
       body={wiki && wiki.extract ? <p>{wiki.extract}</p> : null}
       facts={facts}
+      connectionsEntityId={entityOfRecord(featureId)}
       links={
         <>
           {wiki && (
@@ -399,20 +390,30 @@ function WikiDetailContent({
 }) {
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
   const fb = useFeatureDetailStore((s) => s.featureFallback)
-  const wikiLayer = ['empires', 'people', 'emperors'].includes(featureLayer)
-    ? null
-    : featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
-      ? detailStoreOf(featureId)
-      : featureLayer === 'cities'
-        ? 'settlements'
-        : featureLayer
+  // these have a page of their own, further down
+  const special = ['empires', 'people', 'emperors'].includes(featureLayer)
+  const isRecord = featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
+  const wikiLayer =
+    special || isRecord ? null : featureLayer === 'cities' ? 'settlements' : featureLayer
   const lookup = useWikiEnrichment(wikiLayer)
-  const crossRef = useCrossRef()
+  const record = useSliced('knowledge', isRecord ? featureId : null)
   const place = usePlaceNode(featureId)
   const onMap = useTimelineStore((s) => place && displayName(place, s.currentYear))
-  const name = fb?.title ?? onMap
+  const entityId = featureEntityId ?? entityOfRecord(featureId)
+  // Colosseum, where the record says Amphitheatrum Flavium
+  const name = fb?.title ?? onMap ?? entities.find((e) => e.id === entityId)?.name
   // what the map already knows of the place, while its full record is on the way
   const quick = useWikiEnrichment(place ? 'knowledge-places' : null)
+  const known = place && quick?.[place.id]
+  const loading = isRecord ? record === undefined : wikiLayer !== null && lookup === null
+  const wiki = (isRecord ? record : lookup?.[featureId]) ?? known ?? null
+  // without a text, what the source databases say of it
+  const bare = !special && !loading && !wiki?.extract
+  const said = useSliced('cross-reference', bare ? featureId : null)
+  const saidByPleiades = useSliced(
+    'cross-reference',
+    bare && place?.pid ? `pleiades:${place.pid}` : null,
+  )
 
   if (featureLayer === 'empires') {
     return <EmpireDetailContent featureId={featureId} />
@@ -424,17 +425,10 @@ function WikiDetailContent({
     return <PeopleDetailContent featureId={featureId} />
   }
 
-  const loading = wikiLayer !== null && lookup === null && !(place && quick?.[place.id])
-  const wiki = lookup?.[featureId] ?? (place && quick?.[place.id]) ?? null
-
-  if (loading) return <Loading />
+  if (loading && !known) return <Loading />
 
   if (!wiki?.extract) {
-    const crOnly =
-      wiki?.crossRef ??
-      crossRef?.[featureId] ??
-      (place?.pid ? crossRef?.[`pleiades:${place.pid}`] : undefined) ??
-      null
+    const crOnly = wiki?.crossRef ?? said ?? saidByPleiades
     if (crOnly) {
       return (
         <CrossRefDetailContent
@@ -442,19 +436,12 @@ function WikiDetailContent({
           name={name}
           place={place}
           crKey={featureId}
-          entityId={featureEntityId}
+          entityId={entityId}
           onClose={closeFeature}
         />
       )
     }
-    // gate on the cache being absent, not the loading flag: the first render
-    // happens before the load effect fires (flag still false), and nothing
-    // re-renders until the load completes — so the flag path flashed
-    // "No record found." for the whole load (load failure resolves the
-    // cache to {}, so this can't skeleton forever)
-    if (wikiLayer?.startsWith('knowledge-') && !crossRef) {
-      return <Loading />
-    }
+    if (loading || said === undefined || saidByPleiades === undefined) return <Loading />
     // no knowledge entry — every dot still deserves a panel: render the
     // minimal record the popup carried (title/kind/dates) + provenance links
     if (name) {
@@ -512,19 +499,6 @@ function WikiDetailContent({
   if (cr?.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
   if (cr?.tradeRole) facts.push({ label: 'Trade role', value: cr.tradeRole, source: 'ORBIS' })
   if (cr?.buildingType) facts.push({ label: 'Type', value: cr.buildingType, source: 'Pleiades' })
-  if (cr?.ancientTextMentions)
-    facts.push({
-      label: 'Mentions in ancient texts',
-      value: cr.ancientTextMentions.toLocaleString(),
-      source: 'Pelagios',
-    })
-  if (cr?.ancientAuthors?.length)
-    facts.push({
-      label: 'Named by',
-      value: cr.ancientAuthors.join(', '),
-      source: 'Pelagios',
-    })
-
   // Wikidata supplement — only sourced claims not already covered by cross-ref
   if (s?.materials?.length && !cr) facts.push({ label: 'Material', value: s.materials.join(', ') })
   if (s?.architect) facts.push({ label: 'Architect', value: s.architect })
@@ -539,6 +513,8 @@ function WikiDetailContent({
     if (
       wd.inception &&
       inAtlasWindow(wd.inception) &&
+      // 80 AD here and 82 AD there is one opening, told twice
+      !(cr.startYear && Math.abs(cr.startYear - wd.inception) <= 10) &&
       !facts.some((f) => f.label === 'Founded' || f.label === 'Year')
     )
       facts.push({ label: 'Founded', value: formatYear(wd.inception), source: 'Wikidata' })
@@ -606,8 +582,7 @@ function WikiDetailContent({
         <div className="flex items-start gap-2.5 rounded-lg bg-ivory/5 p-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold" />
           <div className="text-sm leading-snug">
-            This article primarily covers the modern period. Roman-era content may be limited or
-            absent.
+            This text is about the town of today and says little of its ancient past.
           </div>
         </div>
       )}
@@ -703,7 +678,7 @@ function WikiDetailContent({
           />
         </>
       }
-      connectionsEntityId={featureEntityId}
+      connectionsEntityId={entityId}
     />
   )
 }

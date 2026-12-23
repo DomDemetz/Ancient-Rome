@@ -111,9 +111,6 @@ function pickCrossRefFact(
   // — the popup was saying 'Outcome: defeat' twice
   if (layer === 'settlements' && cr.province) return `Province: ${cr.province}`
   if (layer === 'buildings' && cr.buildingType) return cr.buildingType
-  if (cr.ancientTextMentions && cr.ancientTextMentions > 100) {
-    return `${cr.ancientTextMentions.toLocaleString()} ancient text mentions`
-  }
   if (cr.province) return `Province: ${cr.province}`
   return null
 }
@@ -196,10 +193,6 @@ export function appendCrossRefTooltip(
   }
   if (facts.length) {
     crHtml += `<div class="map-tooltip-fact">${esc(facts.join(', '))}</div>`
-  }
-
-  if (cr.ancientAuthors?.length) {
-    crHtml += `<div class="map-tooltip-fact">${esc('Cited by: ' + cr.ancientAuthors.join(', '))}</div>`
   }
 
   if (cr.sources?.length) {
