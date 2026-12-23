@@ -701,7 +701,7 @@ export function SearchBar() {
 
     // If it has coordinates, fly there
     if (item.lat != null && item.lng != null) {
-      flyTo(item.lat, item.lng, item.zoom ?? 9)
+      flyTo(item.lat, item.lng, item.zoom ?? 9, true)
     }
   }
 

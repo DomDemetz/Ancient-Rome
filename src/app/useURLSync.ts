@@ -40,7 +40,6 @@ export function useURLSync() {
   const [, setSearchParams] = useSearchParams()
   const select = useSelectionStore((s) => s.select)
   const setYear = useTimelineStore((s) => s.setYear)
-  const flyTo = useMapNavStore((s) => s.flyTo)
 
   // Read URL on mount
   useEffect(() => {
@@ -69,18 +68,8 @@ export function useURLSync() {
       showGraticule: measure.includes('grid'),
       showScaleBar: measure.includes('scale'),
     })
-
-    const latParam = params.get('lat')
-    const lngParam = params.get('lng')
-    const zoomParam = params.get('z')
-    if (latParam && lngParam) {
-      const lat = Number(latParam)
-      const lng = Number(lngParam)
-      const zoom = zoomParam ? Number(zoomParam) : 5
-      if (Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(zoom)) {
-        flyTo(lat, lng, zoom)
-      }
-    }
+    // ?lat&lng&z is read by MapView: a shared link opens there, without a
+    // flight from Rome over a map that is still loading
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Write URL on state changes — single batched update to prevent race

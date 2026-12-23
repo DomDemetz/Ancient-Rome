@@ -433,19 +433,11 @@ function ShareButton({ isMobile }: { isMobile: boolean }) {
 }
 
 export function MapControls({ showTerritories, onToggleTerritories, mapRef }: MapControlsProps) {
-  // First-time discoverability: open the layers panel once so new visitors
-  // immediately see the presets and 20+ toggleable layers. Desktop only (a
-  // full-screen drawer would be intrusive on mobile). Decided synchronously so
-  // the panel is open on first paint; the "seen" flag is persisted in an effect.
-  const [panelOpen, setPanelOpen] = useState(() => {
-    try {
-      return !localStorage.getItem('layersPanelSeen') && window.innerWidth >= 768
-    } catch {
-      return false
-    }
-  })
+  const panelOpen = useUIStore((st) => st.layersPanelOpen)
+  const setPanelOpen = useUIStore((st) => st.setLayersPanelOpen)
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   const isMobile = useUIStore((s) => s.isMobile)
+  const docked = panelOpen && !isMobile
   const showGraticule = useUIStore((s) => s.showGraticule)
   const showScaleBar = useUIStore((s) => s.showScaleBar)
   const toggleGraticule = useUIStore((s) => s.toggleGraticule)
@@ -689,41 +681,46 @@ export function MapControls({ showTerritories, onToggleTerritories, mapRef }: Ma
     <>
       {/* Toggle button — unified glass control */}
       <div
-        className={`absolute z-[1001] ${isMobile ? 'top-2 right-2' : 'top-3 right-3'}`}
+        className={`absolute z-[1001] ${
+          isMobile ? 'top-2 right-2' : panelOpen ? 'top-3 right-[272px]' : 'top-3 right-3'
+        }`}
         style={{ pointerEvents: 'all' }}
       >
-        <button
-          onClick={() => setPanelOpen(!panelOpen)}
-          className={cn(
-            'group flex items-center justify-center rounded-xl backdrop-blur-md border transition-all duration-200',
-            isMobile
-              ? 'size-10 shadow-[0_2px_12px_rgba(0,0,0,0.5)]'
-              : 'gap-2 shadow-[0_4px_24px_rgba(0,0,0,0.5)]',
-            panelOpen
-              ? isMobile
-                ? 'bg-amber-500/15 border-amber-500/25 text-amber-400'
-                : 'bg-amber-500/15 border-amber-500/25 text-amber-400 px-3.5 py-2.5'
-              : isMobile
-                ? 'bg-[#0a0a0c]/80 border-white/[0.08] text-slate-400 active:text-amber-400'
-                : 'bg-[#0a0a0c]/85 border-white/[0.08] text-slate-400 hover:text-white hover:border-white/[0.12] active:text-amber-400 px-3 py-2.5',
-          )}
-          aria-label="Toggle layers"
-        >
-          <Layers className={isMobile ? 'size-[18px]' : 'size-4'} />
-          {!isMobile && (
-            <span
-              className={cn(
-                'text-[10px] font-bold uppercase tracking-[0.1em] transition-all duration-200',
-                panelOpen
-                  ? 'opacity-100'
-                  : 'opacity-0 w-0 overflow-hidden group-hover:opacity-100 group-hover:w-auto',
-              )}
-            >
-              Layers
-            </span>
-          )}
-        </button>
-        <div className="mt-2 flex justify-end">
+        {/* the docked panel carries its own close button */}
+        {!docked && (
+          <button
+            onClick={() => setPanelOpen(!panelOpen)}
+            className={cn(
+              'group flex items-center justify-center rounded-xl backdrop-blur-md border transition-all duration-200',
+              isMobile
+                ? 'size-10 shadow-[0_2px_12px_rgba(0,0,0,0.5)]'
+                : 'gap-2 shadow-[0_4px_24px_rgba(0,0,0,0.5)]',
+              panelOpen
+                ? isMobile
+                  ? 'bg-amber-500/15 border-amber-500/25 text-amber-400'
+                  : 'bg-amber-500/15 border-amber-500/25 text-amber-400 px-3.5 py-2.5'
+                : isMobile
+                  ? 'bg-[#0a0a0c]/80 border-white/[0.08] text-slate-400 active:text-amber-400'
+                  : 'bg-[#0a0a0c]/85 border-white/[0.08] text-slate-400 hover:text-white hover:border-white/[0.12] active:text-amber-400 px-3 py-2.5',
+            )}
+            aria-label="Toggle layers"
+          >
+            <Layers className={isMobile ? 'size-[18px]' : 'size-4'} />
+            {!isMobile && (
+              <span
+                className={cn(
+                  'text-[10px] font-bold uppercase tracking-[0.1em] transition-all duration-200',
+                  panelOpen
+                    ? 'opacity-100'
+                    : 'opacity-0 w-0 overflow-hidden group-hover:opacity-100 group-hover:w-auto',
+                )}
+              >
+                Layers
+              </span>
+            )}
+          </button>
+        )}
+        <div className={docked ? 'flex justify-end' : 'mt-2 flex justify-end'}>
           <ShareButton isMobile={isMobile} />
         </div>
       </div>
@@ -732,16 +729,21 @@ export function MapControls({ showTerritories, onToggleTerritories, mapRef }: Ma
       {!isMobile && <ZoomControls panelOpen={panelOpen} mapRef={mapRef} />}
 
       {/* Desktop panel */}
-      {panelOpen && !isMobile && (
+      {docked && (
         <div
-          className="absolute right-0 top-0 z-[1000] h-full w-[260px] bg-[#0c0c10]/95 backdrop-blur-md border-l border-white/[0.08] shadow-[-4px_0_24px_rgba(0,0,0,0.3)]"
+          className="absolute right-0 top-0 z-[1000] h-full w-[260px] bg-[#0c0c10] border-l border-white/[0.08]"
           style={{ pointerEvents: 'all' }}
         >
           <div className="flex items-center justify-between p-4 border-b border-white/[0.08]">
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500/50 font-serif italic">
               Atlas Layers
             </span>
-            <Button variant="ghost" size="icon-sm" onClick={() => setPanelOpen(false)}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setPanelOpen(false)}
+              aria-label="Close layers"
+            >
               <X className="size-4" />
             </Button>
           </div>

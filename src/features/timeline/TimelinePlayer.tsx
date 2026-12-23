@@ -258,7 +258,15 @@ export function TimelinePlayer() {
                     className={`w-px h-3 mx-auto ${isCurrent ? 'bg-amber-400/70' : 'bg-slate-500/30'}`}
                   />
                   <div
-                    className={`absolute bottom-full mb-1 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] uppercase tracking-[0.18em] pointer-events-none z-10 transition-colors duration-500 ${isCurrent ? 'text-amber-300/90' : 'text-amber-200/35'}`}
+                    className={`absolute bottom-full mb-1 ${
+                      // the outermost names lean inward: centered, they ran
+                      // into the year on the left and the speeds on the right
+                      yearToPercent(tick.year) < 3
+                        ? 'left-0'
+                        : yearToPercent(tick.year) > 97
+                          ? 'right-0'
+                          : 'left-1/2 -translate-x-1/2'
+                    } whitespace-nowrap text-[9px] uppercase tracking-[0.18em] pointer-events-none z-10 transition-colors duration-500 ${isCurrent ? 'text-amber-300/90' : 'text-amber-200/35'}`}
                   >
                     {tick.label}
                   </div>

@@ -12,6 +12,8 @@ interface UIState {
   showGraticule: boolean
   showScaleBar: boolean
   rulerActive: boolean
+  // On desktop the open panel takes its own column and the map gives way.
+  layersPanelOpen: boolean
 }
 
 interface UIActions {
@@ -21,6 +23,18 @@ interface UIActions {
   toggleGraticule: () => void
   toggleScaleBar: () => void
   toggleRuler: () => void
+  setLayersPanelOpen: (open: boolean) => void
+}
+
+/** First-time discoverability: new visitors see the presets and 20+ layers
+ *  at once. Desktop only — a full-screen drawer would be intrusive on a
+ *  phone. Decided before first paint, so the map is born at its final size. */
+function firstVisitOnDesktop(): boolean {
+  try {
+    return !localStorage.getItem('layersPanelSeen') && window.innerWidth >= 768
+  } catch {
+    return false
+  }
 }
 
 const initialState: UIState = {
@@ -30,6 +44,7 @@ const initialState: UIState = {
   showGraticule: false,
   showScaleBar: false,
   rulerActive: false,
+  layersPanelOpen: firstVisitOnDesktop(),
 }
 
 export const useUIStore = create<UIState & UIActions>((set) => ({
@@ -49,6 +64,8 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   toggleScaleBar: () => set((state) => ({ showScaleBar: !state.showScaleBar })),
 
   toggleRuler: () => set((state) => ({ rulerActive: !state.rulerActive })),
+
+  setLayersPanelOpen: (layersPanelOpen) => set({ layersPanelOpen }),
 }))
 
 export function getInitialUIState(): UIState {

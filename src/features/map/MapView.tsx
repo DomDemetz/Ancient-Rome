@@ -41,7 +41,7 @@ import { EmperorBanner } from './controls/EmperorBanner'
 import { StatsOverlay } from './controls/StatsOverlay'
 import { TimelinePlayer } from '@/features/timeline/TimelinePlayer'
 import { useTimelineStore } from '@/stores/useTimelineStore'
-import { useMapNavStore } from '@/stores/useMapNavStore'
+import { useMapNavStore, viewFromParams } from '@/stores/useMapNavStore'
 import { useUIStore } from '@/stores/useUIStore'
 
 /** Listens for flyTo requests from the global nav store and highlights the target */
@@ -103,6 +103,8 @@ function MapNavHandler() {
 
     // Remove any highlight still pending from a previous search
     highlightCleanup.current?.()
+
+    if (!pendingFlyTo.mark) return
 
     // Add a ring around the target after the fly animation. 8s, not 4:
     // arrivals read the record panel first, and the ring was gone before
@@ -199,6 +201,18 @@ function BasePane() {
   return null
 }
 
+/** Leaflet only watches the window; the layer panel resizes the map alone. */
+function FitContainer() {
+  const map = useMap()
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => map.invalidateSize({ animate: false }))
+    ro.observe(map.getContainer())
+    return () => ro.disconnect()
+  }, [map])
+  return null
+}
+
 /** Toast notification for layer load errors — auto-dismisses after 4s */
 function LayerErrorToast() {
   const loadError = useMapLayerStore((s) => s.loadError)
@@ -286,6 +300,9 @@ export function MapView() {
   const showGraticule = useUIStore((s) => s.showGraticule)
   const rulerActive = useUIStore((s) => s.rulerActive)
   const isMobile = useUIStore((s) => s.isMobile)
+  const panelDocked = useUIStore((s) => s.layersPanelOpen && !s.isMobile)
+  // where a shared link points; the URL also remembers the view across lenses
+  const [start] = useState(() => viewFromParams(new URLSearchParams(window.location.search)))
 
   // Smart default: open with Conquest preset at 100 AD with brief autoplay
   const initRef = useRef(false)
@@ -416,129 +433,134 @@ export function MapView() {
   return (
     <div className="relative w-full h-full flex flex-col" style={{ background: '#0f0a1a' }}>
       <div className="flex-1 relative">
-        <MapContainer
-          center={ROME_CENTER}
-          zoom={DEFAULT_ZOOM}
-          // Background = the sea: it is what shows wherever a pan outruns the
-          // tiles, and open sea is invisible pop-in — the house-dark boot
-          // frame stays on the wrapper div above.
-          style={{ width: '100%', height: '100%', background: GROUND.sea }}
-          zoomControl={false}
-          preferCanvas
-          // no 200ms tile fade on phones: with the edge buffer the tiles are
-          // usually READY — the fade itself was the visible "loading" feel
-          fadeAnimation={!L.Browser.mobile}
-          ref={mapRef}
-        >
-          <Attribution html={attribution} />
-          <BasePane />
-          <LandGround />
-          <WaterGround />
-          <MapNavHandler />
+        {/* the map's own column: an open layer panel stands beside it, so it
+            never hides the east, the zoom buttons or the credits */}
+        <div className="absolute inset-y-0 left-0" style={{ right: panelDocked ? 260 : 0 }}>
+          <MapContainer
+            center={start ? [start.lat, start.lng] : ROME_CENTER}
+            zoom={start?.zoom ?? DEFAULT_ZOOM}
+            // Background = the sea: it is what shows wherever a pan outruns the
+            // tiles, and open sea is invisible pop-in — the house-dark boot
+            // frame stays on the wrapper div above.
+            style={{ width: '100%', height: '100%', background: GROUND.sea }}
+            zoomControl={false}
+            preferCanvas
+            // no 200ms tile fade on phones: with the edge buffer the tiles are
+            // usually READY — the fade itself was the visible "loading" feel
+            fadeAnimation={!L.Browser.mobile}
+            ref={mapRef}
+          >
+            <Attribution html={attribution} />
+            <BasePane />
+            <LandGround />
+            <WaterGround />
+            <MapNavHandler />
+            <FitContainer />
 
-          {/* Render order: base layers -> overlays -> point layers */}
-          {/* The world's polities (Cliopatria/Seshat, CC BY 4.0) — beneath Rome */}
-          {showEmpires && empiresData && <EmpiresLayer data={empiresData} />}
-          {showTerritories && territories && <TerritoryLayer snapshots={territories} />}
-          <SeaLabels />
-          {/* famous-site names at z>=10 — the overlay self-gates by zoom and
+            {/* Render order: base layers -> overlays -> point layers */}
+            {/* The world's polities (Cliopatria/Seshat, CC BY 4.0) — beneath Rome */}
+            {showEmpires && empiresData && <EmpiresLayer data={empiresData} />}
+            {showTerritories && territories && <TerritoryLayer snapshots={territories} />}
+            <SeaLabels />
+            {/* famous-site names at z>=10 — the overlay self-gates by zoom and
               only labels types whose dot layer is actually on */}
-          <MonumentLabels />
-          {showGraticule && <Graticule />}
+            <MonumentLabels />
+            {showGraticule && <Graticule />}
 
-          {/* Base layers — every record is date-bounded and self-filters (start/
+            {/* Base layers — every record is date-bounded and self-filters (start/
               end or attested/decline years), so they render across the WHOLE
               timeline, each only within its own years. This is the "places &
               networks over time" base; territory is the empire overlay on top.
               Nothing dateless can appear, so none of it pops up at the wrong era. */}
-          {showRoads && roadsData && <RoadLayer data={roadsData} />}
-          {showItinereRoads && itinereRoadsData && <ItinereRoadLayer data={itinereRoadsData} />}
-          {showTradeNetwork && tradeNetworkData && (
-            <TradeNetworkLayer data={tradeNetworkData} placesOn={showSettlements || showCities} />
-          )}
+            {showRoads && roadsData && <RoadLayer data={roadsData} />}
+            {showItinereRoads && itinereRoadsData && <ItinereRoadLayer data={itinereRoadsData} />}
+            {showTradeNetwork && tradeNetworkData && (
+              <TradeNetworkLayer data={tradeNetworkData} placesOn={showSettlements || showCities} />
+            )}
 
-          {/* THE canonical place layer — one node per real place, merged from
+            {/* THE canonical place layer — one node per real place, merged from
               DARE + Chandler + Pleiades + Wikidata (ENTITY-MODEL.md). Renders
               across ALL eras; every node is date-bounded, population nodes are
               labeled and sized, DARE-typed nodes keep the category legend. */}
-          {(showSettlements || showCities) && placesData && (
-            <PlacesLayer
-              data={placesData}
-              enabledTypes={enabledTypes}
-              hiddenCategories={hiddenCategories}
-              showSettlements={showSettlements}
-              showCities={showCities}
-            />
-          )}
+            {(showSettlements || showCities) && placesData && (
+              <PlacesLayer
+                data={placesData}
+                enabledTypes={enabledTypes}
+                hiddenCategories={hiddenCategories}
+                showSettlements={showSettlements}
+                showCities={showCities}
+              />
+            )}
 
-          {/* Roman-scoped layers — institutions & enrichment with no post-antiquity
+            {/* Roman-scoped layers — institutions & enrichment with no post-antiquity
               data. Gated at the detail horizon; nothing here reaches the Middle Ages. */}
-          {detailEra && (
-            <>
-              {showProvinces && provincesData && (
-                <ProvinceLayer
-                  data={provincesData}
-                  labels={provinceLabels ?? undefined}
-                  changes={provinceChanges ?? undefined}
-                  senatorialProvinces={senatorialProvincesData}
-                />
-              )}
-              {showWater && waterData && <WaterLayer data={waterData} />}
-              {showPresence && presenceData && <PresenceLayer data={presenceData} />}
-              {showLimes && limesData && <LimesLayer data={limesData} />}
-              {showIslamicConquests && islamicConquestsData && (
-                <IslamicConquestsLayer data={islamicConquestsData} />
-              )}
-              {showFortifications && fortificationsData && (
-                <FortificationLayer data={fortificationsData} />
-              )}
-              {showAqueducts && <AqueductLayer lines={aqueductLinesData} />}
-              {showEpigraphy && epigraphyData && <EpigraphyLayer data={epigraphyData} />}
-              {showLegions && legionsData && <LegionDeploymentLayer data={legionsData} />}
-              {showNotablePeople && notablePeopleData && (
-                <NotablePeopleLayer data={notablePeopleData} />
-              )}
-            </>
-          )}
+            {detailEra && (
+              <>
+                {showProvinces && provincesData && (
+                  <ProvinceLayer
+                    data={provincesData}
+                    labels={provinceLabels ?? undefined}
+                    changes={provinceChanges ?? undefined}
+                    senatorialProvinces={senatorialProvincesData}
+                  />
+                )}
+                {showWater && waterData && <WaterLayer data={waterData} />}
+                {showPresence && presenceData && <PresenceLayer data={presenceData} />}
+                {showLimes && limesData && <LimesLayer data={limesData} />}
+                {showIslamicConquests && islamicConquestsData && (
+                  <IslamicConquestsLayer data={islamicConquestsData} />
+                )}
+                {showFortifications && fortificationsData && (
+                  <FortificationLayer data={fortificationsData} />
+                )}
+                {showAqueducts && <AqueductLayer lines={aqueductLinesData} />}
+                {showEpigraphy && epigraphyData && <EpigraphyLayer data={epigraphyData} />}
+                {showLegions && legionsData && <LegionDeploymentLayer data={legionsData} />}
+                {showNotablePeople && notablePeopleData && (
+                  <NotablePeopleLayer data={notablePeopleData} />
+                )}
+              </>
+            )}
 
-          {/* THE entity atlas — every point-entity category through the one
+            {/* THE entity atlas — every point-entity category through the one
               renderer; one dot per real-world entity (unified rework) */}
-          {DATASET_REGISTRY.filter((cfg) => {
-            const ds = datasetState[cfg.id]
-            return ds?.show && ds.data
-          }).map((cfg) => (
-            <AtlasLayer key={cfg.id} data={datasetState[cfg.id].data!} config={cfg} />
-          ))}
+            {DATASET_REGISTRY.filter((cfg) => {
+              const ds = datasetState[cfg.id]
+              return ds?.show && ds.data
+            }).map((cfg) => (
+              <AtlasLayer key={cfg.id} data={datasetState[cfg.id].data!} config={cfg} />
+            ))}
 
-          {/* Battles render in every era — the Byzantine centuries have their
+            {/* Battles render in every era — the Byzantine centuries have their
               own pivotal sieges (Constantinople 674, 717, 1204, 1453; Manzikert). */}
-          {showBattles && battlesData && <BattleLayer data={battlesData} />}
-          {rulerActive && <Ruler />}
-        </MapContainer>
+            {showBattles && battlesData && <BattleLayer data={battlesData} />}
+            {rulerActive && <Ruler />}
+          </MapContainer>
 
-        {/* atlas-plate vignette: sits over the map, under the UI */}
-        <div className="map-vignette" aria-hidden />
+          {/* atlas-plate vignette: sits over the map, under the UI */}
+          <div className="map-vignette" aria-hidden />
+
+          {/* bottom-left keys: site colors, then distances */}
+          <div
+            className={`absolute z-[1000] left-3 flex items-end gap-2 pointer-events-none ${
+              isMobile ? 'bottom-4' : 'bottom-6'
+            }`}
+          >
+            {DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show) && <SitesLegend />}
+            <ScaleLegend />
+          </div>
+
+          {showEmperors && emperorsData && <EmperorBanner emperors={emperorsData} />}
+
+          <StatsOverlay />
+          <LayerErrorToast />
+        </div>
 
         <MapControls
           showTerritories={showTerritories}
           onToggleTerritories={() => setShowTerritories((v) => !v)}
           mapRef={mapRef}
         />
-
-        {/* bottom-left keys: site colors, then distances */}
-        <div
-          className={`absolute z-[1000] left-3 flex items-end gap-2 pointer-events-none ${
-            isMobile ? 'bottom-4' : 'bottom-6'
-          }`}
-        >
-          {DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show) && <SitesLegend />}
-          <ScaleLegend />
-        </div>
-
-        {showEmperors && emperorsData && <EmperorBanner emperors={emperorsData} />}
-
-        <StatsOverlay />
-        <LayerErrorToast />
       </div>
 
       <TimelinePlayer />
