@@ -101,7 +101,7 @@ export const CITY_PLANS: Array<{
     box: [40.98, 28.905, 41.045, 29.0],
     view: [41.0135, 28.953, 14],
     years: [-657, 1453],
-    nodes: ['pl-520998', 'pl-77402394', 'pl-520985'],
+    nodes: ['pl-520998', 'pl-520985'],
     load: () => import('./constantinople.json?raw'),
   },
   {

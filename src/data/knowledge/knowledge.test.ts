@@ -95,6 +95,52 @@ describe('the encyclopedia articles', () => {
   })
 })
 
+describe('the cities', () => {
+  type Row = {
+    id: string
+    name: string
+    lat: number
+    lng: number
+    startYear: number
+    endYear: number
+    populations?: { year: number; population: number }[]
+    dare?: { major: boolean }
+  }
+  const cities = JSON.parse(
+    readFileSync(join(__dirname, '../places/places-core.json'), 'utf8'),
+  ) as Row[]
+
+  it('are on the map once, not as the ancient town and again as the later one', () => {
+    const km = (a: Row, b: Row) =>
+      Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) * 111.2
+    const twice = cities
+      .filter((a) => a.populations)
+      .flatMap((a) =>
+        cities.filter((b) => b.dare?.major && b.id !== a.id && km(a, b) < 1).map((b) => [a, b]),
+      )
+      .map(([a, b]) => `${a!.name} / ${b!.name}`)
+    // a legion's camp next to its town, and a village next to the palace
+    expect(twice).toEqual(['Budapest / Aquincum Castra', 'Persepolis / Matezzish?'])
+  })
+
+  it('and the towns have the years of their period, not the one in its middle', () => {
+    const towns = JSON.parse(
+      readFileSync(join(__dirname, '../places/places-detail.json'), 'utf8'),
+    ) as Row[]
+    const middles = new Set([-600, -450, -200, 50, 250, 400])
+    const wrong = towns.filter(
+      (t) =>
+        !t.dare && t.id.startsWith('pl-') && middles.has(t.startYear) && middles.has(t.endYear),
+    )
+    expect(wrong.map((t) => t.name)).toEqual([])
+  })
+
+  it('are there for more than the one year somebody counted them', () => {
+    const lone = cities.filter((c) => c.populations && c.endYear > -753)
+    expect(lone.filter((c) => c.endYear === c.startYear).map((c) => c.name)).toEqual(['Taluqan'])
+  })
+})
+
 describe('the battles', () => {
   type Row = { id: string; name: string; startYear: number }
   const battles = JSON.parse(

@@ -1,10 +1,10 @@
 {
  "amphitheater": {
   "file": "amphitheater.json",
-  "count": 288,
+  "count": 289,
   "tiers": {
    "1": 259,
-   "2": 29
+   "2": 30
   },
   "kb": 40
  },
@@ -40,9 +40,9 @@
  },
  "bridge": {
   "file": "bridge.json",
-  "count": 3329,
+  "count": 3328,
   "tiers": {
-   "1": 136,
+   "1": 135,
    "2": 3108,
    "3": 85
   },
@@ -69,10 +69,10 @@
  },
  "cemetery": {
   "file": "cemetery.json",
-  "count": 7991,
+  "count": 7990,
   "tiers": {
    "1": 162,
-   "2": 7801,
+   "2": 7800,
    "3": 28
   },
   "kb": 887
@@ -180,7 +180,7 @@
    "2": 1777,
    "3": 134
   },
-  "kb": 230
+  "kb": 229
  },
  "monastery": {
   "file": "monastery.json",
@@ -223,8 +223,8 @@
   "file": "port.json",
   "count": 5925,
   "tiers": {
-   "1": 522,
-   "2": 5401,
+   "1": 521,
+   "2": 5402,
    "3": 2
   },
   "kb": 746
@@ -266,13 +266,13 @@
  },
  "sanctuary": {
   "file": "sanctuary.json",
-  "count": 1163,
+  "count": 1162,
   "tiers": {
-   "1": 325,
+   "1": 324,
    "2": 836,
    "3": 2
   },
-  "kb": 149
+  "kb": 147
  },
  "settlement": {
   "file": "settlement.json",
@@ -304,10 +304,10 @@
  },
  "theater": {
   "file": "theater.json",
-  "count": 1124,
+  "count": 1123,
   "tiers": {
    "1": 394,
-   "2": 730
+   "2": 729
   },
   "kb": 132
  },

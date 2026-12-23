@@ -16,6 +16,7 @@ and is safe to run again.
 - Modelski's cities came in twice: through the merged city list and on their own.
 - "Magnesia (Asia) (1)" is a row label, not a name; and the ancient names come in
   (registry/ancient-names.json: name, and the year it gave way).
+- Some cities were there twice, as the ancient town and as the later one (SAME).
 """
 
 import json
@@ -49,10 +50,118 @@ NAMES = {
     "pl-900032": "Augsburg",
     "pl-550434": "Alexandria Troas",
     "pl-295279": "Iol Caesarea",
+    "pl-707558": "Nicosia",
+    "dare-22307": "Rayy",
+    "pl-481900": "Ohrid",
+    "pl-785975": "Qus",
+    "pl-727188": "Fuwwah",
+    "pl-894043": "Anbar",
+    "pl-29802": "Kerman",
+    "pl-167719": "Vienne",
+    "ch-chandler-brussel-1374": "Brussels",
+    "ch-chandler-konye-urgench-1200": "Gurganj",
+    "ch-chandler-louveigne-1200": "Leuven",
+    "ch-chandler-nurnberg-1219": "Nuremberg",
+    "ch-chandler-oporto-1383": "Porto",
+    "ch-chandler-sidjilmasa-757": "Sijilmasa",
+    "dare-22333": "Eridu",  # Tell Abu Shahrain; the gazetteer calls it Larsa
+}
+# One city, two nodes: the gazetteer's Mediolanum and the population table's Milan
+# drew two dots and two names on one spot. The first goes into the second.
+SAME = {
+    "dare-1445": "pl-383706",  # Milan
+    "dare-299": "pl-108751",  # Cologne
+    "dare-16879": "pl-462410",  # Palermo
+    "pl-77402394": "pl-520998",  # Byzantium, Constantinople
+    "pl-935832829": "pl-961873",  # Erk Kala, the oldest part of Merv
+    "ch-chandler-qum-1150": "pl-903036",  # Qom
+    "ch-chandler-rayy-800": "dare-22307",  # Rayy
+    "ch-chandler-nicosia-1400": "pl-707558",  # Nicosia
+    "dare-41280": "pl-452416",  # Rhegium, and the cape beside it
+    "dare-22334": "dare-22333",  # Eridu
+    # and these stood elsewhere: the table's coordinates were looked up by name
+    "ch-chandler-ohrid-1000": "pl-481900",  # stood in northern Bulgaria
+    "ch-chandler-kush-800": "pl-785975",  # Qus in Upper Egypt, not Kush in the Sudan
+    "ch-chandler-fua-1090": "pl-727188",  # Fuwwah on the Nile, stood in Alexandria
+    "ch-chandler-dongola-975": "pl-865674318",  # the old Dongola of the kings of Makuria
+    "ch-chandler-anbar-800": "pl-894043",
+    "ch-chandler-kalaa-1050": "wd-Q500367",  # the Qal'a of the Hammadids
+    "ch-chandler-elvira-1000": "dare-39583",
+    "ch-chandler-kerkira--430": "dare-21985",
+    "ch-chandler-kerman-1100": "pl-29802",
+    "ch-chandler-yadz-1300": "pl-29811",
+}
+# the files that name a place node, and follow it there
+REFER = ("registry/crosswalk-hanson.json", "registry/crosswalk-modelski.json",
+         "registry/crosswalk-orbis.json", "trade/orbis.json", "trade/orbis-temporal.json")
+# Slips in the population table: Palermo with 125 people between 90,000 and
+# 150,000, Baghdad with 10,000 between 150,000 and 100,000, Aleppo and Tbilisi
+# with none in cities that were there.
+SLIPS = {("pl-462410", 1150): 125000, ("pl-893952", 1150): 100000, ("pl-658409", 1300): None, ("pl-863903", 1100): None}
+# Rome destroyed both in 146 BC, and Caesar founded both again a hundred years later
+RUINED = {"pl-314921": (-146, -44), "pl-900000": (-146, -44)}
+# Bobastro stood on Malaga: Ibn Hafsun's fortress is in the mountains, 40 km inland
+MOVED = {
+    "ch-chandler-bobastro-900": (36.9014, -4.7817),
+    "ch-chandler-sarai-1250": (47.18, 47.43),  # the Golden Horde's capital on the lower Volga, not on the Oka
+}
+# The table knows a city from its first estimate to its last: Pliska was there in
+# the year 800 and in no other, Kiev came up in 1000. Founded or first named, and
+# the end where a city ended.
+LIVES = {
+    "ch-chandler-aror-622": (450, 962),
+    "ch-chandler-astrakhan-800": (750, None),
+    "ch-chandler-bergen-1270": (1070, None),
+    "ch-chandler-bobastro-900": (880, 928),
+    "ch-chandler-bost-1100": (661, 1221),
+    "ch-chandler-dublin-1050": (841, None),
+    "ch-chandler-edinburgh-1327": (1125, None),
+    "ch-chandler-erfurt-1200": (742, None),
+    "ch-chandler-gdansk-1367": (997, None),
+    "ch-chandler-hamburg-1311": (808, None),
+    "ch-chandler-kiev-1000": (860, None),
+    "ch-chandler-konye-urgench-1200": (712, 1388),
+    "ch-chandler-krakow-1300": (965, None),
+    "ch-chandler-leipzig-1189": (1015, None),
+    "ch-chandler-lubeck-1227": (1143, None),
+    "ch-chandler-magdeburg-1300": (805, None),
+    "ch-chandler-marrakech-1100": (1070, None),
+    "ch-chandler-moscow-1337": (1147, None),
+    "ch-chandler-munich-1255": (1158, None),
+    "ch-chandler-nizhniy-novgorod-1350": (1221, None),
+    "ch-chandler-novgorod-1000": (859, None),
+    "ch-chandler-nurnberg-1219": (1050, None),
+    "ch-chandler-pliska-800": (681, 1000),
+    "ch-chandler-preslav-900": (893, 1000),
+    "ch-chandler-pskov-1100": (903, None),
+    "ch-chandler-riga-1450": (1201, None),
+    "ch-chandler-roskilde-1274": (980, None),
+    "ch-chandler-sarai-1250": (1250, 1395),
+    "ch-chandler-sidjilmasa-757": (757, 1393),
+    "ch-chandler-smolensk-1150": (863, None),
+    "ch-chandler-tver-1300": (1164, None),
+    "ch-chandler-vilnius-1350": (1323, None),
+    "ch-chandler-vladimir-1175": (1108, None),
+    "dare-39583": (756, 1010),  # Medina Elvira
+    "pl-810796636": (825, None),  # Murcia
+    "pl-818739154": (697, None),  # Venice
+    "pl-900041": (985, None),  # Montpellier
+    "pl-912821": (636, None),  # Basra
+    "pl-894043": (-30, 1300),  # Anbar
+    "wd-Q500367": (1007, 1152),
 }
 # Capua of the Romans is Santa Maria Capua Vetere. Its people moved to Casilinum,
 # 5 km away, in 856 and took the name along; the curve had gone with them.
-MOVED_CURVES = {"pl-432763": "dare-21762"}
+MOVED_CURVES = {
+    "pl-432763": "dare-21762",
+    "pl-226660": "dare-16458",  # Cherson of the Byzantines in the Crimea; Kherson is of 1778
+    # Hanson measured the city; his figure was matched to the village next to it
+    "pl-736934": "pl-736948",  # Arsinoe in the Fayum, once Crocodilopolis
+}
+
+
+# the gazetteer's country codes: "Kirman IRN", and sometimes nothing but "IRN"
+CODES = re.compile(r"\s*\b(?:AFG|ALB|ARM|AZE|BAN|BRM|CHN|CYX|ETH|GEO|GRE|IRN|IRQ|LBY|PAK|POR|SAU|SRI|TKM|UKR|UZB)\b")
 
 
 def km(a, b):
@@ -102,6 +211,11 @@ def main():
         if named != p["name"]:
             p["name"] = p.get("modern") or "Unnamed town" if named == "Unknown" else named
             did["row labels off names"] += 1
+        if CODES.search(p.get("modern", "")):
+            p["modern"] = CODES.sub("", p["modern"]).strip()
+            if not p["modern"]:
+                p.pop("modern")
+            did["country codes off names"] += 1
         pts = p.pop("populations", None)
         if not pts:
             continue
@@ -125,8 +239,6 @@ def main():
         did["points after 1453"] += len(curve) - len(kept)
         if kept:
             p["populations"] = kept
-        if p["id"] in STARTS:
-            p["startYear"] = STARTS[p["id"]]
 
     # cities that began after the atlas ends; a Pleiades place under one is older than that
     out = []
@@ -161,6 +273,41 @@ def main():
                 break
     did["cities listed twice"] = len(gone)
     places = [p for p in places if p["id"] not in gone]
+    by_id = {p["id"]: p for p in places}
+    for a, b in SAME.items():
+        if a not in by_id:
+            continue
+        old, new = by_id[a], by_id[b]
+        new["startYear"], new["endYear"] = min(old["startYear"], new["startYear"] or old["startYear"]), max(old["endYear"], new["endYear"])
+        if new.get("wiki", ["", "chandler"])[1].startswith("chandler"):
+            new.pop("wiki", None)  # the ancient town's record says more
+        new.pop("near", None)  # "2 km from" itself
+        for k, v in old.items():
+            if k != "near" and not (k == "modern" and "dare" in new):
+                new.setdefault(k, v)
+        did["two nodes for one city"] += 1
+    places = [p for p in places if p["id"] not in SAME]
+    if "orbis" in by_id.get("ch-chandler-bobastro-900", {}):
+        by_id["pl-265963"]["orbis"] = by_id["ch-chandler-bobastro-900"].pop("orbis")
+    for i, (lat, lng) in MOVED.items():
+        by_id[i]["lat"], by_id[i]["lng"] = lat, lng
+    for i, (start, end) in LIVES.items():
+        by_id[i]["startYear"], by_id[i]["endYear"] = start, end or by_id[i]["endYear"]
+    for p in places:
+        c = p.get("populations")
+        if not c:
+            continue
+        for q in c:
+            q["population"] = SLIPS.get((p["id"], q["year"]), q["population"])
+        c = [q for q in c if q["population"] is not None]
+        if p["id"] in RUINED and all(q["population"] for q in c):
+            fall, again = RUINED[p["id"]]
+            last = [q for q in c if q["year"] < fall][-1]["population"]
+            c += [{"year": fall - 1, "population": last}, {"year": fall, "population": 0}, {"year": again, "population": 0}]
+            c.sort(key=lambda q: q["year"])
+        p["populations"] = c
+        if p["id"] in STARTS:
+            p["startYear"] = STARTS[p["id"]]
     # Lyon was Lugdunum: Chandler lists the cities under their modern names
     ancient = json.load(open(DATA / "registry" / "ancient-names.json"))
     by_id = {p["id"]: p for p in places}
@@ -184,6 +331,14 @@ def main():
         with open(f, "a") as h:
             h.write("\n")
         print(f"{name}.json: {len(rows)} nodes, {f.stat().st_size // 1024} KB")
+    to = {**SAME, "ch-chandler-bobastro-900": "pl-265963"}  # what pointed there meant the port of Malaga
+    for name in REFER:
+        f = DATA / name
+        raw = f.read_text()
+        text = re.sub(r'"(%s)"' % "|".join(map(re.escape, to)), lambda m: f'"{to[m.group(1)]}"', raw)
+        if text != raw:
+            f.write_text(text)
+            print(f"{name}: follows the nodes")
     search = search_rows(places)
     f = DATA / "registry" / "cities-search.json"
     dump_atomic(search, f, ensure_ascii=False, separators=(",", ":"))

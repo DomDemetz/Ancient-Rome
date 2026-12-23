@@ -43,7 +43,7 @@ const EST_TO = 450
 export function sizeAt(p: PlaceNode, year: number): number | null {
   if (!inWindow(p.startYear, p.endYear, year)) return null
   const dated = p.populations ? popAt(p.populations, year) : null
-  if (dated != null) return dated
+  if (dated != null) return dated || null // 0: it lay in ruins (Carthage, 146 to 44 BC)
   return p.est && year >= EST_FROM && year <= EST_TO ? p.est : null
 }
 

@@ -188,15 +188,16 @@ const BUILDING_TYPE_MAP: Record<string, string> = {
   column: 'column',
 }
 
-const PERIOD_YEARS: Record<string, number> = {
-  archaic: -600,
-  classical: -450,
-  'hellenistic-republican': -200,
-  'roman-republic': -200,
-  roman: 50,
-  'roman-early-empire': 50,
-  'roman-late-empire': 250,
-  'late-antique': 400,
+/** The years of the periods, as the Barrington Atlas counts them. */
+const PERIOD_SPANS: Record<string, [from: number, to: number]> = {
+  archaic: [-750, -550],
+  classical: [-550, -330],
+  'hellenistic-republican': [-330, -30],
+  'roman-republic': [-330, -30],
+  roman: [-30, 300],
+  'roman-early-empire': [-30, 300],
+  'roman-late-empire': [-30, 300],
+  'late-antique': [300, 640],
 }
 
 // ---------------------------------------------------------------------------
@@ -262,7 +263,7 @@ function matchKeyword(placeTypes: string[], keywords: string[]): string | null {
 
 /**
  * Get startYear and endYear from attestation periods.
- * Uses earliest period for startYear, latest for endYear.
+ * From the start of the earliest period to the end of the latest.
  */
 function getTimePeriods(place: PleiadesPlace): { startYear: number; endYear: number } {
   let earliest = Infinity
@@ -273,10 +274,10 @@ function getTimePeriods(place: PleiadesPlace): { startYear: number; endYear: num
       if (!loc.attestations) continue
       for (const att of loc.attestations) {
         const key = (att.timePeriod || '').toLowerCase()
-        for (const [period, year] of Object.entries(PERIOD_YEARS)) {
+        for (const [period, [from, to]] of Object.entries(PERIOD_SPANS)) {
           if (key.includes(period)) {
-            if (year < earliest) earliest = year
-            if (year > latest) latest = year
+            if (from < earliest) earliest = from
+            if (to > latest) latest = to
           }
         }
       }
@@ -284,8 +285,9 @@ function getTimePeriods(place: PleiadesPlace): { startYear: number; endYear: num
   }
 
   return {
-    startYear: earliest === Infinity ? 50 : earliest,
-    endYear: latest === -Infinity ? 250 : latest,
+    // 0: no date is given, and none is made up
+    startYear: earliest === Infinity ? 0 : earliest,
+    endYear: latest === -Infinity ? 0 : latest,
   }
 }
 
