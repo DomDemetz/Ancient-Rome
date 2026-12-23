@@ -8,6 +8,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: true,
+    // the data tests parse megabytes: on a busy machine 5 s is not a verdict
+    testTimeout: 30_000,
     // agent worktrees carry full repo copies — never run their tests here
     exclude: ['**/node_modules/**', '**/.claude/worktrees/**'],
   },

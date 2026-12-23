@@ -1,6 +1,7 @@
 import type { PlaceNode } from '@/data/places'
 import { esc } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
+import { approximateNote } from './approximate'
 import { DARE_TYPE_LABELS, DARE_TYPE_TO_CATEGORY, CATEGORY_STYLES } from './settlementStyles'
 
 /** ORBIS siteType → popup wording (a place's role in the trade network). */
@@ -53,6 +54,7 @@ export function baseTooltipHtml(
   if (p.vici?.length)
     details.push(`${p.vici.length} archaeological site${p.vici.length > 1 ? 's' : ''}`)
   if (p.orbis) details.push(TRADE_ROLE_LABELS[p.orbis.type] ?? 'Trade site')
+  if (p.within) details.push(approximateNote(p.within))
   if (p.near) details.push(`${p.near[1]} km ${p.near[2]} of ${esc(p.near[0])}`)
   if (details.length) html += `<div class="map-tooltip-detail">${details.join(' · ')}</div>`
   if (year >= 0 && pop != null && pop > 0) {

@@ -10,18 +10,20 @@ The application code, the narrative/editorial content, and the interface are our
 
 ## Core place & geography data
 
-| Source                                                                              | What we use                                                                  | License                                                                    | Attribution                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [Pleiades](https://pleiades.stoa.org/)                                              | Ancient places, coordinates, names                                           | **CC-BY 3.0** ✅                                                           | Ancient World Mapping Center & Institute for the Study of the Ancient World                                                          |
-| [AWMC geodata](https://github.com/AWMC/geodata)                                     | Coastlines, features, roads                                                  | **ODbL 1.0** ✅ — _share-alike_                                            | AWMC; derived from the Barrington Atlas & OpenStreetMap                                                                              |
-| [DARE](https://imperium.ahlfeldt.se/)                                               | Roads, settlements, provinces, water                                         | **CC-BY-SA 3.0** ✅ — _share-alike_                                        | Johan Åhlfeldt (Digital Atlas of the Roman Empire)                                                                                   |
-| [ORBIS v2](https://github.com/emeeks/orbis_v2)                                      | Route network / travel model                                                 | **MIT** ✅                                                                 | Elijah Meeks & Walter Scheidel, Stanford University                                                                                  |
-| [Vici.org](https://vici.org/)                                                       | Archaeological sites                                                         | **CC-BY-SA 3.0** ✅ — _share-alike_                                        | René Voorburg / Vici.org contributors                                                                                                |
-| [Cliopatria (Seshat)](https://github.com/Seshat-Global-History-Databank/cliopatria) | World polity shapes over time                                                | **CC-BY 4.0** ✅ verified                                                  | Seshat Global History Databank (Nature Sci Data 2025)                                                                                |
-| [DARMC / Mapping Past Societies](https://darmc.harvard.edu/)                        | Late-antique provinces (AD 303–324, AD 500); Islamic conquest phases 622–750 | **CC-BY-NC-SA 4.0** ⚠️ _non-commercial, share-alike_ (verified 2026-07-11) | Harvard University; Barrington-derived. Fetched via harvard-cga.maps.arcgis.com FeatureServer (Roman_World 15–16, Medieval_World 71) |
-| [Seshat Databank](https://seshat-db.com/)                                           | Polity capitals & descriptions (live API)                                    | **CC-BY** (per Zenodo release) ✅ verified 2026-07-11                      | Seshat Global History Databank; joined to Cliopatria via SeshatID                                                                    |
-| [Wikidata](https://www.wikidata.org/)                                               | Structured entity data                                                       | **CC0** (public domain)                                                    | Wikidata contributors                                                                                                                |
-| [Wikipedia](https://en.wikipedia.org/)                                              | Entity descriptions / enrichment                                             | text under **CC-BY-SA 4.0**                                                | Wikipedia contributors                                                                                                               |
+| Source                                                                              | What we use                                                                   | License                                                                                                    | Attribution                                                                                                                          |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Pleiades](https://pleiades.stoa.org/)                                              | Ancient places, coordinates, names                                            | **CC-BY 3.0** ✅                                                                                           | Ancient World Mapping Center & Institute for the Study of the Ancient World                                                          |
+| [AWMC geodata](https://github.com/AWMC/geodata)                                     | Ancient coast by period, lakes, rivers, roads                                 | **ODbL 1.0** ✅ — _share-alike_                                                                            | AWMC; derived from the Barrington Atlas & OpenStreetMap                                                                              |
+| [DARE](https://imperium.ahlfeldt.se/)                                               | Roads, settlements, provinces, water                                          | **CC-BY-SA 3.0** ✅ — _share-alike_                                                                        | Johan Åhlfeldt (Digital Atlas of the Roman Empire)                                                                                   |
+| [Mapterhorn](https://mapterhorn.com/)                                               | Elevation behind the relief (tiles baked to z7, live beyond)                  | open terrain data, credits per source at [mapterhorn.com/attribution](https://mapterhorn.com/attribution/) |
+| [Natural Earth](https://www.naturalearthdata.com/)                                  | Vegetation color of the land; coast, lakes, rivers beyond the ancient sources | **Public domain** ✅                                                                                       |
+| [ORBIS v2](https://github.com/emeeks/orbis_v2)                                      | Route network / travel model                                                  | **MIT** ✅                                                                                                 | Elijah Meeks & Walter Scheidel, Stanford University                                                                                  |
+| [Vici.org](https://vici.org/)                                                       | Archaeological sites                                                          | **CC-BY-SA 3.0** ✅ — _share-alike_                                                                        | René Voorburg / Vici.org contributors                                                                                                |
+| [Cliopatria (Seshat)](https://github.com/Seshat-Global-History-Databank/cliopatria) | World polity shapes over time                                                 | **CC-BY 4.0** ✅ verified                                                                                  | Seshat Global History Databank (Nature Sci Data 2025)                                                                                |
+| [DARMC / Mapping Past Societies](https://darmc.harvard.edu/)                        | Late-antique provinces (AD 303–324, AD 500); Islamic conquest phases 622–750  | **CC-BY-NC-SA 4.0** ⚠️ _non-commercial, share-alike_ (verified 2026-07-11)                                 | Harvard University; Barrington-derived. Fetched via harvard-cga.maps.arcgis.com FeatureServer (Roman_World 15–16, Medieval_World 71) |
+| [Seshat Databank](https://seshat-db.com/)                                           | Polity capitals & descriptions (live API)                                     | **CC-BY** (per Zenodo release) ✅ verified 2026-07-11                                                      | Seshat Global History Databank; joined to Cliopatria via SeshatID                                                                    |
+| [Wikidata](https://www.wikidata.org/)                                               | Structured entity data                                                        | **CC0** (public domain)                                                                                    | Wikidata contributors                                                                                                                |
+| [Wikipedia](https://en.wikipedia.org/)                                              | Entity descriptions / enrichment                                              | text under **CC-BY-SA 4.0**                                                                                | Wikipedia contributors                                                                                                               |
 
 ## Layer-specific data
 
@@ -56,6 +58,53 @@ The application code, the narrative/editorial content, and the interface are our
   compatible share-alike terms. We therefore keep our integrated data **open**.
 - This does **not** restrict our application **code** or original **narrative
   content** — those are separate works under our own `LICENSE`.
+
+## The ancient coastline: what is evidence and what is our choice
+
+The sea follows AWMC's open-water work, which corrects OpenStreetMap's coast to
+antiquity and dates five periods (archaic to 490 BC, classical to 330, hellenistic to
+30 BC, roman to AD 300, late to 640). Where AWMC is silent we chose, and say so:
+
+- **Before 490 BC** the archaic shore stands for all earlier centuries.
+- **Pella and Oiniadai**: open water until 330 BC (AWMC's classical shape), land after.
+- **Utica**: the hellenistic shape until 30 BC, then the late one, since the Bagradas
+  had silted the bay by the empire. AWMC has no roman shape there.
+- **Head of the Persian Gulf**: AWMC's late shape for all of antiquity. It surely lay
+  further north in earlier centuries; how far is disputed.
+- **After AD 640** the undated base coast is shown.
+- **Relief is today's**: silted plains (Ephesus, the Po delta) keep their modern height
+  under the ancient water line. Reservoirs are left out of the water, though their flat
+  surface can still be seen in the elevation.
+
+- **Borders and islands**: Cliopatria's polity shapes stop short of the coast and leave out
+  small islands. We let each one run to the ancient shore and give it the small islands
+  close by that no other state holds (`scripts/extend-to-sea.py`). From 133 BC Rome also
+  gets the outer Aegean islands, one island on from the next, and between 30 BC and AD 430,
+  when no one else held a Mediterranean shore, those up to 100 km out.
+- **Sea lanes**: ORBIS's lanes follow a coarse mesh that crosses headlands and islands. We
+  keep ports, corridor and ORBIS's distances and lay the line over water.
+
+`public/ground/water/` is derived from AWMC geodata and is offered under the **ODbL**.
+
+## Sites known only to a map square
+
+About 670 of the Pleiades sites carry "rough" precision: a square of the Barrington Atlas,
+0.25 to 1 degree wide. Pleiades gives the square's center as coordinate. We show such a site
+as a hollow ring in the middle of the square's land and say how far off it may be.
+
+## What a site is
+
+Vici.org's own category decides (`src/data/registry/vici-categories.json`): a nuraghe is a
+watchtower, not a fort. Its "industry" covers harbors, cisterns, presses and potteries as well
+as mines; there the site's name and description decide (`scripts/lib/vici_kinds.py`), and where
+they say nothing the popup reads "Workshop · industrial site".
+
+Until December 2026 the atlas showed 400 oil and wine presses credited to OxREP and Pleiades.
+They had been compiled without a source: of the 318 credited to OxREP, 7 lie within a
+kilometer of one of the 232 located presses in OxREP's database. They are gone; the presses
+shown now are Vici.org's. About 350 mines and quarries and 210 shipwrecks from the same
+compilation are still shown. Most name real mines and wrecks, but their coordinates are
+approximate and "OxREP" is not where they were taken from.
 
 ## Attribution in the product
 

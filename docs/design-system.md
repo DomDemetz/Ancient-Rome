@@ -13,14 +13,14 @@ lights. Typography carries the identity; boxes and borders stay quiet.
 
 ## Typography
 
-| Role | Recipe |
-|---|---|
-| Display / titles | `var(--font-serif)` (Playfair Display), often italic — dialog titles, the year dial, popup titles |
-| Map names (states) | Serif, uppercase, letter-spaced small-caps look — `.empire-label` tiers |
-| Sea names | Serif *italic*, Latin (`Mare Internum`), `.sea-label` |
+| Role                 | Recipe                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------- |
+| Display / titles     | `var(--font-serif)` (Playfair Display), often italic — dialog titles, the year dial, popup titles         |
+| Map names (states)   | Serif, uppercase, letter-spaced small-caps look — `.empire-label` tiers                                   |
+| Sea names            | Serif _italic_, Latin (`Mare Internum`), `.sea-label`                                                     |
 | UI labels / taxonomy | `text-[9px] uppercase tracking-[0.14em] text-slate-500` — stat labels, search categories, section headers |
-| Body / facts | System sans, `text-xs`/`text-sm`, `text-slate-100..400` |
-| Numbers | `tabular-nums`, `font-semibold`, `text-amber-50` next to their small-caps label |
+| Body / facts         | System sans, `text-xs`/`text-sm`, `text-slate-100..400`                                                   |
+| Numbers              | `tabular-nums`, `font-semibold`, `text-amber-50` next to their small-caps label                           |
 
 **Hierarchy on the map comes from SIZE, not color.** Empire-name tiers:
 11px / 14px / 17px (`.empire-label`, `--large`, `--vast`) in uniform parchment
@@ -58,13 +58,17 @@ Buttons are ghosts: bordered amber text (START buttons), never filled slabs.
 
 ## Map plate rules (the cartography)
 
+- **The ground is ours** (`src/features/map/ground/`): no modern street, reservoir or
+  shoreline may show. Colors live in `ground/palette.ts`, the light in `ground/relief.ts`.
+- **Order, bottom up**: relief → political fills → **water** → grid, roads, dots,
+  labels. The water lies ABOVE the fills, so the ancient shore is the edge of every
+  territory, whatever its polygon does. Never move a fill above it.
+- **Shores by period**: tiles carry dated variants (Ephesus, Miletus, Pella, Utica, the
+  head of the Persian Gulf); scrubbing redraws only the tiles that change.
 - **Political wash**: fill panes at `0.55` group opacity through z7, easing to
-  a `0.3` tint by z10 (MapView `BasePane`) — city zooms read terrain and
-  monuments, while the tint still veils the modern urban footprint in the
-  raster tiles.
-- **Coastlines**: all polity shapes are clipped to Natural Earth land buffered
-  +0.01° seaward (build pipeline, `clip-to-land.py`); the polity border line
-  doubles as coastline ink.
+  a `0.3` tint by z10 (MapView `BasePane`) — city zooms read terrain and monuments.
+- **Fills run out to sea**: Rome's shapes get a skirt of open water
+  (`extend-to-sea.py`), so no strip of shore and no island stays uncolored.
 - **Label declutter is one system**: Web-Mercator screen-space math in
   `layers/labelCollision.ts` ONLY — never `lat*pxPerDeg` or `cos(lat)`
   x-scaling. Label widths from `labelHalfWidth()` (kept within ~2% of DOM).
@@ -78,6 +82,9 @@ Buttons are ghosts: bordered amber text (START buttons), never filled slabs.
 - **Dot discipline**: below z6 only label-grade cities render; monuments carry
   `minZoom` in `datasetRegistry`; gazetteer-only nodes render 1px smaller at
   0.45 opacity as texture.
+- **Hollow ring = exact spot unknown**: ~670 sites are known only to a square of the
+  Barrington Atlas. They stand in the middle of its land as a ring, the popup says how
+  far off that may be (`layers/approximate.ts`). Never draw them as a filled dot.
 - **divIcon labels** need `width: max-content` or `translateX(-50%)` silently
   no-ops (0-width wrapper) and every name renders left-edge-at-anchor.
 - **Vignette**: one radial edge shadow overlay — felt, not seen.

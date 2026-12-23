@@ -30,6 +30,7 @@ interface ManifestEntry {
   lo: number
   s?: number
   e?: number
+  w?: number
 }
 
 let _manifest: ManifestEntry[] | null = null
@@ -101,6 +102,7 @@ export function MonumentLabels() {
       // over 100 AD Rome because unknown startYears passed the filter
       if (e.s == null || e.s === 0 || e.s > currentYear) return false
       if (PLACEHOLDER_YEARS.has(e.s)) return false
+      if (e.w) return false // somewhere in this map square: no name on a guess
       if (currentYear < EDICT_OF_MILAN && CHURCH_NAME.test(e.n)) return false
       // ancient names are short; long ones are modern descriptive titles —
       // 'The "Auditorium site" at the Auditorium Parco della Musica (Rome)'

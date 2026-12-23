@@ -16,6 +16,7 @@ import {
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { baseTooltipHtml, displayName } from './placeTooltip'
 import empiresSearchJson from '@/data/registry/empires-search.json'
+import { approximateStyle } from './approximate'
 import { imperialAnchors } from './imperialAnchors'
 import { labelProjector } from './labelCollision'
 
@@ -346,6 +347,9 @@ export function PlacesLayer({
 
       const strokeColor = pop != null && pop > 0 ? '#fcd34d' : color
       const fillOpacity = isGazetteer ? 0.45 : 0.8
+      const style: L.CircleMarkerOptions = p.within
+        ? approximateStyle(color)
+        : { color: strokeColor, fillColor: color, fillOpacity, weight }
 
       const hasLabel =
         (pop != null &&
@@ -360,8 +364,8 @@ export function PlacesLayer({
 
       const existing = entries.get(p.id)
       if (existing) {
-        existing.marker.setRadius(radius)
-        existing.marker.setStyle({ color: strokeColor, fillColor: color, fillOpacity, weight })
+        existing.marker.setRadius(radius + (p.within ? 1 : 0))
+        existing.marker.setStyle(style)
         if (effectiveKey !== existing.tooltipKey) {
           if (existing.tooltipKey != null) existing.marker.unbindTooltip()
           if (hasLabel) {
@@ -382,11 +386,8 @@ export function PlacesLayer({
         }
       } else {
         const marker = L.circleMarker([p.lat, p.lng], {
-          radius,
-          color: strokeColor,
-          fillColor: color,
-          fillOpacity,
-          weight,
+          radius: radius + (p.within ? 1 : 0),
+          ...style,
           bubblingMouseEvents: false,
         })
         marker.on('click', () => openPopupRef.current(p))

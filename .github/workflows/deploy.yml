@@ -30,11 +30,6 @@ jobs:
       - run: npm ci
 
       - name: Build
-        env:
-          # Baked into the client bundle. Add this as a repo secret
-          # (Settings → Secrets and variables → Actions). Restrict the key
-          # to domdemetz.github.io in the Stadia dashboard — it is public.
-          VITE_STADIA_API_KEY: ${{ secrets.VITE_STADIA_API_KEY }}
         run: npm run build
 
       - uses: actions/upload-pages-artifact@v3

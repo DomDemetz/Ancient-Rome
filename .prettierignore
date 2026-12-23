@@ -15,6 +15,9 @@ src/data/pelagios-places.json
 src/data/idai-sites.json
 src/data/knowledge/*.json
 src/data/entities/*.json
+src/data/entities/atlas/*.json
+src/data/places/*.json
+src/data/trade/orbis-temporal.json
 src/data/registry/*.json
 src/data/review/*.json
 src/data/unified/*.json

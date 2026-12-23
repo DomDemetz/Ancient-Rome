@@ -22,6 +22,9 @@ and wraps it in a narrative you can actually follow.
   cities change over time, with smooth cross-fades between eras. Rome's borders
   move at war-level resolution (Cannae, Actium, Justinian's reconquest, the Arab
   conquests — 241 territorial changes).
+- **The ancient ground** — no modern map underneath. The sea stands where it stood:
+  Ephesus and Miletus are harbors, Ravenna lies in its lagoons, and the bays silt up
+  as the centuries pass.
 - **World Empires** — every polity on earth in the same window, named and dated
   (Cliopatria / Seshat, CC BY 4.0): the Sasanians, the Caliphates, Han China,
   Gupta India, the steppe khaganates — Rome among the powers.
@@ -47,16 +50,10 @@ npm run build      # type-check + production build
 npm run test       # run the test suite
 ```
 
-Map tiles use [Stadia Maps](https://stadiamaps.com/). Copy `.env.example` to `.env`
-and add your own key:
-
-```
-VITE_STADIA_API_KEY=your_key_here
-```
-
-> Note: `VITE_`-prefixed variables are inlined into the client bundle at build time,
-> so this key is visible in the deployed site. Restrict it to your domain in the
-> Stadia dashboard — it is not a secret.
+No API key needed. The map underneath is the project's own: the ancient coastline by
+period, rivers and relief ship in `public/ground/` (see `scripts/README.md`). Only
+close-up relief is shaded in the browser from [Mapterhorn](https://mapterhorn.com/)
+elevation.
 
 ## Data & attribution
 

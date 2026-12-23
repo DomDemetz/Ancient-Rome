@@ -8,6 +8,7 @@ import { useTimelineStore } from '@/stores/useTimelineStore'
 import { appendCrossRefTooltip, appendWikiTooltip, buildPopup, esc } from '@/lib/wiki-popup'
 import { useEntityKnowledge } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
+import { approximateNote, approximateStyle } from './approximate'
 import { inWindow } from './temporal'
 import { sampleSites } from './siteSampling'
 
@@ -93,6 +94,7 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
             : formatYear(e.s),
         )
       }
+      if (e.w) details.push(approximateNote(e.w))
       // ONE knowledge lookup (useEntityKnowledge) — no keyspace branching here
       const { entry: kEntry, layerName, key: kKey } = knowledge.resolve(e.i, e.d)
       let bodyHtml: string | undefined
@@ -155,6 +157,7 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
         weight: e.t === 1 ? 1 : 0,
         fillColor: config.fillColor,
         fillOpacity: e.t === 3 ? 0.45 : 0.7,
+        ...(e.w && approximateStyle(config.color)),
         bubblingMouseEvents: false,
       })
       if (e.n) {

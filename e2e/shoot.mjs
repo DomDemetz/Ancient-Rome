@@ -24,7 +24,14 @@ export const SCENES = {
   ravenna: { q: `year=100&lat=44.6&lng=12.2&z=9&layers=${DEFAULT}` },
   alps: { q: `year=100&lat=46.6&lng=9.5&z=8&layers=${DEFAULT}` },
   nile: { q: `year=100&lat=30.6&lng=31.1&z=7&layers=empires,${DEFAULT}` },
+  early: { q: `year=-300&lat=42&lng=13&z=6&layers=empires,${DEFAULT}` },
+  late: { q: `year=560&lat=39&lng=20&z=5&layers=empires,cities` },
+  miletus: { q: `year=-500&lat=37.55&lng=27.4&z=10&layers=${DEFAULT}` },
   phone: { q: '', phone: true },
+  phoneclose: { q: `year=100&lat=41.8&lng=12.5&z=9&layers=${DEFAULT}`, phone: true },
+  rome: { q: `year=100&lat=41.893&lng=12.483&z=13&layers=${DEFAULT}` },
+  alexandria: { q: `year=100&lat=31.2&lng=29.9&z=10&layers=empires,${DEFAULT}` },
+  britain: { q: `year=150&lat=53.5&lng=-2.5&z=6&layers=empires,${DEFAULT}` },
 }
 
 const args = process.argv.slice(2)
@@ -39,7 +46,12 @@ async function shoot(name) {
   const s = SCENES[name]
   const ctx = await browser.newContext(
     s.phone
-      ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+      ? {
+          viewport: { width: 390, height: 844 },
+          deviceScaleFactor: 2,
+          isMobile: true,
+          hasTouch: true,
+        }
       : { viewport: { width: 1440, height: 900 } },
   )
   const page = await ctx.newPage()
@@ -47,23 +59,30 @@ async function shoot(name) {
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await page.goto(base + (s.q ? `?${s.q}` : ''), { waitUntil: 'load', timeout: 45000 })
-  // settled = nothing requested for 900 ms (12 s cap): 'networkidle' alone
-  // waits out every analytics ping
+  // settled = nothing requested for 900 ms and every ground tile painted (30 s
+  // cap): 'networkidle' alone waits out every analytics ping
   let last = Date.now()
   const t0 = last
   page.on('request', () => (last = Date.now()))
   page.on('requestfinished', () => (last = Date.now()))
-  while (Date.now() - last < 900 && Date.now() - t0 < 12000) await page.waitForTimeout(150)
+  const pending = () =>
+    page.evaluate(() => {
+      const tiles = document.querySelectorAll('.leaflet-tile')
+      return !tiles.length || [...tiles].some((t) => !t.classList.contains('leaflet-tile-loaded'))
+    })
+  while (Date.now() - t0 < 30000 && (Date.now() - last < 900 || (await pending())))
+    await page.waitForTimeout(150)
+  if (await pending()) errors.push('tiles still missing after 30 s')
   await page.waitForTimeout(600)
   await page.screenshot({ path: path.join(out, `${name}.png`) })
   await ctx.close()
   console.log(name, errors.length ? `ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}` : 'ok')
 }
 
-// five at a time: enough to be quick, not enough to starve the machine
+// three at a time: enough to be quick, not enough to starve the machine
 const queue = [...wanted]
 await Promise.all(
-  Array.from({ length: 5 }, async () => {
+  Array.from({ length: 3 }, async () => {
     while (queue.length) {
       const n = queue.shift()
       await shoot(n).catch((e) => console.log(n, 'FAILED', e.message.split('\n')[0]))
