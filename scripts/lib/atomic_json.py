@@ -29,7 +29,8 @@ def dump_atomic(data, path, **json_kwargs):
     fd, tmp = tempfile.mkstemp(dir=d, prefix=".atomic-", suffix=".json")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, **json_kwargs)
+            # dumps() runs in C, dump() writes piece by piece in Python
+            fh.write(json.dumps(data, **json_kwargs))
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp, path)

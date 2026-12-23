@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkFor } from './recordLink'
+import { otherSources, linkFor } from './recordLink'
 
 describe('linkFor', () => {
   it('sends numbered records to their Pleiades place', () => {
@@ -20,5 +20,13 @@ describe('linkFor', () => {
     // placed by hand, dated by Oxford
     expect(linkFor('shipwreck:sw-004')?.label).toBe('OxREP')
     expect(linkFor('vici:vici-27418')?.url).toBe('https://vici.org/vici/27418/')
+  })
+})
+
+describe('the sources without a link', () => {
+  it('are named once, in words', () => {
+    expect(otherSources(['pleiades', 'DARE', 'ORBIS'], ['place:pl-1', 'dare:2'])).toEqual(['ORBIS'])
+    expect(otherSources(['byzantine-curated'], ['x'])).toEqual(['Our own list'])
+    expect(otherSources(undefined, ['x'])).toEqual([])
   })
 })

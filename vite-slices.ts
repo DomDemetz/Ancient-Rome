@@ -6,6 +6,7 @@ import { SLICES, sliceOf } from './src/lib/slice.ts'
 const STORES: Record<string, string[]> = {
   knowledge: ['knowledge/places-detail.json', 'knowledge/features-detail.json'],
   'cross-reference': ['wiki/cross-reference.json'],
+  places: ['places/places.json'],
   sites: [],
 }
 
@@ -25,9 +26,15 @@ function sites(): Record<string, object> {
       if (d) out[d] ??= site
     }
   }
-  for (const [id, src] of Object.entries<string[]>(read(`${atlas}/sources.json`)))
+  for (const { id, name, year, lat, lng, ...battle } of read('battles/battles.json'))
+    out[`battle:${id}`] = { n: name, k: 'battle', la: lat, lo: lng, s: year, e: year, battle }
+  const pages = read('knowledge/features-detail.json')
+  for (const [id, src] of Object.entries<string[]>(read(`${atlas}/sources.json`))) {
     // most sites have one source, which is the id itself
     out[id] = src.length === 1 && src[0] === id && out[id] ? out[id] : { ...out[id], src }
+    // the others can have a page as well: the temple of Vittel is in two lists
+    for (const other of src) if (pages[other]) out[other] ??= out[id]
+  }
   return out
 }
 
@@ -43,7 +50,10 @@ export function slices(): Plugin {
     if (!parts) {
       const rows = Array.from({ length: SLICES }, (): Record<string, unknown> => ({}))
       for (const whole of store === 'sites' ? [sites()] : STORES[store]!.map(read))
-        for (const [id, row] of Object.entries(whole)) rows[sliceOf(id)]![id] = row
+        for (const [key, row] of Object.entries(whole)) {
+          const id = Array.isArray(whole) ? (row as { id: string }).id : key
+          rows[sliceOf(id)]![id] = row
+        }
       parts = rows.map((r) => JSON.stringify(r))
       cut.set(store, parts)
     }

@@ -223,6 +223,19 @@ const journeys = {
     const [x, middle] = [name.x + name.width / 2, (408 + map.width) / 2]
     h.ok('in the middle beside it', Math.abs(x - middle) < 12, `${x} for ${middle}`)
   },
+  'a battle in the search': async (h) => {
+    await h.goto('/')
+    await h.searchAndPick('Battle of Cannae')
+    h.ok('opens its page', await h.waitForText(/surrounded and\s+practically annihilated/))
+    h.ok('says who won', await h.waitForText(/Result\s*Roman defeat/))
+    h.ok('and who led', await h.waitForText(/Commander\s*Gaius Terentius Varro/))
+    h.ok('in its year', (await h.year()) === -216, `year=${await h.year()}`)
+  },
+  'a link to a place': async (h) => {
+    // too small for the map of the whole empire: the page knows it all the same
+    await h.goto('/?place=dare-18559')
+    h.ok('says what it is', await h.waitForText(/Uliarios\s*Island/))
+  },
   'a battle': async (h) => {
     await h.goto('/?year=-100&lat=44.8386&lng=-0.5783&z=7&layers=battles')
     // the battle of Burdigala stands in the middle of the map, once it is drawn

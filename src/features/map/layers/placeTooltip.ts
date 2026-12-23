@@ -30,10 +30,14 @@ export function natureName(name: string): string {
     .trim()
 }
 
+/** The Barrington Atlas puts a star before a name nobody wrote down: *Camboglanna is
+ *  put together by scholars. The place's page says so in words. */
+export const plainName = (name: string): string => name.replace(/\*/g, '')
+
 /** What the place is called on a map of that year. */
 export function displayName(p: PlaceNode, year: number): string {
   if (p.name === 'Constantinople' && year < 330) return 'Byzantium'
   if (p.ancient && year < p.ancient[1]) return p.ancient[0]
   if (p.dare?.type != null && NATURE_DARE_TYPES.has(p.dare.type)) return natureName(p.name)
-  return p.name.replace(PROVINCE_SUFFIX, '')
+  return plainName(p.name.replace(PROVINCE_SUFFIX, ''))
 }

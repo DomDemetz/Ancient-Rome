@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import battles from '../../../data/battles/battles.json'
-import { battleOffsets, battleText, winnerOf } from './battleWindow'
+import { battleFacts, battleOffsets, battleText, winnerOf } from './battleWindow'
 
 describe('battleOffsets', () => {
   it('sets battles on one point side by side in the order they were fought', () => {
@@ -39,6 +39,25 @@ describe('winnerOf', () => {
   })
 })
 
+describe('battleFacts', () => {
+  const zama = { outcome: 'victory', combatants: 'Carthage vs Roman Republic' } as const
+
+  it('says whose commander it names, if not Rome’s', () => {
+    expect(battleFacts({ ...zama, commander: 'Hannibal' }).commander).toBe('Hannibal (Carthage)')
+    expect(
+      battleFacts({
+        outcome: 'defeat',
+        combatants: 'Roman Republic vs Carthage',
+        commander: 'Gaius Terentius Varro',
+      }).commander,
+    ).toBe('Gaius Terentius Varro')
+  })
+
+  it('leaves out what the lists do not know', () => {
+    expect(battleFacts({ outcome: 'unknown', combatants: 'Unknown', commander: '' })).toEqual({})
+  })
+})
+
 describe('battleText', () => {
   it('leaves out the name and year, which are the title of the card', () => {
     expect(battleText('Battle of Telamon (225 BC). Romans trap a Gallic army.')).toBe(
@@ -59,5 +78,10 @@ describe('battles.json', () => {
   it('says who fought wherever it says how it ended', () => {
     const silent = battles.filter((b) => b.outcome !== 'unknown' && b.combatants === 'Unknown')
     expect(silent.map((b) => b.name)).toEqual([])
+  })
+
+  it('names commanders, not remarks', () => {
+    const remarks = battles.filter((b) => /none|[()†/]|garrison|general /i.test(b.commander))
+    expect(remarks.map((b) => b.commander)).toEqual([])
   })
 })

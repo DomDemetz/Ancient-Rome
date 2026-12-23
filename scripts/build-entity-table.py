@@ -54,6 +54,8 @@ class UnionFind:
 # DARE's types for places people lived in (taxonomy: sources.dare)
 TOWN_TYPES = {int(t) for t, k in json.load(open(DATA / "taxonomy.json"))["sources"]["dare"].items()
               if k == "settlement"}
+FORT_TYPES = {int(t) for t, k in json.load(open(DATA / "taxonomy.json"))["sources"]["dare"].items()
+              if k == "fort"}
 
 
 def is_town(key, s):
@@ -61,6 +63,10 @@ def is_town(key, s):
         return False
     t = (s["rec"].get("dare") or {}).get("type")
     return t is None or t in TOWN_TYPES
+
+
+def is_fort(key, s):
+    return key.startswith("place:") and (s["rec"].get("dare") or {}).get("type") in FORT_TYPES
 
 
 def part_towns_from_monuments(groups, sources, mined):
@@ -139,6 +145,30 @@ def part_distant_twins(groups, sources):
             next((h for h in homes if i in h[0]), min(homes, key=near))[2].append(k)
         out.extend(h[2] for h in homes)
     print(f"distant twins parted: {len(out) - len(groups)}")
+    return out
+
+
+CATALOG = re.compile(r"(port:apa-|aqueduct:|mine:mine-|mine:quarry-|shipwreck:)")
+WORKS = {"aqueduct": {"aqueduct", "bridge"}, "port": {"port", "lighthouse", "shipyard", "canal"},
+         "mine": {"mine", "quarry"}, "shipwreck": {"shipwreck"}}
+
+
+def part_works_from_buildings(groups, sources):
+    """The harbor list and the aqueduct list give the town's Wikidata item, and
+    so did a temple there: the aqueduct of Athens was the sanctuary of Isis."""
+    kind = lambda k: sources[k]["rec"].get("buildingType") or sources[k]["kind"]
+    out, parted = [], 0
+    for keys in groups:
+        for work in {k.split(":")[0] for k in keys if CATALOG.match(k)}:
+            own = [k for k in keys if kind(k) in WORKS[work] or k.startswith(work + ":")]
+            rest = [k for k in keys if k not in own]
+            if any(k.startswith(("building:", "pleiades:")) for k in own) or \
+                    not any(k.startswith(("building:", "pleiades:")) and kind(k) not in ("settlement", "other", "unknown") for k in rest):
+                continue
+            out.append(own)
+            keys, parted = rest, parted + 1
+        out.append(keys)
+    print(f"harbors, aqueducts, mines and wrecks parted from buildings: {parted}")
     return out
 
 
@@ -459,7 +489,7 @@ def main():
                 1 if k.startswith("place:") else
                 2 if k.startswith("dare:") else 3)
 
-    groups = part_distant_twins(part_towns_from_monuments(groups, sources, mined), sources)
+    groups = part_works_from_buildings(part_distant_twins(part_towns_from_monuments(groups, sources, mined), sources), sources)
 
     entities = []
     for keys in groups:
@@ -486,6 +516,8 @@ def main():
         kinds = [sources[k]["kind"] for k in keys]
         if any(is_town(k, sources[k]) for k in keys):
             kind = "settlement"
+        elif any(is_fort(k, sources[k]) for k in keys) and "temple" in kinds:
+            kind = "fort"  # Masada and the forts of the Antonine Wall have an altar or a synagogue
         else:
             kind = (next((kk for kk in kinds if kk not in ("settlement", "other")), None)
                     or next((kk for kk in kinds if kk != "other"), kinds[0]))

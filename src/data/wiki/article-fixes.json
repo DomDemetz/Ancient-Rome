@@ -138,7 +138,12 @@
     "in": ["Vindobona", "Q871525"]
   },
   "aqueduct:aq-zaghouan": {
-    "in": ["Q28151514"]
+    "article": {
+      "title": "Zaghouan Aqueduct",
+      "qid": "Q623425",
+      "extract": "The Zaghouan Aqueduct or Aqueduct of Carthage is an ancient Roman aqueduct, which supplied the city of Carthage, Tunisia with water. From its source in Zaghouan it flows a total of 132 km, making it among the longest aqueducts in the Roman Empire. Part of its length (40 ha) is also classified as an Important Bird Area (TN013), as cavities and holes in the aqueduct are used as nesting and roosting sites by falcons and other species.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Zaghouan_aqueduc.jpg/330px-Zaghouan_aqueduc.jpg"
+    }
   },
   "battle:arab-siege-of-constantinople-678": {
     "not": [],
@@ -3253,5 +3258,119 @@
   },
   "shipwreck:sw-210": {
     "not": ["Q51987595"]
+  },
+  "aqueduct:aq-pont-du-gard": {
+    "not": ["Nemausus", "Q2914723"],
+    "article": {
+      "title": "Pont du Gard",
+      "qid": "Q189764",
+      "extract": "The Pont du Gard is an ancient Roman aqueduct bridge built in the first century AD to carry water over 50 km (31 mi) to the Roman colony of Nemausus (Nîmes). It crosses the river Gardon near the town of Vers-Pont-du-Gard in southern France. The Pont du Gard is one of the best preserved Roman aqueduct bridges. It was added to UNESCO's list of World Heritage sites in 1985 because of its exceptional preservation, historical importance, and architectural ingenuity.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Pont_du_Gard_BLS.jpg/330px-Pont_du_Gard_BLS.jpg"
+    }
+  },
+  "aqueduct:aq-anio-vetus": {
+    "not": ["Roman aqueduct"],
+    "article": {
+      "title": "Aqua Anio Vetus",
+      "qid": "Q548614",
+      "extract": "The Aqua Anio Vetus was a Roman aqueduct, commissioned in 272 BC by censor Manius Curius Dentatus and funded from the war booty seized after the victory against Pyrrhus of Epirus. The aqueduct was 64 km (40 mi) long, approximately four times as long as Aqua Appia, and its discharge of 175,920 m3 (46,470,000 US gal) over twice as large as the discharge of Aqua Appia. Its source is also much higher than the intake of Aqua Appia and it supplied water to higher elevations of the city. The intake of the aqueduct was the river Anio, the water being taken directly from the river, and this made the water both muddy and discolored.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Aqua_aniovetus_planlatium_2.png/330px-Aqua_aniovetus_planlatium_2.png"
+    }
+  },
+  "aqueduct:aq-aqua-virgo": {
+    "not": ["Aqua Anio Vetus", "Q548614"],
+    "article": {
+      "title": "Aqua Virgo",
+      "qid": "Q600139",
+      "extract": "The Aqua Virgo was one of the eleven Roman aqueducts that supplied the city of ancient Rome. It was completed in 19 BC by Marcus Agrippa, during the reign of the emperor Augustus and was built mainly to supply the contemporaneous Baths of Agrippa in the Campus Martius. The aqueduct was called Virgo because a young girl led thirsty soldiers to a spring used as a source for the aqueduct, and it was capable of supplying 100,160 m3 (131,000 cu yd) of water per day.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Aqua_virgo_planlatium_2.jpg/330px-Aqua_virgo_planlatium_2.jpg"
+    }
+  },
+  "aqueduct:aq-merida-milagros": {
+    "article": {
+      "title": "Acueducto de los Milagros",
+      "qid": "Q3774528",
+      "extract": "The Aqueduct of the Miracles is a Roman aqueduct in the Roman colonia of Emerita Augusta –present-day Mérida, Spain–, capital of the Roman province of Lusitania. It was built during the first century AD to supply water from the Proserpina Dam into the city. After the fall of the Roman Empire, the aqueduct fell into decay and today it is in ruins with only a relatively small section of the aqueduct bridge standing. It is part of the Archaeological Ensemble of Mérida, which is one of the largest and most extensive archaeological sites in Spain and was declared a World Heritage Site by UNESCO in 1993.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/El_acueducto_de_Los_Milagros.jpg/330px-El_acueducto_de_Los_Milagros.jpg"
+    }
+  },
+  "aqueduct:aq-cologne": {
+    "article": {
+      "title": "Eifel Aqueduct",
+      "qid": "Q751092",
+      "extract": "The Eifel Aqueduct was one of the longest aqueducts of the Roman Empire. The aqueduct, constructed in AD 80, carried water some 95 kilometres (59 mi) from the hilly Eifel region of what is now Germany to the ancient city of Colonia Claudia Ara Agrippinensium (present-day Cologne). If the auxiliary spurs to additional springs are included, the length was 130 kilometres (81 mi). The construction was almost entirely below ground, and the flow of the water was produced entirely by gravity.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Karte_eifelwasserleitung_en.jpg/330px-Karte_eifelwasserleitung_en.jpg"
+    }
+  },
+  "aqueduct:aq-leicester": {
+    "not": ["Ratae", "Q122707118"],
+    "article": {
+      "title": "Raw Dykes",
+      "qid": "Q7296861",
+      "extract": "Raw Dykes (grid reference SK583026) is a Roman earthwork and scheduled monument in Leicester. The monument consists of two parallel banks up to 20 metres apart, with an excavated channel running between them. A stretch 110 metres long survives, but originally the earthwork was at least 550 metres in length.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Raw_Dykes_north_end.jpg/330px-Raw_Dykes_north_end.jpg"
+    }
+  },
+  "aqueduct:aq-gadara": {
+    "article": {
+      "title": "Gadara Aqueduct",
+      "qid": "Q639744",
+      "extract": "The Gadara Aqueduct, also called Qanatir Fir'awn or Qanat Fir'aun (Pharaoh's Watercourse), was a Roman aqueduct supplying water for some of the cities of the Decapolis. It serviced Adraha (known today as Dera'a in Syria), Abila (at Wadi Queilebh in Jordan), and Gadara (modern-day Umm Qais in Jordan). The aqueduct has the longest known tunnel of the Classical era.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/QanatFiraun.JPG/330px-QanatFiraun.JPG"
+    }
+  },
+  "aqueduct:aq-serino-naples": {
+    "not": ["Q92721394"],
+    "article": {
+      "title": "Aqua Augusta (Naples)",
+      "qid": "Q631734",
+      "extract": "The Aqua Augusta, or Serino Aqueduct (Italian: Acquedotto romano del Serino), was one of the largest, most complex and costliest aqueduct systems in the Roman world; it supplied water to at least eight ancient cities in the Bay of Naples including Pompeii and Herculaneum. This aqueduct was unlike any other of its time, being a regional network rather than being focused on one urban centre.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Route_des_Serino-Aqu%C3%A4dukts.png/330px-Route_des_Serino-Aqu%C3%A4dukts.png"
+    }
+  },
+  "aqueduct:aq-split": {
+    "not": ["Diocletian's Palace", "Q322287"],
+    "article": {
+      "title": "Aqueduct of Diocletian",
+      "qid": "Q1259993",
+      "extract": "The Aqueduct of Diocletian (Croatian: Dioklecijanov akvadukt) is an ancient Roman aqueduct near Split, Croatia (Latin: Spalatum) constructed during the Roman Empire to supply water to the palace of the emperor Diocletian, who was Augustus 284 to 305 AD, retired to Spalatum, and died there in 311.",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Split-Diokletian-Aqueduct-17.jpg/330px-Split-Diokletian-Aqueduct-17.jpg"
+    }
+  },
+  "aqueduct:aq-pergamon": {
+    "not": ["Q105232481"]
+  },
+  "aqueduct:aq-corinth": {
+    "not": ["Q109428923"]
+  },
+  "aqueduct:aq-athens": {
+    "not": ["Q24204307"]
+  },
+  "aqueduct:aq-pompeii": {
+    "not": ["Q3748443"]
+  },
+  "aqueduct:aq-leptis-magna": {
+    "not": ["Q82075982"]
+  },
+  "aqueduct:aq-bulla-regia": {
+    "not": ["Q127429799"]
+  },
+  "aqueduct:aq-priene": {
+    "not": ["Q97201473"]
+  },
+  "aqueduct:aq-budapest": {
+    "not": ["Aquincum Mithraeum (of Victorinus)", "Q4783000"]
+  },
+  "aqueduct:aq-sparta": {
+    "not": ["Q28599124"]
+  },
+  "amphitheater:thysdrus-sm": {
+    "in": ["Thysdrus", "Q17097490"]
+  },
+  "shipwreck:sw-004": {
+    "picture": false
+  },
+  "religion:rel-093": {
+    "not": ["St James Garlickhythe"]
   }
 }

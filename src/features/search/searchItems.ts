@@ -125,7 +125,9 @@ import {
 } from '@/features/map/layers/settlementStyles'
 import { commonName } from '@/data/emperors/names'
 import { CITY_PLANS } from '@/data/city-plans'
-import { natureName } from '@/features/map/layers/placeTooltip'
+import { natureName, plainName } from '@/features/map/layers/placeTooltip'
+import { siteKind } from '@/features/map/layers/siteCard'
+import type { AtlasEntity } from '@/data/entities/atlas'
 import { formatSpan, formatYear } from '@/lib/geo'
 import type { Entity } from '@/types'
 import { roleOf } from '@/data/people-layer/role'
@@ -240,30 +242,11 @@ function plain(s: string): string {
     .toLowerCase()
 }
 
-const SITE_LABELS: Record<string, string> = {
-  building: 'Building',
-  amphitheater: 'Amphitheater',
-  tomb: 'Tomb',
-  villa: 'Villa',
-  temple: 'Temple',
-  sanctuary: 'Sanctuary',
-  cemetery: 'Cemetery',
-  bridge: 'Bridge',
-  mine: 'Mine',
-  aqueduct: 'Aqueduct',
-  shipwreck: 'Shipwreck',
-  religion: 'Religious site',
-  'religious-site': 'Religious site',
-  press: 'Oil/Wine Press',
-  port: 'Port',
-  harbour: 'Harbour',
-  lighthouse: 'Lighthouse',
-  quarry: 'Quarry',
-  gold: 'Gold Mine',
-  silver: 'Silver Mine',
-  copper: 'Copper Mine',
-  iron: 'Iron Mine',
-}
+const HARBORS = new Set(['harbour', 'port', 'major_port', 'anchorage'])
+
+/** In the words of the site's own card: "Basilica", "Gold mine", "Port". */
+const categoryOf = ({ t, st }: SiteSearchEntry) =>
+  siteKind({ k: t as AtlasEntity['k'], st: st && HARBORS.has(st) ? undefined : st })
 
 /** A row of the site manifest as something that can be found and visited. */
 export function siteItem(s: SiteSearchEntry): SearchItem {
@@ -271,7 +254,7 @@ export function siteItem(s: SiteSearchEntry): SearchItem {
     id: `site-${s.k}`,
     detail: s.k,
     name: s.n,
-    category: SITE_LABELS[s.st ?? s.t] ?? SITE_LABELS[s.t] ?? s.t,
+    category: categoryOf(s),
     color:
       KIND_COLORS[s.t] ||
       CATEGORY_COLORS[s.st ?? s.t] ||
@@ -372,9 +355,6 @@ export function goTo(item: SearchItem) {
     })
 
   useUIStore.getState().setPlanTarget(item.id.startsWith('plan-') ? item.name : null)
-  useUIStore
-    .getState()
-    .setBattleTarget(item.category === 'Battle' ? item.id.replace('battle-', '') : null)
 
   // If it has coordinates, fly there
   if (item.lat != null && item.lng != null) {
@@ -517,6 +497,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       items.push({
         id: `battle-${b.id}`,
         name: b.n,
+        detail: `battle:${b.id}`,
         category: 'Battle',
         color: CATEGORY_COLORS.battle,
         lat: b.lat,
@@ -630,7 +611,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
         const entry: SearchItem = {
           id: `settlement-${p.id}`,
           detail: p.id,
-          name: p.name,
+          name: plainName(p.name),
           category: 'Settlement',
           color: CATEGORY_COLORS.settlement,
           lat: p.lat,
@@ -776,6 +757,12 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       Cape: 5,
       Rapids: 5,
     }
+    // a "Gold mine" ranks as a mine, a basilica as a building
+    const priority = ({ category, siteType }: SearchItem) =>
+      PRIORITY[category] ??
+      PRIORITY[category.split(', ')[0]!] ??
+      (siteType ? PRIORITY[siteType[0]!.toUpperCase() + siteType.slice(1)] : undefined) ??
+      4
     // Rank against the alias-normalized query too: "ceasar" normalizes to
     // "caesar", and "Julius Caesar" contains it as a WHOLE WORD — that must
     // beat Caesarea's substring match, or the most famous Roman loses his
@@ -804,7 +791,7 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
     const bare = (item: SearchItem) =>
       item.category === 'Mountain' ? item.name.replace(/ (Mons|Montes)$/, '') : item.name
     const rank = (item: SearchItem) =>
-      Math.min(grade(bare(item)), ...others(item).map(altGrade)) + (PRIORITY[item.category] ?? 4)
+      Math.min(grade(bare(item)), ...others(item).map(altGrade)) + priority(item)
     raw.sort((a, b) => {
       const aRank = rank(a.item)
       const bRank = rank(b.item)

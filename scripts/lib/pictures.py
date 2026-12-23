@@ -8,7 +8,10 @@ name something modern; none.
 """
 
 import re
+import unicodedata
 from urllib.parse import unquote
+
+import prose
 
 ANCIENT = re.compile(
     r"roman(?!ia)|r[öo]misch|anci|antik|antic|antiq|ruin|temple|tempio|templo\b|theat|teatro (?!stab)|amphi|anfit|\barch\b|\barco\b"
@@ -54,8 +57,10 @@ BEST_KNOWN = {
 
 
 def file_name(url):
-    name = unquote((url or "").split("?")[0].rsplit("/", 1)[-1])
-    return re.sub(r"^\d+px-", "", name)
+    parts = unquote((url or "").split("?")[0]).rsplit("/", 2)
+    name = re.sub(r"^\d+px-", "", parts[-1])
+    # Commons calls the small copy of a file with a long name just that
+    return parts[-2] if name == "thumbnail.jpg" and len(parts) > 2 else name
 
 
 def words(url):
@@ -73,6 +78,64 @@ def usable(thumb):
     if isinstance(thumb, str):
         thumb = {"url": thumb}
     return thumb if thumb and not NO_PICTURE.search(file_name(thumb["url"])) else None
+
+
+# These lists were joined with Wikidata by the town, so the picture was often of
+# something else in it: the file name or the item must speak of the thing itself.
+OF_KIND = {
+    "amphitheater": r"am(?:ph|f|ph)i|anfi|arena|ar[eè]nes|coloss|theat|teatr|th[eé][aâ]tre|circus|gladiat|ludus",
+    "aqueduct": r"aqu?[aeé]+?du|acued|acqued|aqua (?!vit)|cistern|castell|water|wasser|\bponte?\b|puente|bridge"
+                r"|kemer|br[uü]cke|nymph|siphon|qanat",
+    "mine": r"\bmin(?:e|es|a|as|ing|era|ier|iera|iere|ière)\b|miner|quarr|\bcav[ae]s?\b|latomi|shaft|galer|gallery|adit\b|gold|silver"
+            r"|copper|\blead\b|\btin\b|marble|marmor|marmi|granit|porph|metal|steinbr|canter|carri[eè]re|bergwerk|smelt|slag|furnace"
+            r"|m[eé]dulas|\bcorta\b|obelisk|kalkbrenn|lime ?kiln|stollen",
+    "shipwreck": r"ship|wreck|[eé]pave|relitto|\bnav[ei]\b|galere|barca|\bboat|anchor|ancre|ancora|am(?:ph|f)or|anfor|\bhull\b|pecio|wrack|schiff|skip",
+}
+# an item that is a whole place is not the one site in it
+A_TOWN = re.compile(r"\b(?:city|town|village|municipality|commune|comune|settlement|castle|church|island|polis|colony)\b", re.I)
+CHURCH = re.compile(
+    r"church|basilica|basilika|abbey|abbazia|chapel|capilla|cathedral|catedral|duomo|\bdom\b|iglesia|ermita|[eé]glise|chiesa|kirche|kloster"
+    r"|monast|convent|priory|minster|baptist|\bsaint|\bst\b|\bsan(?:ta|to)?\b|\bs\.|agi[ao]s?\b|deir|\bmosque|mosqu[eé]e|synagog|t[uü]rbe", re.I)
+TODAY = re.compile(
+    r"^(?:today\b|(?:human settlement|(?:\w+ )?municipality|(?:\w+ )?commune|(?:\w+ )?comune|village|town|city|district|frazione|locality"
+    r"|hamlet|suburb|quarter|parish)\b(?!.*\b(?:ancient|roman|former|ruined)\b))", re.I)
+
+
+def stems(name):
+    plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    return {w[:5] for w in re.findall(r"[a-z]{4,}", plain)}
+
+
+def is_of(key, e, url, site):
+    """Is this a picture of the site, and not of the town around it? The aqueduct
+    of Athens had a latrine, the Pont du Gard the temple of Nîmes, a gold mine the
+    town hall. `site` is its row in the entity table."""
+    cr = e.get("crossRef") or {}
+    name = words(url)
+    group = key.partition(":")[0]
+    kind = OF_KIND.get(group)
+    label, said = cr.get("label") or e.get("wikiTitle") or "", cr.get("wikidataDescription") or ""
+    named = bool(said and stems(label) & stems(site.get("name")) and not TODAY.search(said) and not A_TOWN.search(said))
+    if kind:
+        if re.search(kind, name, re.I):
+            return True
+        if cr.get("containedInQid"):
+            return False
+        return bool(re.search(kind, f"{label} {said}", re.I)) or group == "mine" and named
+    if ANCIENT.search(name) or named:
+        return True
+    if MODERN.search(name):
+        return False
+    itself = f"{site.get('name')} {site.get('subtype')} {site.get('kind')}"
+    if CHURCH.search(name) and not CHURCH.search(itself):
+        return False
+    called = stems(site.get("name"))
+    if len(called) > 1 and called <= stems(name):
+        return True  # Ponte Sisto Roma.jpg
+    if cr.get("containedInQid"):
+        return bool(called & stems(name) - stems(label))
+    return not TODAY.search(said) and not prose.about_today(e.get("extract") or "") or bool(
+        CHURCH.search(itself) and CHURCH.search(name))
 
 
 def rank(key, e):
@@ -116,6 +179,8 @@ def for_town(e, building):
     if n:
         return picture
     item = usable((e.get("crossRef") or {}).get("imageUrl"))
-    if item and ANCIENT.search(words(item["url"])):
-        return item
+    text = e.get("extract") or ""
+    if item and (ANCIENT.search(words(item["url"])) or
+                 text and not LIVING.search(text[:400]) and not MODERN.search(words(item["url"]))):
+        return item  # of Masada from the air, where the text is about Masada
     return picture or (None if own and modern else own)

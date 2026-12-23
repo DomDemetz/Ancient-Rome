@@ -6,8 +6,8 @@
     "lat": 41.9,
     "lng": 12.5,
     "outcome": "victory",
-    "combatants": "Rome vs Tarquinii Veii",
-    "commander": "Lucius Junius Brutus † Publius Valerius Publicola",
+    "combatants": "Rome vs Tarquinii and Veii",
+    "commander": "Lucius Junius Brutus and Publius Valerius Publicola",
     "description": "Battle of Silva Arsia (509 BC) near the Silva Arsia (a forest nearby Rome)",
     "source": "Roman-Battles-Droid"
   },
@@ -271,7 +271,7 @@
     "lng": 12.3889,
     "outcome": "victory",
     "combatants": "Roman Republic vs Samnium",
-    "commander": "Fabius Maximus Rullianus Lucius Cornelius Scipio Barbatus",
+    "commander": "Fabius Maximus Rullianus",
     "description": "Battle of Tifernum (297 BC) near Città di Castello (Perugia, Umbria), Italy",
     "source": "Roman-Battles-Droid"
   },
@@ -379,7 +379,7 @@
     "lng": 13.5833,
     "outcome": "victory",
     "combatants": "Roman Republic vs Carthage",
-    "commander": "L. Postumius Megellus Q. Mamilius Vitulus",
+    "commander": "Lucius Postumius Megellus and Quintus Mamilius Vitulus",
     "description": "Battle of Agrigentum (261 BC) near Agrigentum",
     "source": "Roman-Battles-Droid"
   },
@@ -391,7 +391,7 @@
     "lng": 14.95,
     "outcome": "defeat",
     "combatants": "Carthage vs Roman Republic",
-    "commander": "Boodes Hannibal Gisco",
+    "commander": "Boodes and Hannibal Gisco",
     "description": "Battle of the Lipari Islands (260 BC) near Lipara harbour, Sicily",
     "source": "Roman-Battles-Droid"
   },
@@ -414,7 +414,7 @@
     "lat": 37.97,
     "lng": 13.7,
     "outcome": "defeat",
-    "combatants": "Roman Republic vs Carthage",
+    "combatants": "Carthage vs Roman Republic",
     "commander": "Hamilcar",
     "description": "Battle of Thermae (260 BC). Carthaginian victory early in the First Punic War in Sicily.",
     "source": "expansion"
@@ -475,7 +475,7 @@
     "lng": 10.1833,
     "outcome": "defeat",
     "combatants": "Roman Republic vs Carthage",
-    "commander": "Marcus Atilius Regulus (POW)",
+    "commander": "Marcus Atilius Regulus",
     "description": "Battle of Tunis (255 BC) near Tunis",
     "source": "Roman-Battles-Droid"
   },
@@ -775,7 +775,7 @@
     "lng": -3.62,
     "outcome": "defeat",
     "combatants": "Carthage vs Roman Republic",
-    "commander": "Hasdrubal Barca Mago Barca Hasdrubal Gisco",
+    "commander": "Hasdrubal Barca, Mago Barca and Hasdrubal Gisco",
     "description": "Battle of the Upper Baetis (211 BC). The brothers Publius and Gnaeus Scipio are defeated and killed in Spain.",
     "source": "Roman-Battles-Droid"
   },
@@ -835,7 +835,7 @@
     "lng": 22.4333,
     "outcome": "defeat",
     "combatants": "Macedon vs Aetolia; Roman Republic; Pergamum",
-    "commander": "Philip V of Macedon",
+    "commander": "Philip V",
     "description": "First Battle of Lamia (209 BC) near Lamia, Greece",
     "source": "Roman-Battles-Droid"
   },
@@ -847,7 +847,7 @@
     "lng": 22.434,
     "outcome": "defeat",
     "combatants": "Macedon vs Aetolian League; Roman Republic; Pergamum",
-    "commander": "Philip V of Macedon",
+    "commander": "Philip V",
     "description": "Second Battle of Lamia (209 BC) near Lamia, Greece",
     "source": "Roman-Battles-Droid"
   },
@@ -883,7 +883,7 @@
     "lng": 15.8833,
     "outcome": "victory",
     "combatants": "Carthage vs Roman Republic",
-    "commander": "Hannibal, Mago",
+    "commander": "Hannibal",
     "description": "Battle of Grumentum (207 BC) near Grumentum, present-day Italy",
     "source": "Roman-Battles-Droid"
   },
@@ -2251,7 +2251,7 @@
     "lng": -0.13,
     "outcome": "defeat",
     "combatants": "Roman Empire vs Boudica's Rebels",
-    "commander": "Gaius Suetonius Paulinus (evacuated)",
+    "commander": "",
     "description": "Boudica burns Londinium (61 AD) before her defeat at Watling Street.",
     "source": "expansion"
   },
@@ -2635,7 +2635,7 @@
     "lng": 29.7187,
     "outcome": "victory",
     "combatants": "forces of Septimus Severus vs forces of Pescennius Niger",
-    "commander": "Septimus Severus",
+    "commander": "Septimius Severus",
     "description": "Battle of Nicaea (193 AD) near Nicaea in Anatolia",
     "source": "Roman-Battles-Droid"
   },
@@ -2755,7 +2755,7 @@
     "lng": 56.27,
     "outcome": "defeat",
     "combatants": "Parthian Empire vs Sasanians",
-    "commander": "Artabanus IV of Parthia",
+    "commander": "Artabanus IV",
     "description": "Battle of Hormuz (224 AD). Ardashir I defeats Artabanus IV, replacing the Parthian Empire with the Sassanid dynasty.",
     "source": "expansion"
   },
@@ -2850,7 +2850,7 @@
     "lng": 26.54,
     "outcome": "defeat",
     "combatants": "Roman Empire vs Goths",
-    "commander": "Emperor Decius",
+    "commander": "Decius",
     "description": "Battle of Abritus (251 AD). Emperor Decius killed, first Roman emperor to die in battle against barbarians.",
     "id": "battle-of-abritus",
     "source": "Roman-Battles-Droid"
@@ -2863,7 +2863,7 @@
     "lng": 38.2,
     "outcome": "defeat",
     "combatants": "Roman Empire vs Sassanid Empire",
-    "commander": "Roman garrison commanders",
+    "commander": "",
     "description": "Battle of Barbalissos (253 AD). Shapur I destroys a Roman army of 60,000 on the Euphrates.",
     "source": "expansion"
   },
@@ -3451,7 +3451,7 @@
     "lng": 4.0347,
     "outcome": "defeat",
     "combatants": "Roman Empire vs Alamanni",
-    "commander": "Julian the Apostate",
+    "commander": "Julian",
     "description": "Battle of Reims (356 AD) near Reims, modern France",
     "source": "Roman-Battles-Droid"
   },
@@ -3486,7 +3486,7 @@
     "lng": 7.7486,
     "outcome": "victory",
     "combatants": "Roman Empire vs Alamanni",
-    "commander": "Julian (Caesar)",
+    "commander": "Julian",
     "description": "Battle of Strasbourg (357 AD). Julian crushes a large Alamanni confederation on the Rhine.",
     "id": "battle-of-strasbourg",
     "source": "Roman-Battles-Droid"
@@ -3618,7 +3618,7 @@
     "lng": 26.5556,
     "outcome": "defeat",
     "combatants": "Eastern Roman Empire vs Goths",
-    "commander": "Emperor Valens",
+    "commander": "Valens",
     "description": "Battle of Adrianople (378 AD). Catastrophic Roman defeat; Emperor Valens killed. Beginning of the end.",
     "id": "battle-of-adrianople",
     "source": "Roman-Battles-Droid"
@@ -3631,7 +3631,7 @@
     "lng": 7.3556,
     "outcome": "victory",
     "combatants": "Roman Empire vs Lentienses",
-    "commander": "Mallobaudes Naniemus",
+    "commander": "Nannienus and Mallobaudes",
     "description": "Battle of Argentovaria (378 AD) near Argentovaria, near Colmar, modern France",
     "source": "Roman-Battles-Droid"
   },
@@ -3762,7 +3762,7 @@
     "lng": 12.5,
     "outcome": "defeat",
     "combatants": "Western Roman Empire vs Visigoths",
-    "commander": "None (Honorius in Ravenna)",
+    "commander": "",
     "description": "Sack of Rome (410 AD). Alaric's Visigoths sack Rome for the first time in 800 years.",
     "id": "sack-of-rome-by-alaric",
     "source": "Roman-Battles-Droid"
@@ -3775,7 +3775,7 @@
     "lng": 4.88,
     "outcome": "defeat",
     "combatants": "Western Roman Empire vs Burgundians/Franks",
-    "commander": "Jovinus (usurper)",
+    "commander": "",
     "description": "Battle of Vienne (411 AD). Barbarian-backed usurper Jovinus seizes power in Gaul.",
     "source": "expansion"
   },
@@ -3859,7 +3859,7 @@
     "lng": 24.68,
     "outcome": "defeat",
     "combatants": "Eastern Roman Empire vs Huns",
-    "commander": "General Arnegisclus",
+    "commander": "Arnegisclus",
     "description": "Battle of the Utus (447 AD) near Vit river, Bulgaria",
     "source": "Roman-Battles-Droid"
   },
@@ -3895,7 +3895,7 @@
     "lng": 17.7,
     "outcome": "victory",
     "combatants": "Gepids and allies vs Huns",
-    "commander": "Ardaric (Roman ally)",
+    "commander": "Ardaric",
     "description": "Battle of Nedao (454 AD). Germanic tribes, allied with Rome, destroy Hunnic power after Attila's death.",
     "source": "expansion"
   },
@@ -3906,7 +3906,7 @@
     "lng": 12.5,
     "outcome": "defeat",
     "combatants": "Western Roman Empire vs Vandals",
-    "commander": "None",
+    "commander": "",
     "description": "Sack of Rome (455 AD). Genseric's Vandals plunder Rome for two weeks.",
     "id": "sack-of-rome-by-vandals",
     "source": "Roman-Battles-Droid"
@@ -3955,7 +3955,7 @@
     "lng": 12.2,
     "outcome": "defeat",
     "combatants": "Western Roman Empire vs Heruli/Sciri",
-    "commander": "Romulus Augustulus / Orestes",
+    "commander": "",
     "description": "Battle of Ravenna (476 AD). Odoacer deposes the last Western Roman emperor, ending the Western Empire.",
     "source": "expansion"
   },

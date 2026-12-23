@@ -2,7 +2,7 @@
 
 tidy(): Wikipedia's plain text drops the templates and keeps what stood around
 them: "Bath (RP: , locally [ba(ː)θ]) is a city". Dates are written the way the
-rest of the atlas writes them, 27 BC, not 27 B.C.
+rest of the atlas writes them, 27 BC, not 27 B.C. or 27 BCE.
 
 first_sentence(): what a card shows. Its twin is src/lib/prose.ts.
 """
@@ -57,6 +57,20 @@ def _inside(m):
     return f" ({'; '.join(kept)})" if kept else ""
 
 
+NAME_IN = re.compile(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)?: ")  # "Hebrew: ", "Ancient Greek: "
+
+
+def _names(m):
+    """A name in one other language is good to have; "(Hebrew: מְצָדָה məṣādā,
+    'fortress'; Arabic: جبل مسعدة, romanized: ...)" keeps the reader from the text."""
+    said = m.group(1)
+    if len(NAME_IN.findall(said)) > 1:
+        return ""
+    if "romanized" in said and NAME_IN.search(said):
+        return f" ({re.split(r',? (?:also )?romanized', said)[0].strip(' ,;')})"
+    return m.group(0)
+
+
 def tidy(text):
     if not text:
         return text
@@ -64,10 +78,15 @@ def tidy(text):
     for old, new in ((r"\bB\.\s?C\.\s?E", "BCE"), (r"\bB\.\s?C", "BC"), (r"\bA\.\s?D", "AD")):
         text = re.sub(old + r"\." + keep, new + ".", text)
         text = re.sub(old + r"\.", new, text)
+    # half of the articles count BCE and CE: one way of counting on one map
+    text = re.sub(r"(?<=\d)(?=(?:BCE?|CE|AD)\b)", " ", text)  # 27BCE
+    text = re.sub(r"\bBCE\b", "BC", text)
+    text = re.sub(r"(?<=\s)CE\b", "AD", text)
     had_sound = SOUND.search(text)
     text = re.sub(r"\s+(?:pronounced|(?:[A-Z]\w+ )?pronunciation:?)(?=[;,)])", "", SOUND.sub("", text))
     if had_sound or re.search(r"\(\s*(?:[;,)]|or\b)|\(\s|[;:,]\s*[;,)]", text):
         text = re.sub(r"\s*\(([^()]*)\)", _inside, text)
+    text = re.sub(r"\s*\(((?:[^()]|\([^()]*\))*)\)", _names, text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"\.(?=[;,] )(?<!etc\.)(?<!\b\w\.)", "", text)
     return re.sub(r" +([,;)])", r"\1", text).strip()
@@ -127,5 +146,42 @@ def port_name(name):
 
 
 def title(name):
+    name = name.replace("*", "")  # the Barrington Atlas marks a reconstructed name so
     name = re.sub(r"\s{2,}", " ", name.split("THORS-AdG")[0])  # "LaseaTHORS-AdG-AncientPortsVol-III.pdf"
     return name[:1].upper() + name[1:]
+
+
+A_TOWN = (r"(?:town|city|village|commune|comune|municipality|parish|settlement|district|island|resort|hamlet|suburb|neighbou?rhood|"
+          r"frazione|quarter|locality|colony|capital|metropolis|polis|port|seaport|ortsgemeinde)")
+IS_A_TOWN = re.compile(
+    rf"\b(?:is|was) (?:now )?(the (?!site|ruin|remain)|an? |one of the )((?:(?!in |on |of |near |at |for |to |that |which |supplying |serving )[\w'’-]+,? (?:and )?){{0,5}}?{A_TOWN}\b(?! (?:gate|wall|hall|church)).*)$",
+    re.I | re.S)
+LABEL_ONLY = re.compile(r"^(?:today an? )?(?:human settlement|archa?eological (?:site|park)|ancient (?:\w+ ){0,2}?(?:city|town|suburb)|town|city|village|"
+                        r"commune|municipality|comune|protected area|former|historic|roman (?:city|town|archa?eological))\b", re.I)
+
+
+INHABITANTS = re.compile(r",? (?:with|of|has) (?:an? )?(?:estimated )?(?:total )?(?:population of (?:about |around |approximately |some )?\d[\d,.]*\d(?: (?:inhabitants|people))?"
+                         r"|(?:about |around |approximately |some )?\d[\d,.]* inhabitants)(?:,? (?:as of|in|at|according to)(?: the)? \d{4}(?: census)?)?", re.I)
+
+
+def at_the_town(text, title, label=""):
+    """Of a temple in Vittel the encyclopedia says "Vittel is a spa town in the
+    Vosges". That is where it stands, not what it is: "At Vittel, a spa town in
+    the Vosges." None where the text is not about a town."""
+    first = first_sentence(text or "")
+    if not re.search(r"\b(?:is|was|are|were|has|had)\b", first):
+        if not LABEL_ONLY.match(first) or len(first) > 110:
+            return None
+        village = re.match(r"(?:today an? )?((?:town(?! hall)|city|village|commune|comune|municipality)\b.*?)\.?$", first, re.I)
+        return f"At {label}, a {village[1][0].lower()}{village[1][1:]}." if village and label else ""
+    plain = re.sub(r"\s*\([^()]*\)", "", first)
+    m = IS_A_TOWN.search(plain)
+    # not "Avaricum was an oppidum near what is now the city of Bourges"
+    if not m or plain.startswith("At ") or re.search(r"\b(?:is|was|are|were)\b", plain[:m.start()]):
+        return None
+    title = title or re.split(r",| is | was ", plain)[0]
+    town = re.sub(r"\s*\(.*?\)|,.*$", "", title)
+    town = re.sub(r"^(?:the )?archa?eological (?:site|park) (?:of|at) ", "", town, flags=re.I)
+    said = re.sub(r",? and (?:is|was|were|are|has|had) .*$", "", m[2].rstrip(".").strip())
+    said = INHABITANTS.sub("", said)  # of today
+    return f"At {town}, {m[1].lower()}{said}."

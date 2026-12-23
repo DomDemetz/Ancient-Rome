@@ -22,7 +22,6 @@ interface UIState {
   /** a building somebody searched for: its city plan opens it on arrival */
   planTarget: string | null
   /** a battle picked in the search: its card opens when the map gets there */
-  battleTarget: string | null
   showTerritories: boolean
   // Measurement aids. They live here, not in the layer store: presets and
   // story steps rewrite the layer set, and a classroom's grid must survive that.
@@ -41,7 +40,6 @@ interface UIActions {
   setActiveStoryId: (id: string | null) => void
   setStoryMarks: (marks?: StoryMark[], dots?: [number, number][]) => void
   setPlanTarget: (name: string | null) => void
-  setBattleTarget: (id: string | null) => void
   toggleTerritories: () => void
   toggleGraticule: () => void
   toggleScaleBar: () => void
@@ -70,7 +68,6 @@ const initialState: UIState = {
   storyMarks: [],
   storyDots: [],
   planTarget: null,
-  battleTarget: null,
   showTerritories: true,
   showGraticule: false,
   showScaleBar: false,
@@ -98,7 +95,6 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   setStoryMarks: (storyMarks = [], storyDots = []) => set({ storyMarks, storyDots }),
 
   setPlanTarget: (planTarget) => set({ planTarget }),
-  setBattleTarget: (battleTarget) => set({ battleTarget }),
 
   toggleTerritories: () => set((state) => ({ showTerritories: !state.showTerritories })),
 

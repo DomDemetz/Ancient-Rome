@@ -1,16 +1,20 @@
 import { steadyIcon } from '../nameIcon'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { Marker, Popup } from 'react-leaflet'
-import L from 'leaflet'
 import type { Battle } from '@/data/battles'
 import type { WikiLookup } from '@/data/wiki'
 import { useTimelineStore } from '@/stores/useTimelineStore'
-import { useUIStore } from '@/stores/useUIStore'
 import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { appendWikiTooltip, buildPopup } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
 import { useMapViewport } from '@/hooks/useMapViewport'
-import { battleOffsets, battleText, battleVisibilityWindow, winnerOf } from './battleWindow'
+import {
+  battleFacts,
+  battleOffsets,
+  battleText,
+  battleTitle,
+  battleVisibilityWindow,
+} from './battleWindow'
 
 interface BattleLayerProps {
   data: Battle[]
@@ -26,18 +30,12 @@ const OUTCOME_COLORS: Record<string, string> = {
 }
 
 function battleSlots(b: Battle): { title: string; sub: string; details: string[] } {
-  // Only bare toponyms ("Artaxata") earn a "Battle of" prefix. Every
-  // multi-word name in the dataset already describes its event — the old
-  // startsWith check produced "Battle of Battle near Burdigala",
-  // "Battle of Fall of Constantinople", "Battle of Pompey's Pirate War".
-  const title = /\s/.test(b.name) ? b.name : `Battle of ${b.name}`
-  const details: string[] = []
-  const known = (s: string) => s && !/^(unknown|none|-)$/i.test(s)
-  const winner = winnerOf(b.outcome, b.combatants)
-  if (winner) details.push(winner)
-  if (known(b.commander)) details.push(`Commander: ${b.commander}`)
-  const sides = known(b.combatants) ? `, ${b.combatants}` : ''
-  return { title, sub: `${formatYear(b.year)}${sides}`, details }
+  const { sides, winner, commander } = battleFacts(b)
+  return {
+    title: battleTitle(b.name),
+    sub: [formatYear(b.year), sides].filter(Boolean).join(', '),
+    details: [winner, commander && `Commander: ${commander}`].filter((d) => !!d) as string[],
+  }
 }
 
 /** The atlas's own sentence about a battle goes before the encyclopedia's
@@ -108,17 +106,6 @@ export function BattleLayer({ data }: BattleLayerProps) {
   const baseRadius = zoom >= 7 ? 6 : zoom >= 5 ? 5 : 4
   const offsets = useMemo(() => battleOffsets(visible, baseRadius * 3), [visible, baseRadius])
 
-  // Somebody searched for a battle and has just arrived: open its card. Not
-  // before the knowledge is there, whose coming puts a new popup in place.
-  const markers = useRef(new Map<string, L.Marker>())
-  const target = useUIStore((s) => s.battleTarget)
-  useEffect(() => {
-    const marker = target && featKnowledge && zoom >= 7 ? markers.current.get(target) : undefined
-    if (!marker || !bounds.contains(marker.getLatLng())) return
-    marker.openPopup()
-    useUIStore.getState().setBattleTarget(null)
-  }, [target, featKnowledge, visible, zoom, bounds])
-
   return (
     <>
       {visible.map((b) => {
@@ -134,10 +121,6 @@ export function BattleLayer({ data }: BattleLayerProps) {
         return (
           <Marker
             key={b.id}
-            ref={(marker) => {
-              if (marker) markers.current.set(b.id, marker)
-              else markers.current.delete(b.id)
-            }}
             position={[b.lat, b.lng]}
             icon={steadyIcon({
               className: '',

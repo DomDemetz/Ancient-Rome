@@ -1,10 +1,12 @@
 import { entities } from '@/data'
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
+import { useFeatureDetailStore, type FeatureFallback } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
+import { otherSources } from './recordLink'
 import { useSliced, type Site } from '@/hooks/useSliced'
 import { siteCard } from '@/features/map/layers/siteCard'
+import { battleFacts, battleText } from '@/features/map/layers/battleWindow'
 import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { NODE_KEY } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
@@ -14,7 +16,7 @@ import { entityOfRecord } from '@/data/entities/records'
 import { placeFacts, placeLine } from './place'
 import { People } from './People'
 import { EmperorPage } from './EmperorPage'
-import { displayName } from '@/features/map/layers/placeTooltip'
+import { displayName, plainName } from '@/features/map/layers/placeTooltip'
 import { loadNotablePeople, type NotablePerson } from '@/data/people-layer'
 import { roleOf } from '@/data/people-layer/role'
 import { useWikipedia } from '@/hooks/useWikipedia'
@@ -42,6 +44,20 @@ const inAtlasWindow = (y: number) => y >= -10000 && y <= 1500
 
 /** Facts that the line under a place's name and the map's own dates already say. */
 const SAID = new Set(['Province', 'Modern', 'Attested', 'Until', 'Dates', 'Greek', 'Trade role'])
+
+const datesLabel = (id: string) => (id.startsWith('battle:') ? 'Year' : 'Dates')
+
+const plain = (name?: string | null) => (name ? plainName(name) : undefined)
+const ancientName = (name: string) =>
+  name.includes('*') ? `${plainName(name)}, reconstructed` : name
+
+function battleRows(battle: Site['battle']): DetailFact[] {
+  if (!battle) return []
+  const { sides, winner, commander } = battleFacts(battle)
+  return Object.entries({ Combatants: sides, Result: winner, Commander: commander }).flatMap(
+    ([label, value]) => (value ? [{ label, value }] : []),
+  )
+}
 
 const siteAt = ({ la, lo }: Site): [number, number] | undefined =>
   la !== undefined && lo !== undefined ? [la, lo] : undefined
@@ -93,6 +109,7 @@ function CrossRefDetailContent({
   place,
   entityId,
   more,
+  card,
   onClose,
 }: {
   /** what the map calls it, so that the page is about what was clicked */
@@ -103,10 +120,13 @@ function CrossRefDetailContent({
   entityId?: string | null
   /** what its own database says of it */
   more?: DetailFact[]
+  /** and what its card on the map said */
+  card: FeatureFallback | null
   onClose: () => void
 }) {
-  const clicked = useFeatureDetailStore((s) => s.featureFallback)
-  const title = name ?? cr.ancientName ?? cr.modernName ?? cr.name ?? cr.label ?? 'Unnamed site'
+  const title =
+    name ?? plain(cr.ancientName) ?? cr.modernName ?? cr.name ?? cr.label ?? 'Unnamed site'
+  const src = useSliced('sites', crKey)?.src
   const isDiscovery = crKey.startsWith('discovery-')
   const bareId = crKey.includes(':') ? crKey.split(':')[1] : null
   const hasPleiadesSrc = cr.sources?.includes('Pleiades')
@@ -127,16 +147,21 @@ function CrossRefDetailContent({
 
   const facts: DetailFact[] = []
   // in the gazetteers a nameless site is called by its number on the map sheet
-  if (cr.ancientName && cr.ancientName !== 'Untitled' && !/^\d+$/.test(cr.ancientName)) {
+  if (
+    cr.ancientName &&
+    ![title, 'Untitled'].includes(cr.ancientName) &&
+    !/^\d+$/.test(cr.ancientName)
+  ) {
     const nameLabel = isSettlement ? 'Ancient name' : 'Name'
-    facts.push({ label: nameLabel, value: cr.ancientName, source: primarySrc })
+    facts.push({ label: nameLabel, value: ancientName(cr.ancientName), source: primarySrc })
   }
   if (cr.greekName) facts.push({ label: 'Greek', value: cr.greekName, source: primarySrc })
-  if (cr.modernName) facts.push({ label: 'Modern', value: cr.modernName, source: primarySrc })
+  if (cr.modernName && cr.modernName !== title)
+    facts.push({ label: 'Modern', value: cr.modernName, source: primarySrc })
   if (cr.province)
     facts.push({ label: 'Province', value: cr.province, source: cr.provinceSrc ?? 'ORBIS' })
   // the map's dates: a gazetteer's "Roman" opens in 30 BC, also on Hadrian's Wall
-  if (clicked?.dates) facts.push({ label: 'Dates', value: clicked.dates })
+  if (card?.dates) facts.push({ label: datesLabel(crKey), value: card.dates })
   // DARE sentinel: startYear 0 means unknown, not 1 BC
   else if (cr.startYear != null && cr.startYear !== 0) {
     // Pleiades/DARE years are attestation ranges (when the place is known to
@@ -144,16 +169,13 @@ function CrossRefDetailContent({
     const yearLabel = crKey.startsWith('battle:') ? 'Date' : 'Attested'
     facts.push({ label: yearLabel, value: formatYear(cr.startYear), source: primarySrc })
   }
-  if (!clicked?.dates && cr.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
+  if (!card?.dates && cr.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
     facts.push({ label: 'Until', value: formatYear(cr.endYear), source: primarySrc })
   if (cr.tradeRole && cr.tradeRole !== 'city')
     facts.push({ label: 'Trade role', value: cr.tradeRole, source: 'ORBIS' })
   if (cr.buildingType) facts.push({ label: 'Type', value: cr.buildingType, source: 'Pleiades' })
   if (cr.capacity) facts.push({ label: 'Capacity', value: cr.capacity.toLocaleString() })
   if (cr.dimensions) facts.push({ label: 'Dimensions', value: cr.dimensions })
-  if (cr.combatants) facts.push({ label: 'Combatants', value: cr.combatants })
-  if (cr.commander) facts.push({ label: 'Commander', value: cr.commander })
-  if (cr.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
   facts.push(...(more ?? []))
   const wd = cr.wdProps
   if (wd) {
@@ -214,13 +236,13 @@ function CrossRefDetailContent({
           ? placeLine(place, title, cr.province)
           : cr.modernName && cr.modernName !== title
             ? cr.modernName
-            : (clicked?.kind ?? null)
+            : (card?.kind ?? null)
       }
       subtitle2={cr.greekName ?? null}
       body={body}
       more={place && <PlaceMore place={place} title={title} />}
       facts={place ? [...placeFacts(place), ...facts.filter((f) => !SAID.has(f.label))] : facts}
-      sources={cr.sources && cr.sources.length > 0 ? { chips: cr.sources } : null}
+      sources={{ chips: otherSources(cr.sources, src ?? [crKey]) }}
       links={
         <>
           {cr.wikiUrl && (
@@ -405,7 +427,8 @@ function WikiDetailContent({
     () => (site?.k ? { ...siteCard({ ...site, k: site.k }), at: siteAt(site) } : null),
     [site],
   )
-  const fb = told ?? linked
+  // the card of a battle has its year and its sides in one line
+  const fb = site?.battle ? linked : (told ?? linked)
   useEffect(() => {
     if (!told && linked) useFeatureDetailStore.setState({ featureFallback: linked })
   }, [told, linked])
@@ -427,6 +450,9 @@ function WikiDetailContent({
     'cross-reference',
     bare && place?.pid ? `pleiades:${place.pid}` : null,
   )
+
+  const own = [...(wiki?.facts ?? []), ...battleRows(site?.battle)]
+  const battle = site?.battle && battleText(site.battle.description)
 
   if (featureLayer === 'empires') {
     return <EmpireDetailContent featureId={featureId} />
@@ -450,7 +476,8 @@ function WikiDetailContent({
           place={place}
           crKey={featureId}
           entityId={entityId}
-          more={wiki?.facts}
+          more={own}
+          card={fb}
           onClose={closeFeature}
         />
       )
@@ -462,11 +489,12 @@ function WikiDetailContent({
       return (
         <DetailShell
           title={name}
+          body={battle ? <p>{battle}</p> : null}
           subtitle={
             place ? placeLine(place, name) : [fb?.kind, fb?.dates].filter(Boolean).join(', ')
           }
           more={place && <PlaceMore place={place} title={name} />}
-          facts={[...(place ? placeFacts(place) : []), ...(wiki?.facts ?? [])]}
+          facts={[...(place ? placeFacts(place) : []), ...own]}
           onClose={closeFeature}
           links={<RecordSourceLinks id={featureId} />}
         />
@@ -477,7 +505,7 @@ function WikiDetailContent({
 
   const s = wiki.structured
   const cr = wiki.crossRef
-  const title = name ?? cr?.ancientName ?? wiki.wikiTitle ?? 'Unnamed site'
+  const title = name ?? plain(cr?.ancientName) ?? wiki.wikiTitle ?? 'Unnamed site'
   const wikipediaUrl = wiki.wikipediaUrl ?? cr?.wikiUrl
   const heroImage =
     wiki.images?.[0] ??
@@ -493,10 +521,11 @@ function WikiDetailContent({
   const facts: DetailFact[] = []
 
   // Cross-reference facts (from DARE, Pleiades, ORBIS, EDH, etc.) — 100% period-accurate
-  if (cr?.ancientName) facts.push({ label: 'Ancient name', value: cr.ancientName, source: 'DARE' })
+  if (cr?.ancientName && cr.ancientName !== title)
+    facts.push({ label: 'Ancient name', value: ancientName(cr.ancientName), source: 'DARE' })
   if (cr?.greekName) facts.push({ label: 'Greek', value: cr.greekName, source: 'DARE' })
   if (cr?.province) facts.push({ label: 'Province', value: cr.province, source: 'ORBIS' })
-  if (fb?.dates) facts.push({ label: 'Dates', value: fb.dates })
+  if (fb?.dates) facts.push({ label: datesLabel(featureId), value: fb.dates })
   else if (cr?.startYear != null && cr.startYear !== 0)
     facts.push({
       // DARE years are attestation-range estimates, not founding dates
@@ -508,12 +537,9 @@ function WikiDetailContent({
     facts.push({ label: 'Until', value: formatYear(cr.endYear), source: 'DARE' })
   if (cr?.capacity) facts.push({ label: 'Capacity', value: cr.capacity.toLocaleString() })
   if (cr?.dimensions) facts.push({ label: 'Dimensions', value: cr.dimensions })
-  if (cr?.combatants) facts.push({ label: 'Combatants', value: cr.combatants })
-  if (cr?.commander) facts.push({ label: 'Commander', value: cr.commander })
-  if (cr?.outcome) facts.push({ label: 'Outcome', value: cr.outcome })
   if (cr?.tradeRole) facts.push({ label: 'Trade role', value: cr.tradeRole, source: 'ORBIS' })
   if (cr?.buildingType) facts.push({ label: 'Type', value: cr.buildingType, source: 'Pleiades' })
-  facts.push(...(wiki.facts ?? []))
+  facts.push(...own)
   // Wikidata supplement — only sourced claims not already covered by cross-ref
   if (s?.materials?.length && !cr) facts.push({ label: 'Material', value: s.materials.join(', ') })
   if (s?.architect) facts.push({ label: 'Architect', value: s.architect })
@@ -648,7 +674,7 @@ function WikiDetailContent({
       body={body}
       more={place && <PlaceMore place={place} title={title} />}
       facts={place ? [...placeFacts(place), ...facts.filter((f) => !SAID.has(f.label))] : facts}
-      sources={{ chips: cr?.sources }}
+      sources={{ chips: otherSources(cr?.sources, site?.src ?? [featureId]) }}
       links={
         <>
           {wikipediaUrl && <DetailLink href={wikipediaUrl} label="Wikipedia" />}

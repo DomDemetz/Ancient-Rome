@@ -44,3 +44,25 @@ describe('what the connections graph shares with the rest of the atlas', () => {
     }
   })
 })
+
+describe('one dot for one thing', () => {
+  type Row = { kind: string; subtype?: string; sources: string[] }
+  const table = read('entities/entity-table.json') as Row[]
+  const of = (source: string) => table.find((r) => r.sources.includes(source))
+
+  // the lists gave the town's Wikidata item to its aqueduct and its harbor, and
+  // so did a temple there: the aqueduct of Athens was the sanctuary of Isis
+  it('no harbor and no aqueduct is a temple, a theater or a villa', () => {
+    const wrong = table.filter(
+      (r) =>
+        r.sources.some((s) => /^(port:apa-|aqueduct:)/.test(s)) &&
+        /^(temple|theater|villa|bath|circus|forum|sanctuary|church)$/.test(r.subtype ?? r.kind),
+    )
+    expect(wrong.map((r) => r.sources.join(' '))).toEqual([])
+    expect(of('aqueduct:aq-athens')?.kind).toBe('aqueduct')
+  })
+
+  it('a fort with a temple in it is a fort', () => {
+    expect(of('place:pl-687968')?.kind).toBe('fort') // Masada
+  })
+})

@@ -39,6 +39,20 @@ def url_of(title):
     return "https://en.wikipedia.org/wiki/" + quote(title.replace(" ", "_"), safe="(),:'–")
 
 
+A_TOWN = re.compile(r"\b(?:city|cities|town|village|municipality|commune|comune|settlement|frazione|city-state|colony)\b", re.I)
+
+
+def the_town_around(key, e, kinds):
+    """Mines, aqueducts, arenas and wrecks were joined with Wikidata by the town:
+    an item that is a town, and says nothing of a mine, is where the mine lies."""
+    kind = kinds.get(key.partition(":")[0])
+    cr = e.get("crossRef") or {}
+    said, label, title = cr.get("wikidataDescription") or "", cr.get("label") or "", title_of(cr.get("wikiUrl"))
+    if not kind or not cr.get("qid") or not A_TOWN.search(said) or re.search(kind, f"{said} {label} {title}", re.I):
+        return None
+    return {"in": [t for t in (cr["qid"], label, title) if t]}
+
+
 def clean_ref(cr, fix):
     """Take what belongs to the wrong article out of a cross-reference record."""
     wrong, inside = set(fix.get("not", ())), set(fix.get("in", ()))

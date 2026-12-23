@@ -49,15 +49,20 @@ export function FactRow({ label, value, source }: DetailFact) {
 }
 
 /** One uniform external-link style (matches RecordSourceLinks). */
-export function DetailLink({ href, label }: { href: string; label: string }) {
+export function DetailLink({ href, label, nth }: { href: string; label: string; nth?: number }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={nth ? `${label} ${nth}` : undefined}
       className="inline-flex items-center gap-1.5 rounded-full bg-ivory/10 px-3 py-1.5 text-sm text-ivory transition-colors hover:bg-ivory/20"
     >
-      {label} <ExternalLink className="size-3 text-ivory-dim" />
+      {nth ?? (
+        <>
+          {label} <ExternalLink className="size-3 text-ivory-dim" />
+        </>
+      )}
     </a>
   )
 }

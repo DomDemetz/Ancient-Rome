@@ -40,3 +40,17 @@ export function linkFor(key: string): { label: string; url: string } | null {
 export function isByHand(key: string): boolean {
   return /^(shipwreck:sw|mine:mine|mine:quarry|religion:rel)-/.test(key)
 }
+
+const IN_WORDS: Record<string, string> = {
+  pleiades: 'Pleiades',
+  'Roman-Battles': 'Wikipedia list of battles',
+  'roman-amphitheaters': 'Amphitheatre DB',
+  'byzantine-curated': 'Our own list',
+  Research: 'Our own reading',
+}
+
+/** The sources that have no link of their own below the line: DARE stood there twice. */
+export function otherSources(names: string[] = [], keys: string[]): string[] {
+  const linked = new Set(keys.map((key) => linkFor(key)?.label))
+  return [...new Set(names.map((n) => IN_WORDS[n] ?? n))].filter((n) => !linked.has(n))
+}

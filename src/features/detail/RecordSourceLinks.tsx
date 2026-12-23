@@ -17,11 +17,16 @@ export function RecordSourceLinks({ id, skipUrls = [] }: { id: string; skipUrls?
       return link && !skipUrls.includes(link.url) ? [[link.url, link.label]] : []
     }),
   )
+  const all = [...links]
+    .map(([url, label]) => ({ url, label }))
+    .sort((a, b) => a.label.localeCompare(b.label))
   return (
     <>
-      {[...links].map(([url, label]) => (
-        <DetailLink key={url} href={url} label={label} />
-      ))}
+      {/* nine dots of vici.org run into one temple: "vici.org 2 3 4", not nine times its name */}
+      {all.map(({ url, label }, i) => {
+        const nth = i - all.findIndex((other) => other.label === label)
+        return <DetailLink key={url} href={url} label={label} nth={nth ? nth + 1 : undefined} />
+      })}
       {keys.every(isByHand) && (
         <span className="basis-full text-sm text-ivory-dim">
           {links.size === 0 && 'Our own list. '}The place is approximate.

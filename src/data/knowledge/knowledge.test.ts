@@ -108,6 +108,53 @@ describe('what a card says', () => {
   })
 })
 
+describe('a site and the town around it', () => {
+  const read = (file: string) => JSON.parse(readFileSync(join(__dirname, '..', file), 'utf8'))
+  const features = read('knowledge/features-detail.json') as WikiLookup
+  const places = read('knowledge/places-detail.json') as WikiLookup
+  const file = (id: string) =>
+    decodeURIComponent(features[id]?.thumbnail?.url ?? '')
+      .split('/')
+      .at(-1) ?? ''
+
+  // "Vittel is a spa town in the Vosges" stood on the temple of Vittel
+  it('are told apart in the text', () => {
+    expect(features['religion:109440']?.extract).toMatch(/^At Vittel, a spa town/)
+    const said = Object.values(features).flatMap((e) => (e.extract ? [e.extract] : []))
+    expect(
+      said.filter((t) => /^(At At|At The|At .{0,60}[Aa]rch(a)?eological site of) /.test(t)),
+    ).toEqual([])
+    expect(said.filter((t) => /^At [^,]+, .*\b(inhabitants|population of) /.test(t))).toEqual([])
+  })
+
+  it('are told apart in the picture: no town hall on a mine, an aqueduct or a wreck', () => {
+    const wrong = Object.keys(features)
+      .filter((id) => /^(mine|aqueduct|amphitheater|shipwreck):/.test(id))
+      .map((id) => `${id}: ${file(id)}`)
+      .filter((p) =>
+        /mairie|rathaus|town.?hall|city.?hall|ayuntamiento|municipio|panorama/i.test(p),
+      )
+    expect(wrong).toEqual([])
+    expect(file('aqueduct:aq-pont-du-gard')).toMatch(/Pont[ _]du[ _]Gard/i)
+  })
+
+  it('each have their own words where Wikipedia has an article on the place', () => {
+    const texts = read('wiki/site-texts.json') as Record<string, { extract: string }>
+    expect(Object.keys(texts).length).toBeGreaterThan(1400)
+    const silent = Object.keys(texts).filter((id) => {
+      const e = places[id] ?? features[id]
+      return !(e?.extract || e?.description)
+    })
+    expect(silent).toEqual([])
+    expect(places['pl-687968']?.extract).toMatch(/^Masada is a mountain-top fortress/)
+  })
+
+  it('count the years one way', () => {
+    const said = Object.values({ ...places, ...features }).flatMap((e) => e.extract ?? [])
+    expect(said.filter((t) => /\d\s?B\.?C\.?E\b/.test(t)).slice(0, 5)).toEqual([])
+  })
+})
+
 describe('the pictures of the towns', () => {
   const pictures = Object.entries(places).flatMap(([id, e]) =>
     e.thumbnail ? [`${id}: ${decodeURIComponent(e.thumbnail.url).split('/').at(-1)}`] : [],

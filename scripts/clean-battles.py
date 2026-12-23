@@ -241,9 +241,47 @@ def clean(rows, year, prefix=""):
                 r["description"] = f"{r['name'].split(' (')[0]} ({bc(r[year])}). {text}"
         elif i in YEARS:
             r["description"] = re.sub(r"\(\d+ (BC|AD)\)", f"({bc(r[year])})", r["description"], count=1)
+        facts = r["props"] if "props" in r else r
+        if i in COMMANDERS:
+            facts["commander"] = COMMANDERS[i]
+        if i in SIDES:
+            facts["combatants"] = SIDES[i]
         out.append(r)
     print(f"  {len(rows)} -> {len(out)} {did}")
     return out
+
+
+# the lists ran two names into one, or wrote a remark where the name belongs
+COMMANDERS = {
+    "battle-of-silva-arsia": "Lucius Junius Brutus and Publius Valerius Publicola",
+    "battle-of-tifernum": "Fabius Maximus Rullianus",
+    "battle-of-agrigentum": "Lucius Postumius Megellus and Quintus Mamilius Vitulus",
+    "battle-of-the-lipari-islands": "Boodes and Hannibal Gisco",
+    "battle-of-tunis": "Marcus Atilius Regulus",
+    "battle-of-the-upper-baetis": "Hasdrubal Barca, Mago Barca and Hasdrubal Gisco",
+    "battle-of-grumentum": "Hannibal",
+    "first-battle-of-lamia": "Philip V",
+    "second-battle-of-lamia": "Philip V",
+    "battle-of-colchester-61": "",
+    "battle-of-nicaea": "Septimius Severus",
+    "battle-of-hormuz": "Artabanus IV",
+    "battle-of-abritus": "Decius",
+    "battle-of-barbalissos": "",
+    "battle-of-reims": "Julian",
+    "battle-of-strasbourg": "Julian",
+    "battle-of-adrianople": "Valens",
+    "battle-of-argentovaria": "Nannienus and Mallobaudes",
+    "sack-of-rome-by-alaric": "",
+    "battle-of-vienne": "",
+    "battle-of-the-utus": "Arnegisclus",
+    "battle-of-nedao": "Ardaric",
+    "sack-of-rome-by-vandals": "",
+    "battle-of-ravenna-476": "",
+}
+SIDES = {
+    "battle-of-silva-arsia": "Rome vs Tarquinii and Veii",
+    "battle-of-thermae": "Carthage vs Roman Republic",  # Hamilcar's: the side of the commander comes first
+}
 
 
 for name, year, prefix, shape in (

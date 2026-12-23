@@ -1,3 +1,5 @@
+import type { Battle } from '@/data/battles'
+
 /** How far back a battle stays on the map. Paused: a generation of recent
  *  history (jumping to 200 BC should SHOW the Punic Wars, not a 5-year
  *  sliver). Playing: scaled to speed so battles flare and fade in step.
@@ -28,17 +30,38 @@ export function battleOffsets(
   return offsets
 }
 
+const ROMAN = /\bRom(e\b|an (Republic|Empire)|an-)|\bByzantine Empire/
+
 /** Who won, in words. The data's outcome is Rome's; where Romans fought each
  *  other it is that of the side named first ("Caesar vs Pompey": a defeat is
  *  Pompey's victory). Nothing where nobody knows. */
 export function winnerOf(outcome: string, combatants: string): string | null {
   if (outcome === 'draw') return 'Undecided'
   if (outcome !== 'victory' && outcome !== 'defeat') return null
-  if (/\bRom(e\b|an (Republic|Empire)|an-)|\bByzantine Empire/.test(combatants))
-    return outcome === 'victory' ? 'Roman victory' : 'Roman defeat'
+  if (ROMAN.test(combatants)) return outcome === 'victory' ? 'Roman victory' : 'Roman defeat'
   const [first, second] = combatants.split(' vs ')
   const side = outcome === 'victory' ? first : second
   return side ? `Victory of ${side.replace(/^The /, 'the ').replace(/^forces of /, '')}` : null
+}
+
+/** Only bare place names ("Artaxata") earn a "Battle of": every longer name in
+ *  the list says itself what happened ("Fall of Constantinople"). */
+export const battleTitle = (name: string) => (/\s/.test(name) ? name : `Battle of ${name}`)
+
+const known = (s?: string) => (s && !/^(unknown|none|-)$/i.test(s) ? s : undefined)
+
+/** Who fought whom under whom, and who won. The lists name one commander, that
+ *  of the side named first: "Hannibal (Carthage)", or he would seem a Roman. */
+export function battleFacts(b: Pick<Battle, 'outcome' | 'combatants' | 'commander'>) {
+  const sides = known(b.combatants)
+  const commander = known(b.commander)
+  const [first = ''] = b.combatants.split(/ vs |\//)
+  const foreign = sides && ROMAN.test(b.combatants) && !ROMAN.test(first)
+  return {
+    sides,
+    winner: winnerOf(b.outcome, b.combatants) ?? undefined,
+    commander: commander && foreign ? `${commander} (${first})` : commander,
+  }
 }
 
 /** What the description says beyond the name, year and place that the lists

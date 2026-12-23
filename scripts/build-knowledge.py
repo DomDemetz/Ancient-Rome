@@ -83,6 +83,13 @@ for p in places:
 for pid, text in W("city-texts.json").items():
     k_places.setdefault(pid, {"sources": []})
 
+# the rows of the map, by every id they were joined from
+table = json.load(open(os.path.join(BASE, "entities", "entity-table.json")))
+row_of = {}
+for row in table:
+    for key in (row["id"], *row["sources"]):
+        row_of.setdefault(key, row)
+
 # what the lists print for every record says nothing about this one
 STUB = re.compile(r"^(an ancient place, cited|(an? )?unnamed\b|its ancient name is unknown|the site of an? [\w ]+\.$)"
                   r"|\bBAtlas \d|\b(comune|commune|municipality|village|town|city) (is |located )?(in|of) the (province|department|modern)\b", re.I)
@@ -154,6 +161,8 @@ for fname, prefix in [("emperors-wiki.json", "emperor"), ("legions-wiki.json", "
 
 # Merge with previous builds: preserve fetched content (extracts,
 # thumbnails, wiki URLs) that isn't derivable from wiki source files.
+# So what a rule below takes out or rewrites is gone from the next build on:
+# after changing such a rule, start from the committed *-detail.json files.
 node_ids = {p["id"] for p in places}
 for name, store in [("places", k_places), ("features", k_feat)]:
     # for places, the full-fidelity previous build lives in places-detail
@@ -168,7 +177,11 @@ for name, store in [("places", k_places), ("features", k_feat)]:
         merged = 0
         for k, v in prev.items():
             if v.get("descriptionSource") == "record":
-                v.pop("extract", None)  # our own sentence, found anew below
+                for field in ("extract", "description", "descriptionSource"):
+                    v.pop(field, None)  # our own sentence, found anew below
+            if "site-texts" in v.get("sources", ()):  # added anew below as well
+                for field in ("extract", "wikipediaUrl"):
+                    v.pop(field, None)
             if k not in store:
                 # never resurrect an entry whose canonical node is gone —
                 # preservation kept 482 ghost-town extracts alive after
@@ -197,6 +210,25 @@ for k, fix in articles.load().items():
     if fix.get("article") or k in store:
         articles.clean_entry(store.setdefault(k, {"sources": []}), fix)
 
+for k, e in k_feat.items():
+    fix = articles.the_town_around(k, e, pictures.OF_KIND)
+    if fix:
+        e["crossRef"] = articles.clean_ref(dict(e["crossRef"]), fix)
+        articles.clean_entry(e, fix)
+
+# ---- the ancient places that had only a label ----
+# picked by site-texts.py from the articles of their Wikidata items
+for k, t in W("site-texts.json").items():
+    if k not in node_ids and k not in unified_ids:
+        continue
+    e = (k_places if k in node_ids else k_feat).setdefault(k, {"sources": []})
+    e.pop("wrongArticle", None)
+    e.update(extract=t["extract"], wikiTitle=t["title"], wikidataId=t["qid"],
+             wikipediaUrl=articles.url_of(t["title"]))
+    if k not in node_ids:
+        e.update(description=t["extract"], descriptionSource="generic")
+    e["sources"].append("site-texts")
+
 # ---- Wikidata's labels ----
 # "cultural property in Borrenes, Spain" is no text about the gold mine of Las
 # Médulas, and some labels are of the thing next to it. The record's own sentence
@@ -219,6 +251,25 @@ for uid, e in (*k_places.items(), *k_feat.items()):
                 cr[f] = prose.label(cr[f])
                 if not cr[f]:
                     del cr[f]
+
+# ---- a temple in Vittel is not "a spa town in the Vosges" ----
+for uid, e in k_feat.items():
+    row = row_of.get(uid, {})
+    # a harbor is its town's: what is told of the ancient one is told of both
+    if uid.startswith("battle:") or row.get("kind") == "settlement" or e.get("descriptionSource") == "custom" or (
+            row.get("kind") == "port" and not prose.about_today(e.get("extract") or "")):
+        continue
+    cr = e.get("crossRef") or {}
+    where = prose.at_the_town(e.get("extract"), e.get("wikiTitle") or articles.title_of(e.get("wikipediaUrl")), cr.get("label"))
+    if where is None:
+        continue
+    for f in ("extract", "description", "descriptionSource", "romanEraExtract"):
+        e.pop(f, None)
+    pleiades = cr.get("pleiadesDescription")
+    if where and uid not in own_text and (not pleiades or cited_only(pleiades)):
+        e["extract"] = where
+    elif pleiades and not cited_only(pleiades):
+        e.update(description=pleiades, descriptionSource="pleiades")
 
 # ---- the record's own sentence, where no article has one ----
 # a card with a name and two dates left the reader alone with it
@@ -250,6 +301,16 @@ for store in (k_places, k_feat, k_other):
                 part[f] = prose.tidy(part[f])
                 if f != "pleiadesDescription" and cited_only(part[f]):
                     del part[f]
+
+# ---- a picture of the site, not of the town around it ----
+for key, e in k_feat.items():
+    if key.startswith("battle:"):
+        continue
+    own, cr = e.get("thumbnail"), e.get("crossRef") or {}
+    if own and not pictures.is_of(key, e, own["url"], row_of.get(key, {})):
+        del e["thumbnail"]
+    if cr.get("imageUrl") and not pictures.is_of(key, e, cr["imageUrl"], row_of.get(key, {})):
+        e["crossRef"] = {f: v for f, v in cr.items() if f != "imageUrl"}
 
 # ---- the pictures of the towns ----
 # chosen by eye where the rules below went wrong (city-pictures.json): a
@@ -297,7 +358,7 @@ def facts_of(key):
 
 for e in (*k_places.values(), *k_feat.values()):
     e.pop("facts", None)
-for row in json.load(open(os.path.join(BASE, "entities", "entity-table.json"))):
+for row in table:
     facts = next(filter(None, map(facts_of, row["sources"])), None)
     if not facts:
         continue
