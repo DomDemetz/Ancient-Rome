@@ -1,4 +1,4 @@
-import L from 'leaflet'
+import { nameIcon } from '../nameIcon'
 import { CircleMarker, Marker } from 'react-leaflet'
 import { esc } from '@/lib/wiki-popup'
 import { useUIStore } from '@/stores/useUIStore'
@@ -24,11 +24,10 @@ export function StoryMarks() {
           position={m.at}
           interactive={false}
           zIndexOffset={1000}
-          icon={L.divIcon({
-            className: 'story-mark-wrap',
-            html: `<div class="story-mark story-mark--${m.side ?? 'right'}"><i></i><b>${esc(m.name)}</b></div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'story-mark-wrap',
+            `<div class="story-mark story-mark--${m.side ?? 'right'}"><i></i><b>${esc(m.name)}</b></div>`,
+          )}
         />
       ))}
     </>

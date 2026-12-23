@@ -1,6 +1,6 @@
+import { nameIcon } from '../nameIcon'
 import { useMemo } from 'react'
 import { Marker } from 'react-leaflet'
-import L from 'leaflet'
 import type { PlaceNode } from '@/data/places'
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { esc } from '@/lib/wiki-popup'
@@ -122,11 +122,10 @@ export function NatureNames({ places, taken, onOpen }: Props) {
           interactive={!!l.place}
           keyboard={false}
           eventHandlers={l.place ? { click: () => onOpen(l.place!) } : undefined}
-          icon={L.divIcon({
-            className: 'nature-name-wrap',
-            html: `<div class="nature-name nature-name--${l.kind}">${esc(l.name)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'nature-name-wrap',
+            `<div class="nature-name nature-name--${l.kind}">${esc(l.name)}</div>`,
+          )}
         />
       ))}
     </>

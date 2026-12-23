@@ -1,6 +1,6 @@
+import { nameIcon } from '../nameIcon'
 import { esc } from '@/lib/wiki-popup'
 import { Marker } from 'react-leaflet'
-import L from 'leaflet'
 import { useMapViewport } from '@/hooks/useMapViewport'
 
 /**
@@ -28,11 +28,7 @@ export function SeaLabels() {
           key={s.name}
           position={[s.lat, s.lng]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'sea-label-wrap',
-            html: `<div class="sea-label">${esc(s.name)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon('sea-label-wrap', `<div class="sea-label">${esc(s.name)}</div>`)}
         />
       ))}
     </>

@@ -1,3 +1,4 @@
+import { nameIcon } from '../nameIcon'
 import { useMemo } from 'react'
 import { Marker, Polyline } from 'react-leaflet'
 import L from 'leaflet'
@@ -16,11 +17,10 @@ const MAX_LAT = 85
 const LABEL_INSET_PX = 10
 
 function label(text: string, axis: 'lat' | 'lng') {
-  return L.divIcon({
-    className: 'graticule-label-wrap',
-    html: `<div class="graticule-label graticule-label--${axis}">${text}</div>`,
-    iconSize: [0, 0],
-  })
+  return nameIcon(
+    'graticule-label-wrap',
+    `<div class="graticule-label graticule-label--${axis}">${text}</div>`,
+  )
 }
 
 /**

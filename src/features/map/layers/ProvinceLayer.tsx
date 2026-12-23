@@ -1,3 +1,4 @@
+import { nameIcon } from '../nameIcon'
 import { GeoJSON, Marker } from 'react-leaflet'
 import type { FeatureCollection, Feature, Geometry } from 'geojson'
 import type { PathOptions } from 'leaflet'
@@ -56,12 +57,7 @@ const provinceStyle = () => PROVINCE_STYLE
 const senatorialStyle = () => SENATORIAL_STYLE
 
 function createLabelIcon(name: string): L.DivIcon {
-  return L.divIcon({
-    className: 'province-label-wrap',
-    html: `<div class="province-label">${esc(name)}</div>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  })
+  return nameIcon('province-label-wrap', `<div class="province-label">${esc(name)}</div>`)
 }
 
 /** How large a shape is, roughly: the box around it. */

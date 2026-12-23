@@ -1,3 +1,4 @@
+import { steadyIcon } from '../nameIcon'
 import { useEffect, useMemo, useRef } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
@@ -52,7 +53,7 @@ function withOwnText(b: Battle, lookup: WikiLookup | null): WikiLookup | null {
 }
 
 const flashIcon = (dx: number) =>
-  L.divIcon({
+  steadyIcon({
     className: '',
     html: '<div class="battle-flash" style="width:12px;height:12px;background:rgba(192,85,72,0.9);border-radius:50%;"></div>',
     iconSize: [12, 12],
@@ -138,7 +139,7 @@ export function BattleLayer({ data }: BattleLayerProps) {
               else markers.current.delete(b.id)
             }}
             position={[b.lat, b.lng]}
-            icon={L.divIcon({
+            icon={steadyIcon({
               className: '',
               html: `<div style="width:${side}px;height:${side}px;transform:rotate(45deg);background:${color};opacity:${opacity};border:1px solid rgba(26,18,12,0.85);border-radius:1px"></div>`,
               iconSize: [side, side],

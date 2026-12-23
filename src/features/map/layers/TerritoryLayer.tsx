@@ -1,10 +1,10 @@
+import { nameIcon } from '../nameIcon'
 import { esc } from '@/lib/wiki-popup'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GeoJSON } from 'react-leaflet'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { imperialNameAnchors } from './imperialAnchors'
 import { Marker } from 'react-leaflet'
-import L from 'leaflet'
 import type { TerritorySnapshot } from '@/types'
 
 interface TerritoryLayerProps {
@@ -236,11 +236,10 @@ export function TerritoryLayer({ snapshots }: TerritoryLayerProps) {
           key={`name-${m.id}`}
           position={[m.lat, m.lng]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'empire-label-wrap',
-            html: `<div class="empire-label empire-label--vast empire-label--rome">${esc(m.name)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'empire-label-wrap',
+            `<div class="empire-label empire-label--vast empire-label--rome">${esc(m.name)}</div>`,
+          )}
         />
       ))}
       {entries.map(({ key, snap, phase }) => {

@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { loadWaterIndex, loadWaterTile, sourceFor } from './waterTiles'
+import { loadWaterIndex, loadWaterTile, sourceFor, type WaterIndex } from './waterTiles'
+import { atOnce, keepWhileZooming } from './atOnce'
+import { coverSea } from './seaPaths'
 import type { ReliefJob, ReliefResult } from './relief.worker'
 
 /** Baked by scripts/build-ground-tiles.ts: the world to level 4, the Roman
@@ -37,9 +39,50 @@ function shadeLive(job: Omit<ReliefJob, 'id'>, onDone: (image?: ImageBitmap) => 
   }
 }
 
+const landUrl = (z: number, x: number, y: number) =>
+  `${import.meta.env.BASE_URL}ground/land/${z}/${x}_${y}.webp`
+
+function isBaked({ window: [x0, y0, x1, y1] }: WaterIndex, z: number, x: number, y: number) {
+  if (z <= BAKED_WORLD) return true
+  if (z > BAKED_WINDOW) return false
+  const d = 2 ** (BAKED_WINDOW - z)
+  return (
+    x >= Math.floor(x0 / d) &&
+    x <= Math.floor(x1 / d) &&
+    y >= Math.floor(y0 / d) &&
+    y <= Math.floor(y1 / d)
+  )
+}
+
+/** Fetch what one step out will show, so that it is there when it is asked for. */
+async function fetchOneOut(map: L.Map, zoomOffset: number) {
+  const zoom = map.getZoom() - 1
+  if (zoom < map.getMinZoom()) return
+  const ix = await loadWaterIndex()
+  const middle = map.project(map.getCenter(), zoom)
+  const half = map.getSize().divideBy(2)
+  const [from, to] = [middle.subtract(half), middle.add(half)]
+  const each = (z: number, size: number, take: (x: number, y: number) => void) => {
+    const n = 2 ** z
+    for (let y = Math.max(0, Math.floor(from.y / size)); y <= Math.min(n - 1, to.y / size); y++)
+      for (let x = Math.floor(from.x / size); x <= to.x / size; x++) take(((x % n) + n) % n, y)
+  }
+  each(zoom, 256, (x, y) => void loadWaterTile(ix, sourceFor(ix, zoom, x, y)).catch(() => {}))
+  const z = zoom + zoomOffset
+  if (z < 0) return
+  each(z, 256 / 2 ** zoomOffset, (x, y) => {
+    const src = sourceFor(ix, z, x, y)
+    if (!isBaked(ix, z, x, y) || ix.sea[src.level].has(`${src.x}_${src.y}`)) return
+    const img = new Image()
+    img.fetchPriority = 'low'
+    img.src = landUrl(z, x, y)
+  })
+}
+
 type LandLayer = L.GridLayer & { _cancel: WeakMap<HTMLElement, () => void> }
 
 const LandGridLayer = L.GridLayer.extend({
+  ...keepWhileZooming,
   initialize(this: LandLayer, options?: L.GridLayerOptions) {
     L.Util.setOptions(this, options)
     this._cancel = new WeakMap()
@@ -58,10 +101,16 @@ const LandGridLayer = L.GridLayer.extend({
     }
     let gone = false
     this._cancel.set(canvas, () => (gone = true))
+    done = atOnce(this, done)
 
+    let cover: ((ctx: CanvasRenderingContext2D) => void) | undefined
     const show = (image?: CanvasImageSource) => {
       if (gone) return
-      if (image) canvas.getContext('2d')?.drawImage(image, 0, 0, TILE, TILE)
+      const ctx = image && canvas.getContext('2d')
+      if (ctx) {
+        ctx.drawImage(image, 0, 0, TILE, TILE)
+        cover?.(ctx)
+      }
       done(undefined, canvas)
     }
 
@@ -69,21 +118,24 @@ const LandGridLayer = L.GridLayer.extend({
       .then(async (ix) => {
         const src = sourceFor(ix, z, wx, y)
         if (ix.sea[src.level].has(`${src.x}_${src.y}`)) return show()
-        const d = 2 ** (BAKED_WINDOW - z)
-        const [x0, y0, x1, y1] = ix.window
-        const baked =
-          z <= BAKED_WORLD ||
-          (z <= BAKED_WINDOW &&
-            wx >= Math.floor(x0 / d) &&
-            wx <= Math.floor(x1 / d) &&
-            y >= Math.floor(y0 / d) &&
-            y <= Math.floor(y1 / d))
         // land never appears before its coast, or seas would flash as plains
-        const coast = loadWaterTile(ix, src).catch(() => null)
+        const coast = loadWaterTile(ix, src)
+          .then((tile) => {
+            const parts = 2 ** (z - src.level)
+            cover = (ctx) =>
+              coverSea(
+                ctx,
+                tile,
+                (TILE * parts) / ix.extent[src.level],
+                -(wx - src.x * parts) * TILE,
+                -(y - src.y * parts) * TILE,
+              )
+          })
+          .catch(() => {})
         if (gone) return
-        if (baked) {
+        if (isBaked(ix, z, wx, y)) {
           const img = new Image()
-          img.src = `${import.meta.env.BASE_URL}ground/land/${z}/${wx}_${y}.webp`
+          img.src = landUrl(z, wx, y)
           await Promise.all([img.decode().catch(() => {}), coast])
           show(img.naturalWidth ? img : undefined)
         } else {
@@ -119,8 +171,28 @@ export function LandGround() {
       updateInterval: 80,
       keepBuffer: sharp ? 5 : 3,
     })
+    // the same land three steps coarser, under it: a handful of tiles that are
+    // there at once, where the fine ones are still being shaded
+    const under = new LandGridLayer({
+      tileSize: 2048,
+      zoomOffset: -3,
+      minZoom: 6,
+      zIndex: 0,
+      updateWhenIdle: false,
+      keepBuffer: 0,
+    })
+    under.addTo(map)
     layer.addTo(map)
+    let idle: ReturnType<typeof setTimeout> | undefined
+    const rest = () => {
+      clearTimeout(idle)
+      idle = setTimeout(() => void fetchOneOut(map, sharp ? 0 : -1).catch(() => {}), 400)
+    }
+    map.on('moveend', rest)
     return () => {
+      map.off('moveend', rest)
+      clearTimeout(idle)
+      under.remove()
       layer.remove()
     }
   }, [map])

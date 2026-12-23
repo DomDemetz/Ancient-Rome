@@ -1,3 +1,4 @@
+import { nameIcon } from '../nameIcon'
 import { useEffect, useMemo, useRef } from 'react'
 import { GeoJSON, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -282,11 +283,10 @@ export function EmpiresLayer({ data }: EmpiresLayerProps) {
           key={`label-${e.id}`}
           position={[e.label[0] + dodge, e.label[1]]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'empire-label-wrap',
-            html: `<div class="empire-label ${labelTier(e.area)}">${esc(e.name)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'empire-label-wrap',
+            `<div class="empire-label ${labelTier(e.area)}">${esc(e.name)}</div>`,
+          )}
         />
       ))}
     </>

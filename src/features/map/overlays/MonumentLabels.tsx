@@ -1,6 +1,6 @@
+import { nameIcon } from '../nameIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { Marker } from 'react-leaflet'
-import L from 'leaflet'
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
@@ -72,7 +72,8 @@ const CHURCH_NAME =
 const EDICT_OF_MILAN = 313
 
 export function MonumentLabels() {
-  const { zoom, bounds } = useMapViewport()
+  // a limited number of names: none may go to a place out of sight
+  const { zoom, view } = useMapViewport()
   const currentYear = useTimelineStore((s) => s.currentYear)
   const layerState = useMapLayerStore((s) => s) as unknown as Record<string, unknown>
   const datasetState = useMapLayerStore((s) => s.datasetState)
@@ -116,8 +117,8 @@ export function MonumentLabels() {
       if (e.n.length > 28) return false
       const end = e.e ?? e.u
       if (end != null && end !== 0 && end < currentYear) return false
-      if (e.la < bounds.getSouth() || e.la > bounds.getNorth()) return false
-      if (e.lo < bounds.getWest() || e.lo > bounds.getEast()) return false
+      if (e.la < view.getSouth() || e.la > view.getNorth()) return false
+      if (e.lo < view.getWest() || e.lo > view.getEast()) return false
       return !!knowledge[e.k]?.extract
     })
     // fame proxy: longer articles are the better-documented sites; the
@@ -150,7 +151,7 @@ export function MonumentLabels() {
     labelZoom,
     onPlan,
     zoom,
-    bounds,
+    view,
     currentYear,
     knowledge,
     manifest,
@@ -166,14 +167,13 @@ export function MonumentLabels() {
           key={`mlabel-${e.k}`}
           position={[e.la, e.lo]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'monument-label-wrap',
+          icon={nameIcon(
+            'monument-label-wrap',
             // the searched/open-record entity wears the focus chip — among
             // thirty dots and eight quiet labels, the result must declare
             // itself ("it's still not very visible")
-            html: `<div class="monument-label${e.k === focusedKey ? ' monument-label--focus' : ''}">${e.n.replace(/[<>&]/g, '')}</div>`,
-            iconSize: [0, 0],
-          })}
+            `<div class="monument-label${e.k === focusedKey ? ' monument-label--focus' : ''}">${e.n.replace(/[<>&]/g, '')}</div>`,
+          )}
         />
       ))}
     </>

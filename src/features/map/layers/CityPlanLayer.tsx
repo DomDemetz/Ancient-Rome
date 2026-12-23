@@ -1,3 +1,4 @@
+import { nameIcon } from '../nameIcon'
 import { useEffect, useMemo } from 'react'
 import { Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -396,11 +397,10 @@ export function CityPlanLayer() {
           key={n.key}
           position={[n.at[1], n.at[0]]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'plan-label-wrap',
-            html: `<div class="${n.css}"${n.angle ? ` style="--turn:${n.angle.toFixed(1)}deg"` : ''}>${esc(n.text)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'plan-label-wrap',
+            `<div class="${n.css}"${n.angle ? ` style="--turn:${n.angle.toFixed(1)}deg"` : ''}>${esc(n.text)}</div>`,
+          )}
         />
       ))}
     </>

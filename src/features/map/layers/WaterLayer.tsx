@@ -1,3 +1,4 @@
+import { nameIcon } from '../nameIcon'
 import { useMemo } from 'react'
 import { GeoJSON, Marker } from 'react-leaflet'
 import type { FeatureCollection, Feature, Position } from 'geojson'
@@ -157,11 +158,10 @@ export function WaterLayer({ data }: WaterLayerProps) {
           key={l.name}
           position={[l.lat, l.lng]}
           interactive={false}
-          icon={L.divIcon({
-            className: 'sea-label-wrap',
-            html: `<div class="sea-label sea-label--water">${esc(l.name)}</div>`,
-            iconSize: [0, 0],
-          })}
+          icon={nameIcon(
+            'sea-label-wrap',
+            `<div class="sea-label sea-label--water">${esc(l.name)}</div>`,
+          )}
         />
       ))}
     </>

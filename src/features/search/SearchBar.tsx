@@ -819,9 +819,9 @@ export function SearchBar() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActiveIdx((i) => (i > 0 ? i - 1 : results.length - 1))
-    } else if (e.key === 'Enter' && activeIdx >= 0) {
+    } else if (e.key === 'Enter') {
       e.preventDefault()
-      handleSelect(results[activeIdx])
+      handleSelect(results[Math.max(0, activeIdx)])
     }
   }
 

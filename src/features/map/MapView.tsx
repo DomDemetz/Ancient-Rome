@@ -1,3 +1,4 @@
+import { settleNames } from './steadyZoom'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/shallow'
@@ -183,8 +184,7 @@ function BasePane() {
       const pane = map.getPane(name)
       if (pane) pane.style.transition = 'opacity 400ms ease'
     }
-    const applyZoomFade = () => {
-      const z = map.getZoom()
+    const applyZoomFade = (z = map.getZoom()) => {
       // 0.55 flat through z7, linear ramp down, 0.3 floor from z10
       const t = Math.min(1, Math.max(0, (z - 7) / 3))
       const opacity = String(FULL - (FULL - TINT) * t)
@@ -194,11 +194,22 @@ function BasePane() {
       }
     }
     applyZoomFade()
-    map.on('zoomend', applyZoomFade)
+    const during = (e: L.ZoomAnimEvent) => applyZoomFade(e.zoom)
+    const after = () => applyZoomFade()
+    map.on('zoomanim', during)
+    map.on('zoomend', after)
     return () => {
-      map.off('zoomend', applyZoomFade)
+      map.off('zoomanim', during)
+      map.off('zoomend', after)
     }
   }, [map])
+  return null
+}
+
+/** Names keep out of each other's way while the map zooms. */
+function SettleNames() {
+  const map = useMap()
+  useEffect(() => settleNames(map), [map])
   return null
 }
 
@@ -459,6 +470,7 @@ export function MapView() {
             <WaterGround />
             <MapNavHandler />
             <FitContainer />
+            <SettleNames />
 
             {/* Render order: base layers -> overlays -> point layers */}
             {/* The world's polities (Cliopatria/Seshat, CC BY 4.0) — beneath Rome */}

@@ -12,6 +12,8 @@ import {
   type WaterTile,
 } from './waterTiles'
 import { GROUND } from './palette'
+import { atOnce, keepWhileZooming } from './atOnce'
+import { pathOf } from './seaPaths'
 
 /** Leaflet hands tiles out as plain elements; what each one shows is kept here. */
 interface Drawn {
@@ -25,23 +27,6 @@ interface Drawn {
 }
 
 const LAKE_MIN_PX = 5
-
-const paths = new WeakMap<object, Path2D>()
-/** Decoding is the slow part and the same at every zoom, so it happens once. */
-function pathOf(rings: number[][], skip = 0, close = true): Path2D {
-  let p = paths.get(rings)
-  if (p) return p
-  p = new Path2D()
-  for (const r of rings) {
-    let x = r[skip]
-    let y = r[skip + 1]
-    p.moveTo(x, y)
-    for (let i = skip + 2; i < r.length; i += 2) p.lineTo((x += r[i]), (y += r[i + 1]))
-    if (close) p.closePath()
-  }
-  paths.set(rings, p)
-  return p
-}
 
 const byRank = new WeakMap<number[][], number[][][]>()
 function riversOf(w: number[][]): number[][][] {
@@ -180,6 +165,7 @@ function paint(canvas: HTMLCanvasElement, d: Drawn, year: number, lit: boolean) 
 }
 
 const WaterGridLayer = L.GridLayer.extend({
+  ...keepWhileZooming,
   options: { pane: 'water', updateWhenIdle: false, updateInterval: 80, keepBuffer: 4 },
   _drawn: null as unknown as WeakMap<HTMLElement, Drawn>,
   _lit: false,
@@ -200,6 +186,7 @@ const WaterGridLayer = L.GridLayer.extend({
     const canvas = document.createElement('canvas')
     const size = 256 * Math.min(2, Math.max(1, Math.ceil(window.devicePixelRatio || 1)))
     canvas.width = canvas.height = size
+    done = atOnce(this, done)
     loadWaterIndex()
       .then(async (ix) => {
         const src = sourceFor(ix, z, x, y)

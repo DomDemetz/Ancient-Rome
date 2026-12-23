@@ -274,6 +274,44 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* names come and go softly while the map zooms (steadyZoom.ts) */
+.leaflet-tooltip.city-label {
+  transition: opacity 0.18s ease;
+}
+.leaflet-zoom-anim .leaflet-tooltip.city-label {
+  transition:
+    transform 0.25s cubic-bezier(0, 0, 0.25, 1),
+    opacity 0.12s ease;
+}
+/* steadyZoom.ts: names and dots of the place left behind step back on a flight */
+.leaflet-container .leaflet-overlay-pane,
+.leaflet-container .nature-name {
+  transition: opacity 0.25s ease;
+}
+.map-flying .leaflet-overlay-pane,
+.map-flying .nature-name,
+.map-pinched .nature-name {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.map-flying .leaflet-tooltip.city-label,
+.map-pinched .leaflet-tooltip.city-label {
+  opacity: 0 !important;
+  transition: opacity 0.12s ease;
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+  }
+}
+.empire-label,
+.sea-label,
+.nature-name,
+.province-label,
+.monument-label,
+.graticule-label {
+  animation: name-in 0.25s ease;
+}
 /* Permanent city labels — minimal, no box, readable on the map */
 .leaflet-tooltip.city-label {
   background: transparent !important;
