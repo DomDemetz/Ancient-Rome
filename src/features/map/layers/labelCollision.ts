@@ -36,6 +36,15 @@ export function labelTier(area: number): string {
 export function labelHalfWidth(name: string, area: number): number {
   const tier = labelTier(area)
   const [size, tracking] =
-    tier === 'empire-label--vast' ? [17, 0.34] : tier === 'empire-label--large' ? [14, 0.26] : [11, 0.22]
+    tier === 'empire-label--vast'
+      ? [17, 0.34]
+      : tier === 'empire-label--large'
+        ? [14, 0.26]
+        : [11, 0.22]
   return (name.length * size * (0.68 + tracking)) / 2
+}
+
+/** Half the width of a city name (.city-label: 11px, weight 600). */
+export function cityLabelHalfWidth(name: string): number {
+  return name.length * 3.1 + 3
 }

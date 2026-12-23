@@ -13,6 +13,7 @@ echo "════════════════════════�
 echo "  STEP 1 · Build canonical place nodes"
 echo "══════════════════════════════════════════"
 python3 scripts/build-entities.py
+python3 scripts/clean-places.py
 python3 scripts/place-grid-squares.py places
 echo ""
 

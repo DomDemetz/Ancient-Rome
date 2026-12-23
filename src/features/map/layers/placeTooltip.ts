@@ -4,6 +4,12 @@ import { formatYear } from '@/lib/geo'
 import { approximateNote } from './approximate'
 import { DARE_TYPE_LABELS, DARE_TYPE_TO_CATEGORY, CATEGORY_STYLES } from './settlementStyles'
 
+/** 14,525 -> "15,000": an estimate should not look like a census. */
+function roundPeople(n: number): string {
+  const step = n >= 10_000 ? 1_000 : n >= 1_000 ? 500 : 100
+  return (Math.max(1, Math.round(n / step)) * step).toLocaleString('en')
+}
+
 /** ORBIS siteType → popup wording (a place's role in the trade network). */
 export const TRADE_ROLE_LABELS: Record<string, string> = {
   major_port: 'Major trade port',
@@ -18,10 +24,16 @@ export function fmtPop(pop: number): string {
   return String(pop)
 }
 
-/** Period-correct display name for the handful of famous renames. */
+/** "Philadelphia (Syria)": the province tells namesakes apart in a list; on the
+ *  map the place itself does. */
+const PROVINCE_SUFFIX =
+  / \((?:Achaea|Aegyptus|Africa Proconsularis|Alpes|Arabia|Asia|Baetica|Bithynia|Britannia|Cappadocia|Cilicia|Corsica|Creta|Dacia|Dalmatia|Gallia|Germania|Hispania|Italia|Lusitania|Lycia|Macedonia|Mauretania|Moesia|Noricum|Numidia|Pannonia|Raetia|Sicilia|Silicia|Syria|Thracia)\b.*\)$/
+
+/** What the place is called on a map of that year. */
 export function displayName(p: PlaceNode, year: number): string {
   if (p.name === 'Constantinople' && year < 330) return 'Byzantium'
-  return p.name
+  if (p.ancient && year < p.ancient[1]) return p.ancient[0]
+  return p.name.replace(PROVINCE_SUFFIX, '')
 }
 
 /** Base popup HTML for a canonical place node (before wiki enrichment). */
@@ -33,7 +45,8 @@ export function baseTooltipHtml(
 ): string {
   let html = `<div class="map-tooltip-title">${esc(name)}</div>`
   const sub: string[] = []
-  if (p.modern && p.modern !== name) sub.push(esc(p.modern))
+  const now = p.ancient && name === p.ancient[0] ? p.name : p.modern
+  if (now && now !== name) sub.push(esc(now))
   if (sub.length) html += `<div class="map-tooltip-sub">${sub.join(' · ')}</div>`
 
   const t = p.dare?.type
@@ -46,6 +59,8 @@ export function baseTooltipHtml(
   const typeParts = typeLabel ?? categoryLabel
   if (typeParts) details.push(typeParts)
   if (pop != null && pop > 0) details.push(`Pop: ~${fmtPop(pop)}`)
+  else if (p.est && year >= -100 && year <= 476)
+    details.push(`Perhaps ${roundPeople(p.est)} people at its Roman height, judging by its area`)
   if (p.startYear !== 0 || p.endYear !== 0) {
     const start = p.startYear !== 0 ? formatYear(p.startYear) : '?'
     const end = p.endYear !== 0 ? formatYear(Math.min(p.endYear, 1453)) : '?'

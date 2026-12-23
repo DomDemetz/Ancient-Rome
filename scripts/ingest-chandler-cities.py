@@ -49,6 +49,8 @@ def col_to_year(col: str):
     if not m:
         return None
     y = int(m.group(2))
+    if (m.group(1), y) == ("BC", 100):
+        return 100  # Chandler's list for AD 100, under the wrong sign: it has London and Byzantium
     return -y if m.group(1) == "BC" else y
 
 
@@ -96,7 +98,7 @@ def main():
 
         if not series:
             continue
-        series.sort(key=lambda p: p["year"])
+        series = sorted({p["year"]: p for p in series}.values(), key=lambda p: p["year"])
         cities.append({
             "id": "chandler-" + slug(name) + "-" + str(series[0]["year"]),
             "name": name,

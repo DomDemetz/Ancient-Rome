@@ -16,6 +16,8 @@ interface CitySearchEntry {
   s: number
   e: number
   p: number
+  /** ancient name */
+  a?: string
 }
 const CITY_SEARCH = citiesSearchJson as CitySearchEntry[]
 
@@ -412,6 +414,7 @@ export function SearchBar() {
         year: c.p,
         lifespan: [c.s, c.e],
       })
+      if (c.a) items.push({ ...items[items.length - 1], id: `city-${c.id}-ancient`, name: c.a })
     }
 
     // Canonical places (minor settlements; major cities come from the
@@ -455,6 +458,7 @@ export function SearchBar() {
           }
         }
         items.push(entry)
+        if (p.ancient) items.push({ ...entry, id: `${entry.id}-ancient`, name: p.ancient[0] })
       }
     }
 

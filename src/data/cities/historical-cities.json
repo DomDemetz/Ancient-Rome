@@ -6249,10 +6249,6 @@
         "population": 32200
       },
       {
-        "year": -100,
-        "population": 36000
-      },
-      {
         "year": 100,
         "population": 170000
       },
@@ -7210,7 +7206,7 @@
         "population": 100000
       },
       {
-        "year": -100,
+        "year": 100,
         "population": 75000
       },
       {
@@ -7299,7 +7295,7 @@
         "population": 70000
       },
       {
-        "year": -100,
+        "year": 100,
         "population": 50000
       },
       {
@@ -11542,12 +11538,12 @@
     "peakPopulation": 30000,
     "populations": [
       {
-        "year": -100,
-        "population": 30000
-      },
-      {
         "year": -25,
         "population": 26950
+      },
+      {
+        "year": 100,
+        "population": 30000
       }
     ],
     "source": "chandler-reba"
@@ -11620,10 +11616,6 @@
     "endYear": 1975,
     "peakPopulation": 760000,
     "populations": [
-      {
-        "year": -100,
-        "population": 90000
-      },
       {
         "year": -17,
         "population": 33950
@@ -14000,12 +13992,12 @@
     "peakPopulation": 600000,
     "populations": [
       {
-        "year": -100,
-        "population": 35000
-      },
-      {
         "year": -8,
         "population": 28175
+      },
+      {
+        "year": 100,
+        "population": 35000
       },
       {
         "year": 361,
@@ -16512,12 +16504,12 @@
     "lat": 39.9199,
     "lng": 32.8543,
     "country": "Turkey",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1975,
     "peakPopulation": 1600000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 34000
       },
       {
@@ -16590,14 +16582,10 @@
     "lat": 36.5298,
     "lng": -6.2946,
     "country": "Spain",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1900,
     "peakPopulation": 115773,
     "populations": [
-      {
-        "year": -100,
-        "population": 62000
-      },
       {
         "year": 100,
         "population": 65000
@@ -16655,12 +16643,12 @@
     "lat": 35.0626,
     "lng": 24.9468,
     "country": "Greece",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": -100,
     "peakPopulation": 30000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 30000
       }
     ],
@@ -16672,12 +16660,12 @@
     "lat": 41.0053,
     "lng": 28.9769,
     "country": "Turkey",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1975,
     "peakPopulation": 3200000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 36000
       },
       {
@@ -16881,12 +16869,12 @@
     "lat": 51.5112,
     "lng": -0.1198,
     "country": "United Kingdom",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1975,
     "peakPopulation": 10875000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 30000
       },
       {
@@ -17022,12 +17010,12 @@
     "lat": 45.7485,
     "lng": 4.8467,
     "country": "France",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1975,
     "peakPopulation": 1170000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 50000
       },
       {
@@ -17167,12 +17155,12 @@
     "lat": 45.4655,
     "lng": 9.1988,
     "country": "Italy",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1975,
     "peakPopulation": 3800000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 30000
       },
       {
@@ -17360,12 +17348,12 @@
     "lat": 43.8333,
     "lng": 4.35,
     "country": "France",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 1900,
     "peakPopulation": 72000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 44000
       },
       {
@@ -17437,12 +17425,12 @@
     "lat": 28.5356,
     "lng": 30.6599,
     "country": "Egypt",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": -100,
     "peakPopulation": 34000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 34000
       }
     ],
@@ -17454,12 +17442,12 @@
     "lat": 30.3252,
     "lng": 35.4426,
     "country": "Jordan",
-    "startYear": -100,
+    "startYear": 100,
     "endYear": 300,
     "peakPopulation": 30000,
     "populations": [
       {
-        "year": -100,
+        "year": 100,
         "population": 30000
       },
       {

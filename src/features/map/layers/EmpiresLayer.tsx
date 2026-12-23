@@ -8,7 +8,7 @@ import { buildPopup, esc } from '@/lib/wiki-popup'
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { imperialAnchors } from './imperialAnchors'
 import { labelHalfWidth, labelProjector, labelTier } from './labelCollision'
-import { popAt } from './populationCurve'
+import { isCapital, namedFrom, sizeAt } from './populationCurve'
 
 interface EmpiresLayerProps {
   data: EmpireShape[]
@@ -214,12 +214,13 @@ export function EmpiresLayer({ data }: EmpiresLayerProps) {
     // registry here made every empire name dodge phantom (unlabeled) cities,
     // scattering names off their anchors and sometimes ONTO a real label
     // (Duchy of Burgundy fled a phantom straight onto Paris, 1453).
-    const labelPop = zoom <= 4 ? 250000 : 120000
+    const labelPop = namedFrom(placesData ?? [], currentYearForObstacles, zoom)
     const obstacles: Array<[number, number]> = []
     for (const p of placesData ?? []) {
-      if (!p.populations?.length) continue
-      const cur = popAt(p.populations, currentYearForObstacles)
-      if (cur != null && cur >= labelPop) obstacles.push([mercX(p.lng), mercY(p.lat)])
+      if (!p.populations && !p.est) continue
+      const cur = sizeAt(p, currentYearForObstacles)
+      if (isCapital(p, currentYearForObstacles) || (cur != null && cur >= labelPop))
+        obstacles.push([mercX(p.lng), mercY(p.lat)])
     }
     // Greedy declutter: biggest polities claim label space first; anything
     // whose anchor would land within ~1 label-height x ~8em of a placed

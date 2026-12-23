@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
-import type { PlaceNode, PlacePopulationPoint } from '@/data/places'
-import { popAt } from './populationCurve'
+import type { PlaceNode } from '@/data/places'
+import { isCapital, namedFrom, popAt, sizeAt } from './populationCurve'
 import { DARE_HORIZON, inTerritoryWindow, inWindow } from './temporal'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { requestKnowledgePlacesMinor, useWikiEnrichment } from '@/hooks/useWikiEnrichment'
@@ -18,8 +18,8 @@ import { baseTooltipHtml, displayName } from './placeTooltip'
 import empiresSearchJson from '@/data/registry/empires-search.json'
 import { approximateStyle } from './approximate'
 import { keepOnTop, raiseCities } from './lineOrder'
-import { imperialAnchors } from './imperialAnchors'
-import { labelProjector } from './labelCollision'
+import { imperialAnchors, imperialNameAnchors } from './imperialAnchors'
+import { cityLabelHalfWidth, labelProjector } from './labelCollision'
 
 interface PlacesLayerProps {
   data: PlaceNode[]
@@ -40,33 +40,12 @@ function getZoomThreshold(type: number, major: boolean): number {
   return 10
 }
 
-/** Only the biggest cities get a permanent label when zoomed out.
- *  Pre-classical thresholds are lower since the world's largest cities
- *  were 30–80k before ~800 BC. */
-function labelMinPop(zoom: number, year?: number): number {
-  const ancient = year != null && year < -800
-  if (zoom <= 4) return ancient ? 20000 : 250000
-  if (zoom === 5) return ancient ? 10000 : 120000
-  if (zoom === 6) return ancient ? 5000 : 60000
-  if (zoom === 7) return ancient ? 5000 : 25000
+/** Size from which on a city is drawn as one (amber, sized) at this zoom;
+ *  below it, it is one more settlement. */
+function drawnFrom(zoom: number): number {
+  if (zoom === 6) return 10_000
+  if (zoom === 7) return 4_000
   return 0
-}
-
-function populationAt(points: PlacePopulationPoint[], year: number): number | null {
-  if (points.length === 0) return null
-  if (year <= points[0].year) return points[0].population
-  if (year >= points[points.length - 1].year) return points[points.length - 1].population
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i]
-    const b = points[i + 1]
-    if (year >= a.year && year <= b.year) {
-      const span = b.year - a.year
-      if (span === 0) return a.population
-      const t = (year - a.year) / span
-      return Math.round(a.population + t * (b.population - a.population))
-    }
-  }
-  return null
 }
 
 function popRadius(pop: number): number {
@@ -153,11 +132,13 @@ export function PlacesLayer({
     openPopupRef.current = openPopup
   }, [openPopup])
 
+  const named = useMemo(() => namedFrom(data, currentYear, zoom), [data, currentYear, zoom])
+
   const visible = useMemo(() => {
     return data.filter((p) => {
       // A population city counts as one only while the Cities toggle is on;
       // otherwise it degrades to (or hides with) its settlement identity.
-      const hasPop = showCities && p.populations != null && p.populations.length > 0
+      const hasPop = showCities && (p.populations != null || p.est != null)
       const t = p.dare?.type
       if (!hasPop && !showSettlements) return false
 
@@ -190,15 +171,10 @@ export function PlacesLayer({
         return false
 
       // Dot discipline at empire zooms: an unlabeled dot is noise. Below
-      // zoom 6, a population node renders only if it earns a label at the
-      // CURRENT year (ghost-dots from off-curve years included).
-      // Pre-classical thresholds are lower: the world's largest city in
-      // 2000 BC was ~40k — apply Roman-era minimums and they all vanish.
-      if (hasPop && zoom <= 5) {
-        const cur = popAt(p.populations!, currentYear)
-        const ancient = currentYear < -800
-        const minPop = zoom <= 4 ? (ancient ? 20000 : 250000) : ancient ? 10000 : 120000
-        if (cur == null || cur < minPop) return false
+      // zoom 6, a city renders only if it is among those named.
+      if (hasPop && zoom <= 5 && !isCapital(p, currentYear)) {
+        const size = sizeAt(p, currentYear)
+        if (size == null || size < named) return false
       }
 
       // Zoom rules: population nodes always visible; DARE nodes by type;
@@ -216,7 +192,54 @@ export function PlacesLayer({
         p.lng <= bounds.getEast()
       )
     })
-  }, [data, zoom, bounds, currentYear, enabledTypes, hiddenCategories, showSettlements, showCities])
+  }, [
+    data,
+    zoom,
+    bounds,
+    currentYear,
+    named,
+    enabledTypes,
+    hiddenCategories,
+    showSettlements,
+    showCities,
+  ])
+
+  // Cities claim label space by size, measured in the width the name takes.
+  // The loser keeps its dot and its tooltip.
+  const cityLabels = useMemo(() => {
+    const out = new Map<string, [x: number, y: number, half: number]>()
+    if (!showCities) return out
+    const { x: mercX, y: mercY } = labelProjector(zoom)
+    // ROMAN EMPIRE stands where it stands (Venusia, Lyon and Caesarea have all
+    // printed through it); the other empires' names dodge the cities
+    const imperial = imperialNameAnchors(currentYear)
+    const taken: Array<[x: number, y: number, half: number, height: number]> = []
+    for (const [id, half] of [
+      ['rome', 125],
+      ['eastern-empire', 175],
+    ] as const) {
+      const at = imperial[id]
+      if (at) taken.push([mercX(at[1]), mercY(at[0]), half, 18])
+    }
+    const candidates = visible
+      .map((p) => ({ p, size: sizeAt(p, currentYear) ?? 0, capital: isCapital(p, currentYear) }))
+      .filter((c) => c.capital || (c.size > 0 && c.size >= named))
+      .sort(
+        (a, b) =>
+          Number(b.capital) - Number(a.capital) || b.size - a.size || a.p.id.localeCompare(b.p.id),
+      )
+    for (const { p, size } of candidates) {
+      const x = mercX(p.lng)
+      // the name rides above its dot
+      const y = mercY(p.lat) - popRadius(size) - 9
+      const half = cityLabelHalfWidth(displayName(p, currentYear))
+      if (taken.some(([tx, ty, th, h]) => Math.abs(tx - x) < th + half && Math.abs(ty - y) < h))
+        continue
+      taken.push([x, y, half, 14])
+      out.set(p.id, [x, y, half])
+    }
+    return out
+  }, [visible, zoom, currentYear, named, showCities])
 
   // Minor-name declutter (same greedy rule as empire labels): each name
   // claims ~84x18px; later claimants in occupied space stay anonymous.
@@ -225,7 +248,7 @@ export function PlacesLayer({
     if (zoom < 7) return new Set<string>()
     const { x: mercX, y: mercY } = labelProjector(zoom)
     const candidates = visible
-      .filter((p) => p.dare?.major && !(p.populations && p.populations.length))
+      .filter((p) => p.dare?.major && !cityLabels.has(p.id))
       .sort((a, b) => {
         const ka = (a.wiki ? 2 : 0) + (a.vici ? 1 : 0)
         const kb = (b.wiki ? 2 : 0) + (b.vici ? 1 : 0)
@@ -253,15 +276,9 @@ export function PlacesLayer({
         placed.push([mercX(alng) + dx, mercY(alat)])
       }
     }
-    // labeled population cities are obstacles too — Alsium was printing
-    // straight through 'Rome'
-    for (const p of visible) {
-      if (!p.populations?.length) continue
-      const cur = populationAt(p.populations, currentYear)
-      if (cur != null && cur >= labelMinPop(zoom, currentYear)) {
-        placed.push([mercX(p.lng), mercY(p.lat)])
-      }
-    }
+    // labeled cities are obstacles too — Alsium was printing straight
+    // through 'Rome'
+    for (const [x, y] of cityLabels.values()) placed.push([x, y])
     const out = new Set<string>()
     for (const p of candidates) {
       const x = mercX(p.lng)
@@ -271,48 +288,7 @@ export function PlacesLayer({
       out.add(p.id)
     }
     return out
-  }, [visible, zoom, currentYear])
-
-  // City labels also declutter among themselves: Cairo grows next door to
-  // Memphis and at empire zoom both printed on top of each other. Bigger
-  // population claims the space; the loser keeps its dot and tooltip.
-  const cityLabelIds = useMemo(() => {
-    const { x: mercX, y: mercY } = labelProjector(zoom)
-    if (zoom >= 7) {
-      // enough room between cities when zoomed in — but the imperial name
-      // still owns its anchor (Venusia printed under ROMAN EMPIRE at z7)
-      const anchors = imperialAnchors(currentYear).map(
-        ([alat, alng]) => [mercX(alng), mercY(alat)] as const,
-      )
-      const out = new Set<string>()
-      for (const p of visible) {
-        const x = mercX(p.lng)
-        const y = mercY(p.lat)
-        if (anchors.some(([ax, ay]) => Math.abs(ax - x) < 130 && Math.abs(ay - y) < 22)) continue
-        out.add(p.id)
-      }
-      return out
-    }
-    const min = labelMinPop(zoom, currentYear)
-    const labeled = visible
-      .map((p) => ({ p, pop: p.populations ? populationAt(p.populations, currentYear) : null }))
-      .filter(
-        (x): x is { p: (typeof visible)[number]; pop: number } => x.pop != null && x.pop >= min,
-      )
-      .sort((a, b) => b.pop - a.pop || a.p.id.localeCompare(b.p.id))
-    const placed: Array<[number, number]> = []
-    const out = new Set<string>()
-    for (const { p } of labeled) {
-      const x = mercX(p.lng)
-      const y = mercY(p.lat)
-      // tight box: only true stacking (Cairo grows ~5px from Memphis) —
-      // neighbors like Gallipoli/Constantinople (~43px) both keep names
-      if (placed.some(([px, py]) => Math.abs(px - x) < 40 && Math.abs(py - y) < 14)) continue
-      placed.push([x, y])
-      out.add(p.id)
-    }
-    return out
-  }, [visible, zoom, currentYear])
+  }, [visible, zoom, currentYear, cityLabels])
 
   // --- imperative marker management (diff against previous visible set) ---
   const markersRef = useRef(new Map<string, MarkerEntry>())
@@ -324,16 +300,18 @@ export function PlacesLayer({
     for (const p of visible) {
       nextIds.add(p.id)
 
-      const pop = showCities && p.populations ? popAt(p.populations, currentYear) : null
+      const size = showCities ? sizeAt(p, currentYear) : null
+      const drawnAsCity =
+        showCities && (isCapital(p, currentYear) || (size != null && size >= drawnFrom(zoom)))
       const name = displayName(p, currentYear)
 
       let color: string
       let radius: number
       let weight: number
-      const isGazetteer = (pop == null || pop <= 0) && p.dare?.type == null
-      if (pop != null && pop > 0) {
+      const isGazetteer = !drawnAsCity && p.dare?.type == null
+      if (drawnAsCity) {
         color = '#f59e0b'
-        radius = popRadius(pop)
+        radius = popRadius(size ?? 0)
         weight = 1
       } else {
         const style = getSettlementStyle(
@@ -346,18 +324,14 @@ export function PlacesLayer({
         weight = 0.5
       }
 
-      const strokeColor = pop != null && pop > 0 ? '#fcd34d' : color
+      const strokeColor = drawnAsCity ? '#fcd34d' : color
       const fillOpacity = isGazetteer ? 0.45 : 0.8
       const style: L.CircleMarkerOptions = p.within
         ? approximateStyle(color)
         : { color: strokeColor, fillColor: color, fillOpacity, weight }
 
-      const hasLabel =
-        (pop != null &&
-          pop >= labelMinPop(zoom, currentYear) &&
-          (cityLabelIds == null || cityLabelIds.has(p.id))) ||
-        minorLabelIds.has(p.id)
-      const isCity = pop != null && pop >= labelMinPop(zoom, currentYear)
+      const isCity = cityLabels.has(p.id)
+      const hasLabel = isCity || minorLabelIds.has(p.id)
       const tooltipKey = hasLabel ? `${name}|${isCity ? 'c' : 'm'}` : null
 
       const hoverKey = hasLabel ? null : `hover:${name}`
@@ -420,7 +394,7 @@ export function PlacesLayer({
       }
     }
     raiseCities()
-  }, [visible, minorLabelIds, cityLabelIds, currentYear, showCities, zoom, map])
+  }, [visible, minorLabelIds, cityLabels, currentYear, showCities, zoom, map])
 
   useEffect(() => {
     const entries = markersRef.current

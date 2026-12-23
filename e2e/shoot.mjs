@@ -3,6 +3,7 @@
  * Design rig: shoots named scenes side by side, so a look costs seconds.
  *
  * Usage: node e2e/shoot.mjs <outDir> [--base=http://localhost:5175/Ancient-Rome/] [scene ...]
+ * A scene is a name from the list below or name:query, e.g. "gaul:year=50&lat=46&lng=3&z=6"
  * Runs against the production build (`npx vite preview --port 5175 --base /Ancient-Rome/`): unbundled
  * dev modules make every scene several times slower.
  * Scenes are plain share links (?year=&lat=&lng=&z=&layers=&ds=), so whatever
@@ -49,7 +50,9 @@ const wanted = names.length ? names : Object.keys(SCENES)
 const browser = await chromium.launch()
 
 async function shoot(name) {
-  const s = SCENES[name]
+  const [, own, q] = name.match(/^([\w-]+):(.*)$/) ?? []
+  const s = own ? { q } : SCENES[name]
+  if (own) name = own
   const ctx = await browser.newContext(
     s.phone
       ? {

@@ -4,12 +4,16 @@ import { z } from 'zod'
 export const PlaceNodeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  ancient: z.tuple([z.string(), z.number().int()]).optional(),
   lat: z.number().gte(-90).lte(90),
   lng: z.number().gte(-180).lte(180),
   startYear: z.number().int(),
   endYear: z.number().int(),
   pid: z.string().optional(),
-  qid: z.string().regex(/^Q\d+$/).optional(),
+  qid: z
+    .string()
+    .regex(/^Q\d+$/)
+    .optional(),
   modern: z.string().optional(),
   wiki: z.tuple([z.string(), z.string()]).optional(),
   minor: z.boolean().optional(),
@@ -32,9 +36,8 @@ export const PlaceNodeSchema = z.object({
       declineYear: z.number().int().optional(),
     })
     .optional(),
-  populations: z
-    .array(z.object({ year: z.number().int(), population: z.number() }))
-    .optional(),
+  est: z.number().int().positive().optional(),
+  populations: z.array(z.object({ year: z.number().int(), population: z.number() })).optional(),
 })
 
 /** Unified typed point (unified/*.json chunks). */
@@ -46,7 +49,10 @@ export const UnifiedEntitySchema = z.object({
   name: z.string(),
   lat: z.number().gte(-90).lte(90),
   lng: z.number().gte(-180).lte(180),
-  qid: z.string().regex(/^Q\d+$/).nullish(),
+  qid: z
+    .string()
+    .regex(/^Q\d+$/)
+    .nullish(),
   startYear: z.number().int().nullish(),
   endYear: z.number().int().nullish(),
   source: z.string(),
