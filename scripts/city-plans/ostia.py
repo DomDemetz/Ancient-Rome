@@ -1,6 +1,7 @@
 """
 The city plan of Ostia, the harbor town of Rome, from the fort at the mouth of
-the Tiber to the walled village the last people moved to. See rome.py for how
+the Tiber to the walled village the last people moved to, and of Portus, the
+harbor the emperors built up the coast. See rome.py for how
 the table reads.
 
 The sea has gone out three kilometers since, and in 1557 a flood moved the
@@ -25,7 +26,7 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import linemerge, unary_union
 
 HERE = Path(__file__).resolve().parents[1]
-SHORE = json.loads((HERE / "old-shores.json").read_text())["Ostia"]
+SHORE = json.loads((HERE / "old-shores.json").read_text())["Ostia and Portus"]
 RIVER = json.loads((HERE / "rivers-close.json").read_text())["features"][0]["geometry"]["coordinates"]
 TIBER = [c for c in RIVER if c[1] < 41.8 and 12.2759 < c[0] < 12.33]
 
@@ -48,7 +49,7 @@ def ring(text):
 
 
 # ── Water ────────────────────────────────────────────────────────────────────
-p.coast((SHORE, 700))
+p.coast((SHORE, 1500))
 WATER = LineString([p.meters(*c) for c in TIBER]).buffer(48, cap_style="flat").buffer(40).buffer(-40)
 add("River harbor", "", "harbor", -300, ring("12.27785 41.75345 12.2783 41.7531 12.2787 41.7527 12.2807 41.7535 12.2806 41.7543 12.2796 41.7541"),
     "A basin for ships, next to the mouth of the river. Mud filled it, and by the time of Augustus it was hardly of use. Big ships had to unload at sea until Claudius built a new harbor three kilometers north.", end=25)
@@ -164,6 +165,48 @@ add("Basilica of Pianabella", "", "church", 410, osm("w384187529"), "A church am
 add("Tombs outside the gate", "Necropoli di Porta Laurentina", "tomb", -40, rect(12.29495, 41.7521, 105, 60, 50), "Rows of small houses with niches for urns, many of them put up by freed slaves of the town's first families.")
 add("Tombs on the road to Rome", "Necropoli della Via Ostiense", "tomb", -100, rect(12.29706, 41.75776, 95, 26, 62), "Nobody could be buried inside the walls, so the dead lay along the road.", qid="Q109923783")
 
+# ── Portus ───────────────────────────────────────────────────────────────────
+# Drawn after https://ostia-antica.org/portus/portus-topics.htm. The moles have
+# been found in places; the rest of their line is the usual reconstruction.
+NORTH_MOLE = points("12.2592 41.7868 12.2571 41.7868 12.2542 41.7870 12.2510 41.7867 12.2475 41.7863 12.2440 41.7855 12.2415 41.7845 12.2398 41.7834")
+SOUTH_MOLE = points("12.2536 41.7758 12.2500 41.7757 12.2470 41.7762 12.2440 41.7770 12.2415 41.7781 12.2395 41.7797")
+OUTER = p.poly(*NORTH_MOLE, (12.2386, 41.7816), *SOUTH_MOLE[::-1], *points("12.2540 41.7776 12.2547 41.7782 12.2556 41.7795 12.2562 41.7812 12.2570 41.7815 12.2577 41.7832 12.2588 41.7850"))
+add("Harbor of Claudius", "Portus Augusti", "harbor", 46, OUTER,
+    "Begun in 42, partly dug out of the land and partly won from the sea with two moles. It was large and not very safe: in 62 a storm sank two hundred ships in it. The airport of Rome now covers most of it.", ruin=550)
+for name, way in [("North mole", NORTH_MOLE), ("South mole", SOUTH_MOLE)]:
+    add(name, "Moles", "wall", 46, line(*way), "A core of concrete and basalt blocks, laid down in the sea. When the airport was built around 1960, parts of it came to light, with the wrecks of several boats beside it." if name[0] == "N" else "", ruin=550)
+add("Lighthouse", "Pharus", "monument", 46, circle(12.2378, 41.7816, 32),
+    "On an island in front of the harbor. Its foundation was a ship: the giant that had brought an obelisk from Egypt for Caligula was filled with concrete and sunk here. The obelisk stands in front of Saint Peter's.", ruin=1190)
+add("Trajan's harbor", "Portus Traiani", "harbor", 112, osm("w22883200"),
+    "Six sides of 358 meters, dug behind the first harbor where no storm could reach. More than a hundred ships could tie up along the quays, at numbered columns. The basin is still full of water: it is a lake on private land.", wp="Portus", ruin=800)
+CANAL = osm("w23556987", "w23556937").g.difference(unary_union([p.sea[1], WATER]))
+CANAL = Shape(max(shapely.get_parts(CANAL), key=lambda g: g.area), surveyed=True)
+add("Canal of Claudius", "Fossa", "water", 46, CANAL, "A short way from the Tiber to the sea, for the barges and against the floods in Rome.", end=112)
+add("Trajan's canal", "Fossa Traiana", "water", 112, CANAL,
+    "Claudius cut it, whatever its name says: a short way from the Tiber to the sea, for the barges and against the floods in Rome. It made the land between the harbors an island, Isola Sacra. Ships still use it.", ruin=NEVER)
+add("Canal to the inner harbor", "", "harbor", 112, ring("12.25400 41.77767 12.25636 41.77817 12.25863 41.77897 12.25889 41.77922 12.25953 41.77838 12.25833 41.77830 12.25689 41.77776 12.25631 41.77754 12.25400 41.77724"), ruin=800)
+add("Old dock", "Darsena", "harbor", 46, osm("w419173513"), "A long narrow basin from the time of Claudius, perhaps for the river barges.", ruin=550)
+add("Dock canal", "", "harbor", 46, ring("12.25657 41.77649 12.25703 41.77672 12.25871 41.77562 12.25953 41.77473 12.25860 41.77471 12.25840 41.77529"), ruin=550)
+add("Imperial palace at the harbor", "Palazzo Imperiale", "palace", 116, Shape(osm("w253875201").g.convex_hull, surveyed=True),
+    "Three floors between the two harbors, with a view of every ship that came in. Emperors could stay here on their way across the sea. Most of the time it was probably where the harbor was run from.", ruin=500)
+add("Harbor amphitheater", "Amphitheatrum", "show", 210, p.ellipse(12.25795, 41.78185, 43, 38, 30), "A small oval arena inside the palace, found in 2009. What it was for is not known.", ruin=320, qid="Q28978063")
+add("Shipyard", "Navalia", "store", 114, rect(12.25904, 41.78221, 240, 58, 29), "A hall 240 meters long and fifteen high, probably to build and repair the warships and to keep them in the winter. Later grain was stored in it.", ruin=500)
+add("Severan warehouses", "Horrea", "store", 165, ring("12.25607 41.77907 12.25823 41.77992 12.25884 41.77910 12.25857 41.77899 12.25812 41.77964 12.25651 41.77902 12.25663 41.77884 12.25631 41.77872"), "Rows of rooms around three sides of a yard. The fourth side is open to the canal.", ruin=500)
+add("Trajan's warehouses", "Horrea Traiani", "store", 112, ring("12.25483 41.77696 12.25631 41.77750 12.25689 41.77772 12.25717 41.77734 12.25708 41.77730 12.25495 41.77645") | ring("12.25527 41.77604 12.25700 41.77668 12.25655 41.77645 12.25833 41.77530 12.25593 41.77495 12.25567 41.77562 12.25527 41.77590"),
+    "Four hundred rooms on several floors. The grain for the city was carried up ramps, stored, and sent up the river on barges when it was needed.", ruin=500)
+add("Portico of Claudius", "Porticus", "square", 46, ring("12.25336 41.77647 12.25369 41.77660 12.25460 41.77552 12.25527 41.77590 12.25567 41.77567 12.25453 41.77522 12.25437 41.77501"), "The columns look half finished: smooth pieces sit between rough blocks. It was done on purpose, as on other buildings of Claudius.", ruin=500)
+add("Temple of Bacchus", "Aedes Liberi Patris", "temple", 114, rect(12.26647, 41.78157, 30, 18, 60), "At the end of the view from the entrance, next to the wine market, with a colossal statue of Trajan in armor in front.")
+add("Warehouse north of the harbor", "Horrea", "store", 200, osm("w253875205"), "", seen=True)
+add("Round temple", "Tempio di Portuno", "temple", 200, osm("w1017199098"), "The first diggers thought of Portunus, the god of harbors. Nobody knows whose it was.", seen=True)
+add("Basilica of Portus", "Basilica Portuense", "church", 350, osm("w419187002"), "A church built into an older hall. The bishop of Portus was an important man; the first one known by name traveled to a council in Gaul in 314.", ruin=1290)
+add("Temple of Isis", "Iseum", "temple", 180, osm("w253875966"), "On the island side of the canal, with baths next to it. Sailors prayed to Isis for a safe crossing.")
+add("Baths of Matidia", "Thermae Matidiae", "bath", 150, osm("w1123502396"), "", seen=True)
+add("Church of Saint Hippolytus", "Sant'Ippolito", "church", 400, osm("w424667570"), "Over the grave of a martyr who was said to have drowned in a well at Portus. The bell tower is from the Middle Ages.", ruin=NEVER, qid="Q139393641")
+add("Cemetery of Isola Sacra", "Necropoli di Porto", "tomb", 100, osm("w253875336"),
+    "The dead of Portus, along the road to Ostia: more than a hundred small brick houses for families of traders, midwives, smiths and freed slaves. The poor lie between them, with the neck of a jar sticking out of the ground so that wine could be poured in.", ruin=400, qid="Q6085845")
+add("Walls of Portus", "Murus", "wall", 480, line(*points("12.25336 41.77652 12.25420 41.77780 12.25620 41.77922 12.25773 41.77984 12.25673 41.78131 12.25761 41.78183 12.25833 41.78291 12.26033 41.78331 12.26487 41.78321 12.27153 41.78151 12.27220 41.78120 12.27153 41.78061 12.26767 41.77852 12.26553 41.77522 12.25887 41.77501 12.25440 41.77468 12.25336 41.77652")),
+    "Drawn tightly around the inner harbor, right behind the warehouses, in the last years of the empire or just after.", ruin=900)
+
 # ── The walls ────────────────────────────────────────────────────────────────
 WALL = points("""12.28087 41.75162 12.28346 41.75136 12.28511 41.75113 12.2855 41.75108 12.28605 41.75102 12.2874 41.7509 12.29029 41.75207 12.29154 41.75256 12.29171 41.75279 12.2920 41.75292
     12.2947 41.7540 12.2960 41.7553 12.2965 41.7559 12.29642 41.75637 12.29594 41.75712 12.29575 41.75739 12.29555 41.75766 12.2951 41.7583""")
@@ -209,6 +252,7 @@ STREET = {
     "Via di Diana": "",
 }
 SITE = p._element("r15824763").buffer(4)
+PORTUS = p._element("w419163226").buffer(4)
 NOT = re.compile("(?i)romagnoli|scavi|castel|mare$|calza|scafa|boacciana|gesualdo|biondi|pasolini|piazza|largo")
 pieces = {}
 for e in p.streets:
@@ -239,14 +283,19 @@ early = INSIDE.intersection(CASTRUM.g.buffer(170))
 full = unary_union([INSIDE, BEACH]).buffer(8).buffer(-8)
 dry = lambda g: g.difference(unary_union([BANK, GAPS, SEA]))
 late = INSIDE.intersection(unary_union([Point(p.meters(12.2860, 41.7512)).buffer(330), LineString([p.meters(12.2885, 41.7541), p.meters(12.2957, 41.7574)]).buffer(70)]))
+HARBORS = unary_union([f[-1].g for f in p.features if f[2] in ("harbor", "water")])
+first = p._element("w22883200").buffer(70).union(ring("12.2533 41.7765 12.2540 41.7748 12.2585 41.7752 12.2650 41.7758 12.2660 41.7780 12.2600 41.7830 12.2562 41.7812 12.2540 41.7776").g)
+quays = lambda g: unary_union([g]).difference(unary_union([HARBORS, SEA, OUTER.g]))
 p.grain = 0.8
 p.extent = [
     (-400, -300, MultiPolygon()),
     (-300, -150, CASTRUM.g.buffer(-3)),
     (-150, -50, dry(early)),
-    (-50, 450, dry(full)),
-    (450, 650, dry(unary_union([late, BEACH]))),
-    (650, 830, late.intersection(Point(p.meters(12.2870, 41.7530)).buffer(170))),
+    (-50, 46, dry(full)),
+    (46, 112, dry(full).union(quays(ring("12.2533 41.7765 12.2540 41.7748 12.2585 41.7752 12.2582 41.7772 12.2566 41.7780 12.2540 41.7776").g))),
+    (112, 450, dry(full).union(quays(first))),
+    (450, 650, dry(unary_union([late, BEACH])).union(quays(first))),
+    (650, 830, late.intersection(Point(p.meters(12.2870, 41.7530)).buffer(170)).union(quays(first))),
     (830, 1454, ring(VILLAGE).g.buffer(-4)),
 ]
 # the walls of the rooms that have been dug out
@@ -257,11 +306,12 @@ for e in p.elements.values():
         continue
     for g in [e] if e["type"] == "way" else e["members"]:
         path = p._path(g.get("geometry") or [])
-        if len(path) > 1 and LineString(path).within(SITE):
+        if len(path) > 1 and (LineString(path).within(SITE) or LineString(path).within(PORTUS)):
             rooms.append(LineString(path).simplify(0.2))
 p.rooms = 120, 450, rooms
 
-p.label("Isola Sacra", 12.2795, 41.7580, 110)
+p.label("Isola Sacra", 12.2760, 41.7650, 60)
+p.label("Portus", 12.2690, 41.7845, 46)
 p.frame = [p.degrees(*c) for c in INSIDE.convex_hull.simplify(20).exterior.coords[:-1]]
-p.major = {"Forum", "Capitolium", "Theater", "Square of the Corporations", "Baths of Neptune", "Forum Baths", "Synagogue", "Great warehouses", "Garden Houses", "Baths of Porta Marina", "House of Diana", "Porta Romana", "Gregoriopolis", "The first fort", "Tor Boacciana"}
+p.major = {"Forum", "Capitolium", "Theater", "Square of the Corporations", "Baths of Neptune", "Forum Baths", "Synagogue", "Great warehouses", "Garden Houses", "Baths of Porta Marina", "House of Diana", "Porta Romana", "Gregoriopolis", "The first fort", "Tor Boacciana", "Trajan's harbor", "Harbor of Claudius", "Lighthouse", "Cemetery of Isola Sacra"}
 p.write(Shape(WATER))

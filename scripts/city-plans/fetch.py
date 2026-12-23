@@ -16,7 +16,7 @@ from pathlib import Path
 
 #: south, west, north, east
 BOXES = {"rome": (41.84, 12.42, 41.95, 12.555), "constantinople": (40.97, 28.89, 41.06, 29.03), "pompeii": (40.744, 14.475, 40.757, 14.502),
-         "ostia": (41.745, 12.270, 41.766, 12.306)}
+         "ostia": (41.745, 12.225, 41.797, 12.306)}
 
 PARTS = {
     "": """nwr[historic]; nwr[ruins]; wr[building=ruins]; wr[site_type]; wr[archaeological_site]; wr["historic:civilization"];

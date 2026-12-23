@@ -106,10 +106,10 @@ export const CITY_PLANS: Array<{
   },
   {
     id: 'ostia',
-    box: [41.744, 12.268, 41.766, 12.308],
+    box: [41.744, 12.236, 41.79, 12.308],
     view: [41.7539, 12.2875, 16],
     years: [-400, 1453],
-    nodes: ['pl-900029'],
+    nodes: ['pl-900029', 'dare-16710', 'pl-422948'],
     load: () => import('./ostia.json?raw'),
   },
   {

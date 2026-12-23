@@ -78,7 +78,7 @@ nothing is left (`rect`, `ellipse`, `theater`…; the app says which). `plan.py`
     python3 scripts/city-plans/rome.py <dir>          # needs shapely
 
 A new city: a box in `fetch.py`, its own table, an entry in `src/data/city-plans/index.ts`, and
-a few dated facts in `city-plans.test.ts`. Where the shore has moved, `coast` draws the old one;
+a few dated facts in `city-plans.test.ts`. Ostia's plan has Portus on it too. Where the shore has moved, `coast` draws the old one;
 `old-shores.json` moves it on the map of the empire too (`build-water-tiles.py`).
 Pompeii also has the walls inside the houses (`rooms`) and buildings nobody has dated (`seen`: known
 only as standing when the city was buried). Each run also writes the city's rows in `names.json`,

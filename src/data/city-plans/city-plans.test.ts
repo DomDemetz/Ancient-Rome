@@ -36,8 +36,8 @@ const FACTS: Record<string, Array<[year: number, there: string[], not: string[]]
   ostia: [
     [-250, ['The first fort', 'River harbor'], ['City wall', 'Theater']],
     [-40, ['City wall', 'Porta Romana', 'Four small temples'], ['The first fort', 'Theater']],
-    [60, ['Theater', 'Great warehouses'], ['River harbor', 'Baths of Neptune']],
-    [150, ['Capitolium', 'Baths of Neptune', 'House of Diana', 'Synagogue'], ['Round Temple']],
+    [60, ['Great warehouses', 'Harbor of Claudius'], ['River harbor', "Trajan's harbor"]],
+    [150, ['Capitolium', 'Baths of Neptune', 'Synagogue', "Trajan's harbor"], ['Round Temple']],
     [350, ['Basilica of Constantine', 'House of Cupid and Psyche'], ['Garden Houses', 'Bakery']],
     [900, ['Gregoriopolis', 'Saint Aurea'], ['Forum', 'Theater', 'Synagogue']],
   ],

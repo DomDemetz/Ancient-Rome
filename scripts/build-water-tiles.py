@@ -12,7 +12,8 @@ Sources (see DATA-SOURCES.md):
     `inland-water-osm`, `awmc-osm-rivers` = lakes and ranked rivers.
   - rivers-close.json: the Tiber as it runs today (OpenStreetMap, ODbL), and at
     its mouth as it ran before 1557.
-  - old-shores.json: beaches the sources leave too far out, land on the left.
+  - old-shores.json: where the beach was, better known than in the sources.
+    Land on the left.
   - DARE water (already in the repo): the great rivers, for the overview.
   - Natural Earth (public domain) beyond all of them.
 
@@ -337,17 +338,19 @@ def inland(src):
     }
 
 
-def flood(sea):
-    """The sea comes back to the beaches of old-shores.json."""
+def shore(sea):
+    """The coast runs along the lines of old-shores.json: sea right, land left."""
     with open(os.path.join(HERE, "old-shores.json")) as f:
         lines = [merc(shapely.LineString(c)) for c in json.load(f).values()]
     km = 1 / 40075 / math.cos(math.radians(42))
     for g in lines:
         water = g.buffer(1.7 * km, single_sided=True)  # map y runs south: the right is +
+        land = g.buffer(-0.9 * km, single_sided=True).difference(water)
         for (x, y), own in sea.items():
             b = tbox(7, x, y, BUFFER)
             if hit(b, water.bounds):
-                own += polys(clip_by_rect(water, *b))
+                dry = polys(make_valid(union_all(clean(own)).difference(land)))
+                sea[(x, y)] = dry + polys(clip_by_rect(water, *b))
 
 
 def mend(sea, land4, z):
@@ -418,7 +421,7 @@ def main(src):
         sea[7][c] = det if fine else det + base
         source[7][c] = "fine" if fine else "base"
     mend(sea[7], d["land4"], 7)
-    flood(sea[7])
+    shore(sea[7])
     sea[7] = margins(sea[7], source[7], 7)
     # level 4: the same choice, so the coast does not jump between zooms
     for x in range(16):

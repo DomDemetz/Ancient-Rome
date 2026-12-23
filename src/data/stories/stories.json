@@ -883,7 +883,7 @@
   {
     "id": "ostia",
     "title": "The Harbor the Sea Left",
-    "description": "Ostia, the port of Rome, from a fort at the mouth of the Tiber to a quarry for cathedrals: one town at nine moments.",
+    "description": "Ostia, the port of Rome, from a fort at the mouth of the Tiber to a quarry for cathedrals: one town at ten moments.",
     "tags": ["ostia", "trade", "daily life"],
     "steps": [
       {
@@ -915,20 +915,27 @@
         "entityIds": [],
         "year": 48,
         "layers": ["showRoads"],
-        "mapCenter": [41.766, 12.276],
+        "mapCenter": [41.768, 12.269],
         "mapZoom": 14,
         "phoneZoom": 13,
         "marks": [
-          {
-            "name": "The new harbor",
-            "at": [41.78, 12.259]
-          },
           {
             "name": "Unloading at sea",
             "at": [41.752, 12.264],
             "side": "left"
           }
         ]
+      },
+      {
+        "id": "ostia-hexagon",
+        "title": "Six Sides",
+        "content": "The emperor's harbor was too large to be safe. In 62 a storm got in and sank two hundred ships at their moorings. So Trajan had another one dug, further inland, where no wave could reach: a basin with six equal sides, each 358 meters long. More than a hundred ships could tie up at its numbered columns.\n\nAround it stand warehouses with hundreds of rooms, a hall for building ships and a palace that looks out over both harbors. The canal to the south, cut by Claudius, takes the barges to the Tiber and on to Rome.\n\nThe six sides are still there. The basin is a lake now, next to Rome's airport, and you can see it from the plane.",
+        "entityIds": ["trajan"],
+        "year": 117,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7795, 12.259],
+        "mapZoom": 16,
+        "phoneZoom": 14
       },
       {
         "id": "ostia-brick",

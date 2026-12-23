@@ -76,10 +76,11 @@ antiquity and dates five periods (archaic to 490 BC, classical to 330, hellenist
 - **Tiber**: today's course from OpenStreetMap (`scripts/rivers-close.json`). AWMC's line, drawn
   for 1:500,000, ran up to a kilometer west of the city; today's passes under every known
   bridge. Below 41.77 north it takes the loop past Ostia that a flood cut off in 1557.
-- **Beach at Ostia** (`scripts/old-shores.json`): AWMC's coast lies up to a kilometer out to sea
-  from the baths and the synagogue that stood on the beach. Moved back, with the loop, after
-  `File:OstiaAntica-SchemaRegioni.jpg` on Wikimedia Commons (CC BY-SA 3.0); south of the town,
-  down to 41.717 north, the line is our guess.
+- **Shore at Ostia and Portus** (`scripts/old-shores.json`): AWMC's coast lies up to a kilometer
+  out to sea from the baths and the synagogue that stood on the beach, and cuts through the
+  harbor of Portus. Ours follows the town, after `File:OstiaAntica-SchemaRegioni.jpg` on
+  Wikimedia Commons (CC BY-SA 3.0), and the finds at Portus; north of 41.79 and south of 41.745
+  the line is our guess.
 - **Head of the Persian Gulf**: AWMC's late shape for all of antiquity. It surely lay
   further north in earlier centuries; how far is disputed.
 - **After AD 640** the undated base coast is shown.
