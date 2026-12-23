@@ -42,8 +42,10 @@ WRONG_SIGN = {90000, 75000, 62000, 50000, 44000, 36000, 35000, 34000, 30000}
 # was that of an older village; and Rome, with the year this timeline begins
 STARTS = {"pl-423025": -753, "pl-79574": 47, "pl-167717": -43, "pl-520998": -657, "pl-893952": 762}
 # names of the merged pairs, where the surviving record carries another site's name
+NEAR = {"Neapaphus": "Paphos"}  # "11 km east of", by the name it had
 NAMES = {
     "pl-912797": "Umma",
+    "dare-22716": "Paphos",  # "Neapaphus"; the older town is Palaepaphus
     # and the sources' own slips
     "pl-900026": "Persepolis",
     "pl-900027": "Sparta",
@@ -331,6 +333,8 @@ def main():
         by_id[i]["ancient"] = row
     for p in places:
         p["name"] = NAMES.get(p["id"], p["name"])
+        if p.get("near"):
+            p["near"][0] = NEAR.get(p["near"][0], p["near"][0])
     for a, b in MOVED_CURVES.items():
         for k in ("populations", "est"):
             if k in by_id[a]:

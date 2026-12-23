@@ -4,6 +4,7 @@ import { AlertTriangle } from 'lucide-react'
 import { useFeatureDetailStore, type FeatureFallback } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
 import { otherSources } from './recordLink'
+import { provinceFact } from '@/lib/province'
 import { useSliced, type Site } from '@/hooks/useSliced'
 import { siteCard } from '@/features/map/layers/siteCard'
 import { battleFacts, battleText } from '@/features/map/layers/battleWindow'
@@ -158,8 +159,7 @@ function CrossRefDetailContent({
   if (cr.greekName) facts.push({ label: 'Greek', value: cr.greekName, source: primarySrc })
   if (cr.modernName && cr.modernName !== title)
     facts.push({ label: 'Modern', value: cr.modernName, source: primarySrc })
-  if (cr.province)
-    facts.push({ label: 'Province', value: cr.province, source: cr.provinceSrc ?? 'ORBIS' })
+  if (cr.province) facts.push({ ...provinceFact(cr.province), source: cr.provinceSrc ?? 'ORBIS' })
   // the map's dates: a gazetteer's "Roman" opens in 30 BC, also on Hadrian's Wall
   if (card?.dates) facts.push({ label: datesLabel(crKey), value: card.dates })
   // DARE sentinel: startYear 0 means unknown, not 1 BC
@@ -524,7 +524,7 @@ function WikiDetailContent({
   if (cr?.ancientName && cr.ancientName !== title)
     facts.push({ label: 'Ancient name', value: ancientName(cr.ancientName), source: 'DARE' })
   if (cr?.greekName) facts.push({ label: 'Greek', value: cr.greekName, source: 'DARE' })
-  if (cr?.province) facts.push({ label: 'Province', value: cr.province, source: 'ORBIS' })
+  if (cr?.province) facts.push({ ...provinceFact(cr.province), source: 'ORBIS' })
   if (fb?.dates) facts.push({ label: datesLabel(featureId), value: fb.dates })
   else if (cr?.startYear != null && cr.startYear !== 0)
     facts.push({

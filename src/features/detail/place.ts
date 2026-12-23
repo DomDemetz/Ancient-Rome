@@ -1,8 +1,10 @@
 import type { PlaceNode } from '@/data/places'
+import { SEATS } from '@/data/places/seats'
 import { DARE_TYPE_LABELS, NATURE_DARE_TYPES } from '@/features/map/layers/settlementStyles'
 import { approximateNote } from '@/features/map/layers/approximate'
-import { TRADE_ROLE_LABELS } from '@/features/map/layers/placeTooltip'
+import { PROVINCE_SUFFIX, plainName, TRADE_ROLE_LABELS } from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
+import { inProvince } from '@/lib/province'
 import type { DetailFact } from './DetailShell'
 
 const COMPASS: Record<string, string> = {
@@ -16,17 +18,32 @@ const COMPASS: Record<string, string> = {
   NW: 'northwest',
 }
 
+const CAPITALS: Record<string, string> = {
+  'pl-423025': 'Capital of the empire',
+  'pl-520998': 'Capital of the empire from 330 AD',
+}
+
 /** "City in the province of Asia, today Efes" */
 export function placeLine(p: PlaceNode, title: string, province?: string): string {
   const type = p.dare?.type
   const kind =
     p.populations || p.est ? 'City' : (type != null && DARE_TYPE_LABELS[type]) || 'Settlement'
-  const parts = [province ? `${kind} in the province of ${province}` : kind]
+  const of = SEATS[p.id]?.of
+  const parts = [
+    CAPITALS[p.id] ??
+      (of
+        ? `Capital of the province of ${of}`
+        : province
+          ? `${kind} in ${inProvince(province)}`
+          : kind),
+  ]
   const now = p.modern ?? (p.name !== title ? p.name : undefined)
   if (now && now !== title) parts.push(`today ${now}`)
   if (p.near) {
     const [city, km, way] = p.near
-    parts.push(`${km} km ${COMPASS[way] ?? way} of ${city}`)
+    // "Viminacium (1)", "Unknown (3)": the gazetteer's way to tell two apart
+    const name = plainName(city.replace(/ \(\d+\)$/, '')).replace(PROVINCE_SUFFIX, '')
+    if (name !== 'Unknown') parts.push(`${km} km ${COMPASS[way] ?? way} of ${name}`)
   }
   return parts.join(', ')
 }

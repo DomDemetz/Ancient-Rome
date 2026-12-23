@@ -146,7 +146,7 @@ const journeys = {
     await h.goto('/?year=100&lat=48&lng=2&z=5')
     const rows = await h.searchAndPick('Rome')
     h.ok('the city comes first', /^Rome\nCity/.test(rows[0] ?? ''), rows[0]?.replace(/\n/g, ', '))
-    h.ok('its page opens', await h.waitForText(/City in the province of Italia/))
+    h.ok('its page opens', await h.waitForText(/Capital of the empire/))
     h.ok('with its people', await h.waitForText(/About 9\d\d,000 in 100 AD|About 1,\d\d\d,000/))
     h.ok('with what stands nearby', await h.waitForText(/To see nearby/))
     h.ok('with its stories', await h.waitForText(/In the stories/))
@@ -196,7 +196,7 @@ const journeys = {
     await h.goto('/?year=117&lat=37.95&lng=27.4&z=9')
     await h.clickCity('Ephesus')
     h.ok('opens its page', await h.waitForText(/temple of Artemis at Ephesus/))
-    h.ok('says where it is', await h.waitForText(/City in the province of Asia, today Efes/))
+    h.ok('says where it is', await h.waitForText(/Capital of the province of Asia, today Efes/))
     await h.page.getByRole('button', { name: /^Library of Celsus/ }).click()
     h.ok('a sight nearby opens too', await h.waitForText(/Aquila Polemaeanus/))
     await h.button('Close panel').click()
@@ -214,7 +214,7 @@ const journeys = {
   },
   'a link to a city': async (h) => {
     await h.goto('/?place=pl-900001&year=117&lat=37.94&lng=27.34&z=9')
-    h.ok('opens on its page', await h.waitForText(/City in the province of Asia, today Efes/))
+    h.ok('opens on its page', await h.waitForText(/Capital of the province of Asia, today Efes/))
     h.ok('under the name on the map', (await h.heading()) === 'Ephesus', await h.heading())
     const [name, map] = [
       await h.page.locator('.city-label', { hasText: /^Ephesus$/ }).boundingBox(),
@@ -379,7 +379,7 @@ const journeys = {
   'phone: a city': async (h) => {
     await h.goto('/')
     await h.searchAndPick('Ephesus')
-    h.ok('its page opens in the sheet', await h.waitForText(/City in the province of Asia/))
+    h.ok('its page opens in the sheet', await h.waitForText(/Capital of the province of Asia/))
     await h.page.waitForTimeout(2500)
     const c = await h.view()
     h.ok('and the city stands above it', near(c, 37.94, 27.34, 0.1), JSON.stringify(c))

@@ -290,6 +290,10 @@ for uid, text in own_text.items():
 # has nothing to say (the popup prints the map square from crossRef)
 for store in (k_places, k_feat, k_other):
     for e in store.values():
+        if (e.get("crossRef") or {}).get("province") in prose.PROVINCES:
+            e["crossRef"]["province"] = prose.PROVINCES[e["crossRef"]["province"]]
+            if not e["crossRef"]["province"]:
+                del e["crossRef"]["province"]
         picture = pictures.usable(e.pop("thumbnail", None))
         if picture:
             e["thumbnail"] = picture

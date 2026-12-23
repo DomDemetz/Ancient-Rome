@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
 import type { PlaceNode } from '@/data/places'
+import { isSeat } from '@/data/places/seats'
 import { isCapital, namedFrom, sizeAt } from './populationCurve'
 import { DARE_HORIZON, inTerritoryWindow, inWindow } from './temporal'
 import { useTimelineStore } from '@/stores/useTimelineStore'
@@ -121,7 +122,8 @@ export function PlacesLayer({
       if (drawnAsPlan?.includes(p.id)) return false
       // A population city counts as one only while the Cities toggle is on;
       // otherwise it degrades to (or hides with) its settlement identity.
-      const hasPop = showCities && (p.populations != null || p.est != null)
+      const seat = isSeat(p.id, currentYear)
+      const hasPop = showCities && (p.populations != null || p.est != null || seat)
       const t = p.dare?.type
       if (!hasPop && !showSettlements) return false
 
@@ -154,8 +156,9 @@ export function PlacesLayer({
         return false
 
       // Dot discipline at empire zooms: an unlabeled dot is noise. Below
-      // zoom 6, a city renders only if it is among those named.
-      if (hasPop && zoom <= 5 && !isCapital(p, currentYear)) {
+      // zoom 6, a city renders only if it is among those named. (A governor's
+      // seat is, if its name finds room: `drawn` below.)
+      if (hasPop && zoom <= 5 && !seat && !isCapital(p, currentYear)) {
         const size = sizeAt(p, currentYear)
         if (size == null || size < named) return false
       }
@@ -188,10 +191,11 @@ export function PlacesLayer({
     showCities,
   ])
 
-  // Cities claim label space by size, measured in the width the name takes.
+  // Cities claim label space by size, measured in the width the name takes; the
+  // seat of a governor counts four times, Cologne before a pilgrims' town in Gaul.
   // The loser keeps its dot and its tooltip.
   const cityLabels = useMemo(() => {
-    const out = new Map<string, [x: number, y: number, half: number]>()
+    const out = new Map<string, [x: number, y: number, half: number, below: boolean]>()
     if (!showCities) return out
     const { x: mercX, y: mercY } = labelProjector(zoom)
     // ROMAN EMPIRE stands where it stands (Venusia, Lyon and Caesarea have all
@@ -206,24 +210,57 @@ export function PlacesLayer({
       if (at) taken.push([mercX(at[1]), mercY(at[0]), half, 18])
     }
     const candidates = visible
-      .map((p) => ({ p, size: sizeAt(p, currentYear) ?? 0, capital: isCapital(p, currentYear) }))
-      .filter((c) => c.capital || (c.size > 0 && c.size >= named))
+      .map((p) => {
+        const size = sizeAt(p, currentYear) ?? 0
+        const seat = isSeat(p.id, currentYear)
+        const weight = seat ? 4 * Math.max(size, 5000) : size
+        return { p, size, weight, seat, capital: isCapital(p, currentYear) }
+      })
+      .filter((c) => c.capital || c.seat || (c.size > 0 && c.size >= named))
       .sort(
         (a, b) =>
-          Number(b.capital) - Number(a.capital) || b.size - a.size || a.p.id.localeCompare(b.p.id),
+          Number(b.capital) - Number(a.capital) ||
+          b.weight - a.weight ||
+          a.p.id.localeCompare(b.p.id),
       )
+    const dots = candidates
+      .filter((c) => zoom > 5 || c.capital || c.size >= named)
+      .map(({ p }) => [mercX(p.lng), mercY(p.lat)] as const)
     for (const { p, size } of candidates) {
       const x = mercX(p.lng)
-      // the name rides above its dot
-      const y = mercY(p.lat) - popRadius(size) - 9
       const half = cityLabelHalfWidth(displayName(p, currentYear))
-      if (taken.some(([tx, ty, th, h]) => Math.abs(tx - x) < th + half && Math.abs(ty - y) < h))
+      const free = (y: number) =>
+        !taken.some(([tx, ty, th, h]) => Math.abs(tx - x) < th + half && Math.abs(ty - y) < h)
+      // the name rides above its dot, or hangs below where a neighbor's is in
+      // the way (Athens beside Corinth) and no other dot is
+      const above = mercY(p.lat) - popRadius(size) - 9
+      const under = mercY(p.lat) + popRadius(size) + 9
+      const below = !free(above)
+      if (
+        below &&
+        (!free(under) ||
+          dots.some(([dx, dy]) => Math.abs(dx - x) < half + 4 && Math.abs(dy - under) < 11))
+      )
         continue
+      const y = below ? under : above
       taken.push([x, y, half, 14])
-      out.set(p.id, [x, y, half])
+      out.set(p.id, [x, y, half, below])
     }
     return out
   }, [visible, zoom, currentYear, named, showCities])
+
+  const drawn = useMemo(
+    () =>
+      zoom > 5
+        ? visible
+        : visible.filter(
+            (p) =>
+              cityLabels.has(p.id) ||
+              !isSeat(p.id, currentYear) ||
+              (sizeAt(p, currentYear) ?? 0) >= named,
+          ),
+    [visible, cityLabels, zoom, currentYear, named],
+  )
 
   // Minor-name declutter (same greedy rule as empire labels): each name
   // claims ~84x18px; later claimants in occupied space stay anonymous.
@@ -278,7 +315,9 @@ export function PlacesLayer({
   // what the names of mountains and islands must leave room for
   const taken = useMemo(() => {
     const { x, y } = labelProjector(zoom)
-    const out: Array<[x: number, y: number, half: number]> = [...cityLabels.values()]
+    const out = [...cityLabels.values()].map(
+      ([x, y, half]): [x: number, y: number, half: number] => [x, y, half],
+    )
     for (const p of visible)
       if (minorLabelIds.has(p.id)) out.push([x(p.lng), y(p.lat) - 9, p.name.length * 3])
     for (const { at, name } of storyMarks) out.push([x(at[1]), y(at[0]), name.length * 4 + 12])
@@ -294,12 +333,15 @@ export function PlacesLayer({
     const entries = markersRef.current
     const nextIds = new Set<string>()
 
-    for (const p of visible) {
+    for (const p of drawn) {
       nextIds.add(p.id)
 
       const size = showCities ? sizeAt(p, currentYear) : null
       const drawnAsCity =
-        showCities && (isCapital(p, currentYear) || (size != null && size >= drawnFrom(zoom)))
+        showCities &&
+        (isCapital(p, currentYear) ||
+          isSeat(p.id, currentYear) ||
+          (size != null && size >= drawnFrom(zoom)))
       const name = displayName(p, currentYear)
 
       let color: string
@@ -328,11 +370,21 @@ export function PlacesLayer({
         : { color: strokeColor, fillColor: color, fillOpacity, weight }
 
       const isCity = cityLabels.has(p.id)
+      const below = cityLabels.get(p.id)?.[3] ?? false
       const hasLabel = isCity || minorLabelIds.has(p.id)
-      const tooltipKey = hasLabel ? `${name}|${isCity ? 'c' : 'm'}` : null
+      const tooltipKey = hasLabel ? `${name}|${isCity ? 'c' : 'm'}${below ? 'b' : ''}` : null
 
       const hoverKey = hasLabel ? null : `hover:${name}`
       const effectiveKey = tooltipKey ?? hoverKey
+
+      const tooltip: L.TooltipOptions = hasLabel
+        ? {
+            permanent: true,
+            direction: below ? 'bottom' : 'top',
+            className: isCity ? 'city-label' : 'city-label city-label--minor',
+            offset: [0, below ? radius + 1 : -radius - 1],
+          }
+        : { direction: 'top', offset: [0, -radius], className: 'name-tooltip' }
 
       const existing = entries.get(p.id)
       if (existing) {
@@ -340,20 +392,7 @@ export function PlacesLayer({
         existing.marker.setStyle(style)
         if (effectiveKey !== existing.tooltipKey) {
           if (existing.tooltipKey != null) existing.marker.unbindTooltip()
-          if (hasLabel) {
-            existing.marker.bindTooltip(esc(name), {
-              permanent: true,
-              direction: 'top',
-              className: isCity ? 'city-label' : 'city-label city-label--minor',
-              offset: [0, -radius - 1],
-            })
-          } else {
-            existing.marker.bindTooltip(esc(name), {
-              direction: 'top',
-              offset: [0, -radius],
-              className: 'name-tooltip',
-            })
-          }
+          existing.marker.bindTooltip(esc(name), tooltip)
           existing.tooltipKey = effectiveKey
         }
       } else {
@@ -363,20 +402,7 @@ export function PlacesLayer({
           bubblingMouseEvents: false,
         })
         marker.on('click', () => openRef.current(p))
-        if (hasLabel) {
-          marker.bindTooltip(esc(name), {
-            permanent: true,
-            direction: 'top',
-            className: isCity ? 'city-label' : 'city-label city-label--minor',
-            offset: [0, -radius - 1],
-          })
-        } else {
-          marker.bindTooltip(esc(name), {
-            direction: 'top',
-            offset: [0, -radius],
-            className: 'name-tooltip',
-          })
-        }
+        marker.bindTooltip(esc(name), tooltip)
         marker.addTo(map)
         entries.set(p.id, { marker, tooltipKey: effectiveKey })
       }
@@ -391,7 +417,7 @@ export function PlacesLayer({
       }
     }
     raiseCities()
-  }, [visible, minorLabelIds, cityLabels, currentYear, showCities, zoom, map])
+  }, [drawn, minorLabelIds, cityLabels, currentYear, showCities, zoom, map])
 
   useEffect(() => {
     const entries = markersRef.current

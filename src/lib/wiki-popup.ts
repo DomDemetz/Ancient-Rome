@@ -1,6 +1,12 @@
 import type { WikiLookup, CrossRefEnrichment } from '@/data/wiki'
 import { formatYear } from '@/lib/geo'
 import { firstSentence } from '@/lib/prose'
+import { provinceFact } from './province'
+
+const provinceLine = (province: string) => {
+  const { label, value } = provinceFact(province)
+  return `${label}: ${value}`
+}
 
 /** Escape HTML special characters to prevent XSS from external data */
 export function esc(str: string): string {
@@ -109,9 +115,9 @@ function pickCrossRefFact(
   if (layer === 'amphitheaters' && cr.capacity) return `Capacity: ${cr.capacity.toLocaleString()}`
   // no outcome/combatants here: the battle base tooltip already states both
   // — the popup was saying 'Outcome: defeat' twice
-  if (layer === 'settlements' && cr.province) return `Province: ${cr.province}`
+  if (layer === 'settlements' && cr.province) return provinceLine(cr.province)
   if (layer === 'buildings' && cr.buildingType) return cr.buildingType
-  if (cr.province) return `Province: ${cr.province}`
+  if (cr.province) return provinceLine(cr.province)
   return null
 }
 
@@ -185,7 +191,7 @@ export function appendCrossRefTooltip(
   }
 
   const facts: string[] = []
-  if (cr.province) facts.push(`Province: ${cr.province}`)
+  if (cr.province) facts.push(provinceLine(cr.province))
   if (cr.tradeRole && cr.tradeRole !== 'city') facts.push(`Trade: ${cr.tradeRole}`)
   if (isCiteOnly && desc) {
     const ref = desc.replace('An ancient place, cited: ', '')

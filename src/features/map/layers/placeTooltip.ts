@@ -17,8 +17,8 @@ export const TRADE_ROLE_LABELS: Record<string, string> = {
 
 /** "Philadelphia (Syria)": the province tells namesakes apart in a list; on the
  *  map the place itself does. */
-const PROVINCE_SUFFIX =
-  / \((?:Achaea|Aegyptus|Africa Proconsularis|Alpes|Arabia|Asia|Baetica|Bithynia|Britannia|Cappadocia|Cilicia|Corsica|Creta|Dacia|Dalmatia|Gallia|Germania|Hispania|Italia|Lusitania|Lycia|Macedonia|Mauretania|Moesia|Noricum|Numidia|Pannonia|Raetia|Sicilia|Silicia|Syria|Thracia)\b.*\)$/
+export const PROVINCE_SUFFIX =
+  / \((?:Achaea|Aegyptus|Africa Proconsularis|Alpes|Arabia|Asia|Baetica|Bithynia|Britannia|Cappadocia|Cilicia|Corsica|Creta|Cyrenaica|Dacia|Dalmatia|Gallia|Germania|Hispania|Italia|Latium|Lusitania|Lycia|Macedonia|Mauretania|Moesia|Noricum|Numidia|Pannonia|Pontus|Raetia|Sicilia|Silicia|Syria|Thracia|X Venetia)\b.*\)$/
 
 /** "Karambis? Pr." -> "Karambis": an atlas abbreviates what kind of thing it is
  *  and marks its doubts; on the map the shore and the hills say the first. */

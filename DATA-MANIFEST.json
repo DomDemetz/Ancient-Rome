@@ -75,8 +75,8 @@
     {
       "file": "src/data/knowledge/features.json",
       "records": 15404,
-      "bytes": 3944977,
-      "sha256_12": "95fabdcc6476",
+      "bytes": 3946055,
+      "sha256_12": "fa541940adb3",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",
@@ -95,8 +95,8 @@
     {
       "file": "src/data/knowledge/places.json",
       "records": 27629,
-      "bytes": 4585584,
-      "sha256_12": "20358cd3a702",
+      "bytes": 4587308,
+      "sha256_12": "d3d7ae2e25ae",
       "source": "consolidated: wiki/* + cross-reference (graph-keyed)",
       "license": "inherits sources",
       "version": "build-time",
@@ -105,8 +105,8 @@
     {
       "file": "src/data/places/places.json",
       "records": 32770,
-      "bytes": 6376955,
-      "sha256_12": "f233e0f82ce9",
+      "bytes": 6376861,
+      "sha256_12": "cadca644db51",
       "source": "DARE + Chandler/Reba + Pleiades + Wikidata + Vici (merged)",
       "license": "CC-BY / CC-BY-SA / CC0 mix — see DATA-SOURCES.md",
       "version": "built from sources below",

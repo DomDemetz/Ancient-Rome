@@ -21,12 +21,19 @@ describe('the line under a place’s name', () => {
       dare: { id: '1', type: 11, major: false },
     })
     expect(placeLine(p, 'Asculum', 'Italia')).toBe(
-      'City in the province of Italia, today Ascoli Piceno, 139 km northeast of Rome',
+      'City in Italy, today Ascoli Piceno, 139 km northeast of Rome',
     )
   })
 
   it('leaves out what it would only repeat', () => {
     expect(placeLine(at({ modern: 'Asculum' }), 'Asculum')).toBe('Settlement')
+  })
+
+  it('says of which province it was the capital', () => {
+    const p = at({ id: 'pl-79574', name: 'London', est: 28000 })
+    expect(placeLine(p, 'Londinium', 'Britannia')).toBe(
+      'Capital of the province of Britannia, today London',
+    )
   })
 
   it('gives today’s name to a city that the map calls by its old one', () => {

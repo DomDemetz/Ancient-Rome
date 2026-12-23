@@ -151,6 +151,15 @@ def title(name):
     return name[:1].upper() + name[1:]
 
 
+# ORBIS cuts its provinces short and misspells some
+PROVINCES = {
+    "Macadonia": "Macedonia", "Panonia Inferior": "Pannonia Inferior", "Cyrenica": "Cyrenaica",
+    "Alpes Cottidae": "Alpes Cottiae", "Lugudunensis": "Gallia Lugdunensis", "Narbonensis": "Gallia Narbonensis",
+    "Belgica": "Gallia Belgica", "Aquitania": "Gallia Aquitania", "Tarraconensis": "Hispania Tarraconensis",
+    "Outside_Blacksea": None,
+}
+
+
 A_TOWN = (r"(?:town|city|village|commune|comune|municipality|parish|settlement|district|island|resort|hamlet|suburb|neighbou?rhood|"
           r"frazione|quarter|locality|colony|capital|metropolis|polis|port|seaport|ortsgemeinde)")
 IS_A_TOWN = re.compile(

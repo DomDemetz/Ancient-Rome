@@ -20,15 +20,21 @@ export function People({ place }: { place: PlaceNode }) {
     () => (place.populations ?? []).filter((p) => p.year >= ROMAN_MIN && p.year <= ROMAN_MAX),
     [place],
   )
-  if (points.length < 2) {
+  // where nobody counted before the Middle Ages, the ruins tell of the Roman town
+  const roman =
+    place.est && !points.some((p) => p.year <= 450)
+      ? `Perhaps ${roundPeople(place.est)} at its Roman height, judging by the ground it covered.`
+      : null
+  // two counts from 1350 and 1400 make no curve
+  if (points.length < 2 || points.at(-1)!.year - points[0]!.year <= 100) {
     const only = points[0]
-    if (!only && !place.est) return null
+    if (!only && !roman) return null
     return (
       <Section title="People">
         <p className="text-base text-ivory-soft">
-          {only
-            ? `About ${roundPeople(only.population)} in ${formatYear(only.year)}.`
-            : `Perhaps ${roundPeople(place.est!)} at its Roman height, judging by the ground it covered.`}
+          {[roman, only && `About ${roundPeople(only.population)} in ${formatYear(only.year)}.`]
+            .filter(Boolean)
+            .join(' ')}
         </p>
       </Section>
     )
@@ -54,6 +60,7 @@ export function People({ place }: { place: PlaceNode }) {
 
   return (
     <Section title="People">
+      {roman && <p className="mb-3 text-base text-ivory-soft">{roman}</p>}
       <p className="text-base text-ivory-soft">
         {shown ? (
           <>
