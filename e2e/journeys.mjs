@@ -46,6 +46,44 @@ const journeys = {
     h.ok('names the paintings', /Vercingetorix throws down his arms/.test(await h.text()))
   },
   // ── the search ─────────────────────────────────────────────────────
+  'names everybody types': async (h) => {
+    const first = {
+      Pompei: /^Pompeii\nCity/,
+      Köln: /^Cologne\nCity/,
+      Neapel: /^Naples\nCity/,
+      Mailand: /^Milan\nCity/,
+      Athen: /^Athens\nCity/,
+      Turicum: /^Zurich/,
+      Ravenna: /^Ravenna\nCity/,
+      Herculaneum: /^Herculaneum\nCity/,
+      Brindisi: /^Brundisium\nCity/,
+      Timgad: /^Thamugadi\nCity/,
+      Vesuvius: /^Vesuvius Mons/,
+      Rhein: /^Rhine\nRiver/,
+      Ägypten: /^Egypt\nRegion/,
+      Sizilien: /^Sicily\nRegion/,
+      Hannibal: /^Hannibal\nPerson, soldier/,
+      Cannae: /^Battle of Cannae/,
+    }
+    await h.goto('/')
+    const input = h.page.locator('[role=combobox]').first()
+    await input.click()
+    for (const [typed, wanted] of Object.entries(first)) {
+      await input.fill(typed)
+      let top = ''
+      for (let i = 0; i < 40 && !wanted.test(top); i++) {
+        await h.page.waitForTimeout(150)
+        top = (await h.page.locator('[role=option]').allInnerTexts())[0] ?? ''
+      }
+      h.ok(typed, wanted.test(top), top.replace('\n', ', '))
+    }
+    await input.fill('Sizilien')
+    await h.page.waitForTimeout(400)
+    await input.press('Enter')
+    await h.page.waitForTimeout(3000)
+    const { lat, lng } = await h.view()
+    h.ok('a land is flown to', Math.hypot(lat - 37.5, lng - 14.2) < 1.5, `${lat}, ${lng}`)
+  },
   'the most famous Roman': async (h) => {
     await h.goto('/')
     const rows = await h.searchAndPick('Julius Caesar')

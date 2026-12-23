@@ -76,8 +76,10 @@ export function loadSiteSearch(): Promise<SiteSearchEntry[]> {
     _siteSearchPromise = Promise.all([
       import('@/data/registry/entity-search.json'),
       import('@/data/city-plans/names.json'),
-    ]).then(([sites, names]) => {
+      import('@/data/registry/other-names.json'),
+    ]).then(([sites, names, others]) => {
       _planNames = names.default as unknown as PlanNames
+      _otherNames = others.default
       _siteSearchCache = sites.default as SiteSearchEntry[]
       return _siteSearchCache
     })
@@ -91,6 +93,9 @@ type PlanNames = Record<
   Array<[name: string, latin: string, lat: number, lng: number, from: number, to: number]>
 >
 let _planNames: PlanNames = {}
+// What the known towns are called in five languages: Köln, Neapel, Saragosse
+// (scripts/fetch-other-names.py)
+let _otherNames: Record<string, string[]> = {}
 // NOT eagerly loaded: the 2.4 MB entity manifest waits for the first
 // search interaction instead of taxing every visitor's boot
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -119,6 +124,8 @@ import { CITY_PLANS } from '@/data/city-plans'
 import { natureName } from '@/features/map/layers/placeTooltip'
 import { formatYear } from '@/lib/geo'
 import type { Entity } from '@/types'
+import { roleOf } from '@/data/people-layer/role'
+import { REGIONS } from './regions'
 
 const MAX_RESULTS = 8
 
@@ -127,7 +134,11 @@ const onPlan = (lat: number, lng: number) =>
   CITY_PLANS.some(({ box: [s, w, n, e] }) => lat > s && lat < n && lng > w && lng < e)
 
 /** Names everybody types that the records of these cities do not carry. */
-const CITY_ALSO: Record<string, string> = { Constantinople: 'Istanbul', Ilium: 'Troy' }
+const CITY_ALSO: Record<string, string> = {
+  Constantinople: 'Istanbul',
+  Ilium: 'Troy',
+  Zurich: 'Turicum',
+}
 
 // Maps search categories to their layer visibility flag and toggle action.
 // `dataset` entries use the registry-driven datasetState system.
@@ -159,6 +170,8 @@ const LAYER_MAP: Record<string, { show?: string; toggle?: string; dataset?: stri
   Island: { show: 'showSettlements', toggle: 'toggleSettlements' },
   Cape: { show: 'showSettlements', toggle: 'toggleSettlements' },
   Rapids: { show: 'showSettlements', toggle: 'toggleSettlements' },
+  Region: { show: 'showProvinces', toggle: 'toggleProvinces' },
+  River: { show: 'showWater', toggle: 'toggleWater' },
 }
 
 export interface SearchItem {
@@ -175,7 +188,10 @@ export interface SearchItem {
   sub?: string // right-aligned secondary line (reign, year, role) — eight Constantines need telling apart
   siteType?: string // parent entity type — resolves the dot layer regardless of display subtype
   detail?: string // whose record the side panel opens
-  alt?: string // alternative names from cross-reference (Colosseum for Flavian Amphitheater)
+  alt?: string | string[] // other names (Colosseum for Flavian Amphitheater, Köln for Cologne)
+  layer?: string // the LAYER_MAP entry that shows it, where the category is not it
+  size?: number // people at its height: of two Alexandrias the one everybody means
+  noMark?: boolean // a land or a river: a ring around its middle says nothing
 }
 
 // non-kind search categories (emperors, empires, battles...) keep bespoke
@@ -295,7 +311,8 @@ export function goTo(item: SearchItem) {
   // Site rows resolve their layer by parent TYPE: display subtypes
   // (circus, basilica, forum...) have no LAYER_MAP entries, and selecting
   // them left the dot layer off — a search ring around an empty spot.
-  const layerInfo = (item.siteType && SITE_TYPE_TO_LAYER[item.siteType]) || LAYER_MAP[item.category]
+  const layerInfo =
+    (item.siteType && SITE_TYPE_TO_LAYER[item.siteType]) || LAYER_MAP[item.layer ?? item.category]
   if (layerInfo) {
     if (layerInfo.dataset) {
       const ds = useMapLayerStore.getState().datasetState[layerInfo.dataset]
@@ -355,7 +372,9 @@ export function goTo(item: SearchItem) {
 
   // If it has coordinates, fly there
   if (item.lat != null && item.lng != null) {
-    useMapNavStore.getState().flyTo(item.lat, item.lng, item.zoom ?? 9, !item.detail)
+    useMapNavStore
+      .getState()
+      .flyTo(item.lat, item.lng, item.zoom ?? 9, !item.detail && !item.noMark)
   }
 }
 
@@ -414,7 +433,11 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       }
       return fallback
     }
+    // a town of the connections graph is found under its own record, which
+    // has the text, the picture and the same connections
+    const absorbed = new Set(layerData.placesData?.flatMap((p) => p.entity ?? []))
     for (const e of entities) {
+      if (absorbed.has(e.id)) continue
       if (e.entityType === 'person' && manifestPeople.has(e.name.toLowerCase())) continue
       const item: SearchItem = {
         id: `entity-${e.id}`,
@@ -528,7 +551,9 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
             : p.b !== 0
               ? p.b
               : (p.d ?? undefined),
-        sub: p.r,
+        sub:
+          roleOf({ role: p.r })?.toLowerCase() ??
+          (p.b !== 0 && p.d != null ? `${formatYear(p.b)} – ${formatYear(p.d)}` : undefined),
       })
     }
 
@@ -553,11 +578,12 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
         })
 
     // Major cities (Chandler) — always searchable; the manifest is tiny
-    const modernOf = new Map(
-      layerData.placesData?.flatMap((p) => (p.populations && p.modern ? [[p.id, p.modern]] : [])),
+    const recordOf = new Map(
+      layerData.placesData?.flatMap((p) => (p.populations ? [[p.id, p] as const] : [])),
     )
     for (const c of CITY_SEARCH) {
-      const modern = CITY_ALSO[c.n] ?? modernOf.get(c.id)
+      const record = recordOf.get(c.id)
+      const modern = CITY_ALSO[c.n] ?? record?.modern
       items.push({
         id: `city-${c.id}`,
         detail: c.id,
@@ -568,7 +594,8 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
         lng: c.lng,
         year: c.p,
         lifespan: [c.s, c.e],
-        alt: modern,
+        alt: [modern ?? [], _otherNames[c.id] ?? []].flat(),
+        size: Math.max(0, ...(record?.populations ?? []).map((r) => r.population)),
         sub: c.a ?? (modern !== c.n ? modern : undefined),
       })
       if (c.a)
@@ -592,7 +619,8 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
           color: CATEGORY_COLORS.settlement,
           lat: p.lat,
           lng: p.lng,
-          alt: p.modern,
+          alt: [p.modern ?? [], CITY_ALSO[p.name] ?? [], _otherNames[p.id] ?? []].flat(),
+          size: p.est,
         }
         const nature = p.dare?.type != null && NATURE_DARE_TYPES.has(p.dare.type)
         if (nature) {
@@ -615,10 +643,30 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
             entry.sub = formatYear(p.startYear)
           }
         }
+        // Pompeii, Ravenna, Delphi: cities, though no list counts their people
+        if (!nature && !structural && p.dare?.major) {
+          entry.category = 'City'
+          entry.color = CATEGORY_COLORS.city!
+          entry.layer = 'Settlement'
+          if (p.modern && p.modern !== p.name) entry.sub = p.modern
+        }
         items.push(entry)
         if (p.ancient) items.push({ ...entry, id: `${entry.id}-ancient`, name: p.ancient[0] })
       }
     }
+
+    for (const r of REGIONS)
+      items.push({
+        id: `region-${r.name}`,
+        name: r.name,
+        category: r.kind,
+        color: CATEGORY_COLORS.nature!,
+        lat: r.lat,
+        lng: r.lng,
+        zoom: r.zoom,
+        alt: r.also,
+        noMark: true,
+      })
 
     // Legions
     if (layerData.legionsData) {
@@ -690,8 +738,12 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       // then keeps the richer City result (flies, time-jumps, and its node
       // popup carries the entity connections anyway)
       Location: 1,
+      Region: 0,
+      River: 0,
+      Mountains: 0,
+      Sea: 0,
       Emperor: 1,
-      Battle: 1,
+      Battle: 0.5,
       Legion: 2,
       Amphitheater: 3,
       Building: 3,
@@ -704,8 +756,9 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       Bridge: 4,
       Mine: 4,
       Aqueduct: 4,
-      Settlement: 5,
-      Mountain: 3,
+      // a small place, before a wreck or a harbour that has its name from it
+      Settlement: 3.5,
+      Mountain: 1.2,
       Island: 3,
       Cape: 5,
       Rapids: 5,
@@ -723,25 +776,35 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
       const n = plain(name)
       if (n === q || n === nq) return -6
       if (wordRe.test(n)) return -4
-      return n.startsWith(q) || n.startsWith(nq) ? -1 : 0
+      if (n.startsWith(q) || n.startsWith(nq)) return -1
+      // only like it: a guess at a slip of the keys, after all that has it
+      return n.includes(nq) ? 0 : 6
     }
     // "Etna" is Aetna Mons, "Bregenz" is Brigantium: today's name counts as
     // well, though a mere word of it (every emperor was a Caesar) counts less
     const altGrade = (name: string) => {
       const g = grade(name)
-      return g === -4 ? -2.5 : g / 1.1
+      return g === -4 ? -2.5 : g < 0 ? g / 1.1 : g
     }
+    const others = (item: SearchItem) => [item.alt ?? []].flat()
+    // "Vesuvius" is Vesuvius Mons
+    const bare = (item: SearchItem) =>
+      item.category === 'Mountain' ? item.name.replace(/ (Mons|Montes)$/, '') : item.name
     const rank = (item: SearchItem) =>
-      Math.min(grade(item.name), item.alt ? altGrade(item.alt) : 0) + (PRIORITY[item.category] ?? 4)
+      Math.min(grade(bare(item)), ...others(item).map(altGrade)) + (PRIORITY[item.category] ?? 4)
     raw.sort((a, b) => {
       const aRank = rank(a.item)
       const bRank = rank(b.item)
       if (aRank !== bRank) return aRank - bRank
       // the manifests are in order: emperors as they ruled (eleven Constantines),
       // people by fame (Julius Caesar before Gaius)
+      // a town stands in the list under its common name and its ancient one
+      if (a.item.detail && a.item.detail === b.item.detail) return a.refIndex - b.refIndex
       const cat = a.item.category
       if (cat === b.item.category && (cat === 'Emperor' || cat === 'Person'))
         return a.refIndex - b.refIndex
+      if (cat === b.item.category && cat === 'City' && a.item.size !== b.item.size)
+        return (b.item.size ?? 0) - (a.item.size ?? 0)
       return (a.score ?? 1) - (b.score ?? 1)
     })
     const seen = new Set<string>()
@@ -749,17 +812,18 @@ export function useSearch(query: string, open: boolean): SearchItem[] {
     const out: SearchItem[] = []
     for (const r of raw) {
       const dedup = `${r.item.name}|${r.item.lat?.toFixed(2)},${r.item.lng?.toFixed(2)}`
-      if (seen.has(dedup)) continue
+      if (seen.has(dedup) || (r.item.detail && seen.has(r.item.detail))) continue
       seen.add(dedup)
+      if (r.item.detail) seen.add(r.item.detail)
       const inName = grade(r.item.name) < 0
-      const inAlt = !!r.item.alt && grade(r.item.alt) < 0
-      const isExactish = inAlt || plain(r.item.name).startsWith(q)
+      const typed = others(r.item).find((name) => grade(name) < 0)
+      const isExactish = !!typed || plain(r.item.name).startsWith(q)
       const cat = r.item.category
       const cc = catCount[cat] ?? 0
       if (cc >= (isExactish ? 4 : 2)) continue
       catCount[cat] = cc + 1
       // say why it is here: the name that was typed
-      out.push(inAlt && !inName ? { ...r.item, sub: r.item.alt } : r.item)
+      out.push(typed && !inName ? { ...r.item, sub: typed } : r.item)
       if (out.length >= MAX_RESULTS) break
     }
     return out
