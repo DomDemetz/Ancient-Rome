@@ -252,9 +252,10 @@ def main():
         else:
             cands = candidate_keys(e)
             detail = max(cands, key=lambda k: (richness(cr.get(k)), -cands.index(k)))
+            # an article, that is: a sentence of our own does not make a place known
             has_knowledge = bool(
-                (knowledge.get(e["id"]) or {}).get("extract")
-                or any((knowledge.get(k) or {}).get("extract") for k in cands)
+                any((knowledge.get(k) or {}).get("extract")
+                    and knowledge[k].get("descriptionSource") != "record" for k in (e["id"], *cands))
                 or richness(cr.get(detail)) >= 4)
             if detail != e["id"] and richness(cr.get(detail)) > 0:
                 row["d"] = detail

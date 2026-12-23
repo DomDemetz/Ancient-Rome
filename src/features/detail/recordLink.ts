@@ -27,11 +27,15 @@ export function linkFor(key: string): { label: string; url: string } | null {
   }
   if (prefix === 'port')
     return { label: 'Ancient Ports', url: 'https://www.ancientportsantiques.com/' }
-  // our own lists of wrecks, mines and quarries are in no database
-  if (/^(sw|mine|quarry)-/.test(id)) return null
+  if (isByHand(key)) return null
   if (prefix === 'shipwreck' || prefix === 'mine')
     return { label: 'OxREP', url: 'https://oxrep.classics.ox.ac.uk/databases/' }
   if (prefix === 'amphitheater')
     return { label: 'Amphitheatre DB', url: 'https://romanamphitheaters.com/' }
   return null
+}
+
+/** From the lists written for this atlas by hand, which are in no database. */
+export function isByHand(key: string): boolean {
+  return /^(shipwreck:sw|mine:mine|mine:quarry|religion:rel)-/.test(key)
 }

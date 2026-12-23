@@ -257,3 +257,19 @@ describe('unified-nodes join (UI adoption chain)', () => {
     expect(fl.km).toBeLessThan(2)
   })
 })
+
+describe('knowledge/features.json', () => {
+  it("carries a record's own sentence where no article has one", () => {
+    const features = JSON.parse(
+      readFileSync(join(__dirname, 'features.json'), 'utf8'),
+    ) as WikiLookup
+    const wrecks = JSON.parse(
+      readFileSync(join(__dirname, '../unified/shipwreck.json'), 'utf8'),
+    ) as Array<{ id: string; description?: string }>
+    const silent = wrecks.filter(
+      (w) => w.id.startsWith('shipwreck:sw-') && w.description && !features[w.id]?.extract,
+    )
+    expect(silent.map((w) => w.id)).toEqual([])
+    expect(features['shipwreck:sw-020']?.descriptionSource).toBe('record')
+  })
+})

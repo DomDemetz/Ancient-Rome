@@ -765,7 +765,9 @@ function WikiDetailContent({
 
   return (
     <DetailShell
-      kicker={cr ? 'Historical Record' : 'Wikipedia'}
+      kicker={
+        cr ? 'Historical Record' : wiki.descriptionSource === 'record' ? 'Site Record' : 'Wikipedia'
+      }
       badge={
         cr?.sources?.length ? (
           <SourcesCountBadge count={cr.sources.length} />

@@ -30,7 +30,7 @@ export interface WikiEnrichment {
   // Resolved at merge time — the single best text for display (custom Roman > Pleiades > generic)
   description?: string
   /** curated: written for the atlas (city-texts.json) */
-  descriptionSource?: 'custom' | 'pleiades' | 'generic' | 'curated'
+  descriptionSource?: 'custom' | 'pleiades' | 'generic' | 'curated' | 'record'
 }
 
 export interface StructuredData {

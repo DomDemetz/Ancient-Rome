@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { linkFor } from './recordLink'
+import { isByHand, linkFor } from './recordLink'
 
 /**
  * Linked provenance for the detail panel: resolves the entity's merged
@@ -31,6 +31,7 @@ export function RecordSourceLinks({
   skipUrls?: string[]
 }) {
   const [links, setLinks] = useState<Array<{ label: string; url: string }>>([])
+  const [byHand, setByHand] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -47,6 +48,7 @@ export function RecordSourceLinks({
         }
       }
       setLinks(out)
+      setByHand(keys.length > 0 && keys.every(isByHand))
     })
     return () => {
       live = false
@@ -54,6 +56,10 @@ export function RecordSourceLinks({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(lookupKeys), JSON.stringify(skipUrls)])
 
+  if (byHand)
+    return (
+      <span className="text-[11px] text-stone-400">Our own list. The place is approximate.</span>
+    )
   if (!links.length) return null
   return (
     <>

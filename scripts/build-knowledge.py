@@ -21,7 +21,8 @@ Entry shape (superset of WikiEnrichment, plus provenance):
 
 Additive: legacy wiki/* files stay until UI adoption completes (board).
 """
-import json, os
+import json
+import re, os
 from collections import defaultdict
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
@@ -81,6 +82,16 @@ for p in places:
 for pid, text in W("city-texts.json").items():
     k_places.setdefault(pid, {"sources": []})
 
+# what the lists print for every record says nothing about this one
+STUB = re.compile(r"^(an ancient place, cited|(an? )?unnamed\b|its ancient name is unknown|the site of an? [\w ]+\.$)"
+                  r"|\bBAtlas \d|\b(comune|commune|municipality|village|town|city) (is |located )?(in|of) the (province|department|modern)\b", re.I)
+
+
+def says_something(text, name):
+    text = (text or "").strip()
+    return len(text) > 30 and len(text.split()) > 4 and not STUB.search(text) and text != name
+
+
 # ---- features store (unified-entity-keyed) ----
 join = json.load(open(os.path.join(BASE, "registry", "unified-nodes.json")))
 TYPE_WIKI = {
@@ -91,6 +102,7 @@ TYPE_WIKI = {
     "port": ("ports-wiki.json", "port"),
 }
 k_feat = {}
+own_text = {}
 unified_ids = set()
 import glob
 for path in sorted(glob.glob(os.path.join(BASE, "unified", "*.json"))):
@@ -125,6 +137,8 @@ for path in sorted(glob.glob(os.path.join(BASE, "unified", "*.json"))):
                 entry["description"], entry["descriptionSource"] = pleiades, "pleiades"
             elif rex or ex:
                 entry["description"], entry["descriptionSource"] = rex or ex, "generic"
+        if tname not in ("battle", "port") and says_something(e.get("description"), e.get("name")):
+            own_text[uid] = e["description"].strip()
         if entry:
             if uid in join:
                 entry["node"] = join[uid]["node"]
@@ -152,6 +166,8 @@ for name, store in [("places", k_places), ("features", k_feat)]:
         preserved = 0
         merged = 0
         for k, v in prev.items():
+            if v.get("descriptionSource") == "record":
+                v.pop("extract", None)  # our own sentence, found anew below
             if k not in store:
                 # never resurrect an entry whose canonical node is gone —
                 # preservation kept 482 ghost-town extracts alive after
@@ -179,6 +195,19 @@ for k, fix in articles.load().items():
     store = k_places if k in node_ids else k_feat
     if fix.get("article") or k in store:
         articles.clean_entry(store.setdefault(k, {"sources": []}), fix)
+
+# ---- the record's own sentence, where no article has one ----
+# a card with a name and two dates left the reader alone with it
+for uid, text in own_text.items():
+    e, cr = k_feat.get(uid, {}), k_feat.get(uid, {}).get("crossRef") or {}
+    # Wikidata's label is no sentence: "Italian comune" stood on a grain freighter
+    pleiades = cr.get("pleiadesDescription")
+    if not any(e.get(f) for f in ("extract", "romanEraExtract", "description")) and (
+            not pleiades or cited_only(pleiades)):
+        text = text[0].upper() + text[1:]
+        k_feat.setdefault(uid, {"sources": []}).update(
+            extract=text, description=text, descriptionSource="record")
+        k_feat[uid].pop("wrongArticle", None)
 
 # ---- the texts, made fit to read ----
 # lib/prose.py: no leftovers of pronunciation, 27 BC and not 27 B.C. And no
@@ -239,6 +268,8 @@ def on_the_card(e):
     if not chosen or e.get("descriptionSource") == "curated":
         return chosen
     s = prose.first_sentence(chosen)
+    if len(s) < 30 and e.get("descriptionSource") == "record":
+        s = chosen
     return s if s.endswith((".", "!", "?", ".”", '."')) else s + "."
 
 
@@ -253,8 +284,8 @@ def slim_store(store):
             e["extract"] = text
             # how much is known of a place: whose name goes on the map first
             e["length"] = len(v["extract"])
-            if v.get("descriptionSource") == "curated":
-                e["descriptionSource"] = "curated"
+            if v.get("descriptionSource") in ("curated", "record"):
+                e["descriptionSource"] = v["descriptionSource"]
         cr = v.get("crossRef")
         if cr:
             slim = {f: cr[f] for f in POPUP_CR if cr.get(f) is not None}

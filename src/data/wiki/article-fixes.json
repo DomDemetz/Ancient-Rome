@@ -2943,6 +2943,9 @@
   "shipwreck:sw-010": {
     "in": ["Albenga", "Q241298"]
   },
+  "shipwreck:sw-011": {
+    "not": ["Uluburun shipwreck", "Q573852"]
+  },
   "shipwreck:sw-013": {
     "in": ["Caesarea Maritima", "Q319242"]
   },
@@ -2976,6 +2979,9 @@
   },
   "shipwreck:sw-043": {
     "in": ["Q19326"]
+  },
+  "shipwreck:sw-044": {
+    "in": ["Fiumicino", "Q19326"]
   },
   "shipwreck:sw-046": {
     "in": ["Dor, Israel", "Q2777560"]
