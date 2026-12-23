@@ -2,9 +2,9 @@
 /**
  * Design rig: shoots named scenes side by side, so a look costs seconds.
  *
- * Usage: node e2e/shoot.mjs <outDir> [--base=http://localhost:5175/Ancient-Rome/] [scene ...]
+ * Usage: node e2e/shoot.mjs <outDir> [--base=http://localhost:5175/] [scene ...]
  * A scene is a name from the list below or name:query, e.g. "gaul:year=50&lat=46&lng=3&z=6"
- * Runs against the production build (`npx vite preview --port 5175 --base /Ancient-Rome/`): unbundled
+ * Runs against the production build (`npx vite preview --port 5175`): unbundled
  * dev modules make every scene several times slower.
  * Scenes are plain share links (?year=&lat=&lng=&z=&layers=&ds=), so whatever
  * the rig shows is what a visitor with that link sees.
@@ -42,8 +42,7 @@ export const SCENES = {
 }
 
 const args = process.argv.slice(2)
-const base =
-  args.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5175/Ancient-Rome/'
+const base = args.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5175/'
 const [out = 'shots', ...names] = args.filter((a) => !a.startsWith('--'))
 await mkdir(out, { recursive: true })
 const wanted = names.length ? names : Object.keys(SCENES)

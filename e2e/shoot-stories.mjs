@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 const args = process.argv.slice(2)
 const phone = args.includes('--phone')
 const [out = 'shots', ...ids] = args.filter((a) => !a.startsWith('--'))
-const base = 'http://localhost:5175/Ancient-Rome/'
+const base = 'http://localhost:5175/'
 const all = JSON.parse(await readFile('src/data/stories/stories.json', 'utf8'))
 const stories = all.filter((s) => !ids.length || ids.includes(s.id))
 await mkdir(out, { recursive: true })

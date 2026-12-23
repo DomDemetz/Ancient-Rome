@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas of Ancient Rome</title>
+    <link rel="canonical" href="https://ancient-rome.pages.dev/" />
+    <meta property="og:title" content="Atlas of Ancient Rome" />
+    <meta property="og:url" content="https://ancient-rome.pages.dev/" />
+    <meta property="og:image" content="https://ancient-rome.pages.dev/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // The atlas lived here until December 2026. A shared link keeps its
+      // place, year, layers and story: they are all in the query.
+      location.replace(
+        'https://ancient-rome.pages.dev/' +
+          location.pathname.replace(/^\/Ancient-Rome\/?/i, '') +
+          location.search +
+          location.hash,
+      )
+    </script>
+    <noscript
+      ><meta http-equiv="refresh" content="0; url=https://ancient-rome.pages.dev/"
+    /></noscript>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0f0a1a;
+        color: #ead9b0;
+        font:
+          18px/1.5 Georgia,
+          serif;
+      }
+      a {
+        color: #f39c12;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      The atlas has moved to <a href="https://ancient-rome.pages.dev/">ancient-rome.pages.dev</a>.
+    </p>
+  </body>
+</html>

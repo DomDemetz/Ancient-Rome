@@ -1,0 +1,9 @@
+# Cloudflare Pages (scripts/publish.sh). Files in assets/ carry a hash in their
+# name and never change; the ground tiles keep their names when rebuilt.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/ground/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

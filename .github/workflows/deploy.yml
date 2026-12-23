@@ -1,8 +1,12 @@
-name: Deploy to GitHub Pages
+# The atlas is published to https://ancient-rome.pages.dev with
+# scripts/publish.sh. GitHub Pages, its address until December 2026, only
+# forwards visitors and shared links there.
+name: Forward the old address
 
 on:
   push:
     branches: [master]
+    paths: ['old-address/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 # Allow the workflow to publish to Pages
@@ -22,19 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build
-        run: npm run build
+      # any address under the old one lands on 404.html, and is forwarded too
+      - run: |
+          cp old-address/index.html old-address/404.html
+          cp public/og-image.png old-address/
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: old-address
 
   deploy:
     needs: build

@@ -4,7 +4,7 @@
  * transferred, for a fresh visitor (no cache, no localStorage).
  *
  * Usage: node e2e/measure-first-load.mjs [baseUrl] [--list]
- *   no baseUrl: serves ./dist gzip-compressed at /Ancient-Rome/ (what
+ *   no baseUrl: serves ./dist gzip-compressed (what
  *   GitHub Pages does), so transferred bytes are comparable to live.
  *   --list prints every app request, largest first.
  * Waits for 'load', then for the network to stay quiet (app requests) for
@@ -36,7 +36,6 @@ if (!base) {
   const gz = new Map()
   server = createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-    p = p.replace(/^\/Ancient-Rome/, '') || '/'
     let file = path.join(root, p)
     try {
       if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html')
@@ -53,7 +52,7 @@ if (!base) {
     } else res.end(body)
   })
   await new Promise((r) => server.listen(0, r))
-  base = `http://localhost:${server.address().port}/Ancient-Rome/`
+  base = `http://localhost:${server.address().port}/`
 }
 
 // system Chrome if playwright's own browser isn't downloaded

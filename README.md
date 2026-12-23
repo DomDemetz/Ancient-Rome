@@ -4,7 +4,7 @@ Watch the Roman Empire rise and fall on an interactive map. Trace battles, roads
 legions, emperors, aqueducts, and the trade routes that bound an empire — across a
 span from the founding of Rome in 753 BC to the fall of Constantinople in 1453 — twenty-two centuries on a single timeline you can scrub through.
 
-**[Live demo](https://domdemetz.github.io/Ancient-Rome/)** — open in a desktop browser for the full experience.
+**[Open the atlas](https://ancient-rome.pages.dev/)** — open in a desktop browser for the full experience.
 
 ## Why this exists
 

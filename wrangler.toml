@@ -1,0 +1,5 @@
+# Cloudflare Pages, free plan: https://ancient-rome.pages.dev
+# Published with scripts/publish.sh.
+name = "ancient-rome"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
