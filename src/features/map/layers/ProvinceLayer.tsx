@@ -1,11 +1,14 @@
 import { GeoJSON, Marker } from 'react-leaflet'
-import type { FeatureCollection, Feature } from 'geojson'
+import type { FeatureCollection, Feature, Geometry } from 'geojson'
 import type { PathOptions } from 'leaflet'
 import L from 'leaflet'
 import { buildPopup, esc } from '@/lib/wiki-popup'
 import { filterWithSignature } from '@/lib/feature-signature'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { inWindow } from './temporal'
+import { labelProjector } from './labelCollision'
+import { imperialAnchors } from './imperialAnchors'
+import { useMapViewport } from '@/hooks/useMapViewport'
 import { useMemo, useCallback, useRef } from 'react'
 import type { ProvinceLabel, ProvinceChange } from '@/data/dare'
 
@@ -54,11 +57,22 @@ const senatorialStyle = () => SENATORIAL_STYLE
 
 function createLabelIcon(name: string): L.DivIcon {
   return L.divIcon({
-    className: 'province-label',
-    html: esc(name),
+    className: 'province-label-wrap',
+    html: `<div class="province-label">${esc(name)}</div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   })
+}
+
+/** How large a shape is, roughly: the box around it. */
+function extent(g: Geometry): number {
+  if (g.type !== 'Polygon' && g.type !== 'MultiPolygon') return 0
+  const points = (g.coordinates as unknown[]).flat(g.type === 'Polygon' ? 1 : 2) as number[][]
+  const side = (i: number) => {
+    const v = points.map((p) => p[i])
+    return v.reduce((a, b) => Math.max(a, b)) - v.reduce((a, b) => Math.min(a, b))
+  }
+  return side(0) * side(1)
 }
 
 function onEachSenatorial(feature: Feature, layer: L.Layer) {
@@ -129,6 +143,28 @@ export function ProvinceLayer({ data, labels, changes, senatorialProvinces }: Pr
     return [...filteredBase.filter((l) => !extraNames.has(l.name)), ...extraLabels]
   }, [labels, changes, currentYear, data])
 
+  // Diocletian's hundred provinces cannot all be named on a map of the empire:
+  // the larger one goes first, a name that would touch another waits for the
+  // next zoom.
+  const { zoom } = useMapViewport()
+  const shownLabels = useMemo(() => {
+    const size = new Map<string, number>()
+    for (const f of data.features) {
+      size.set(f.properties?.name, extent(f.geometry))
+    }
+    const { x, y } = labelProjector(zoom)
+    const taken = imperialAnchors(currentYear).map(([lat, lng]) => [x(lng), y(lat), 130])
+    return [...allLabels]
+      .sort((a, b) => (size.get(b.name) ?? 0) - (size.get(a.name) ?? 0))
+      .filter((l) => {
+        const [px, py, half] = [x(l.lng), y(l.lat), l.name.length * 4.4]
+        if (taken.some(([tx, ty, th]) => Math.abs(tx - px) < th + half && Math.abs(ty - py) < 16))
+          return false
+        taken.push([px, py, half])
+        return true
+      })
+  }, [allLabels, data, zoom, currentYear])
+
   const onEachProvince = useCallback((feature: Feature, layer: L.Layer) => {
     const path = layer as L.Path
     const { name, diocese, period, source } = feature.properties ?? {}
@@ -178,7 +214,7 @@ export function ProvinceLayer({ data, labels, changes, senatorialProvinces }: Pr
           onEachFeature={onEachSenatorial}
         />
       )}
-      {allLabels.map((label) => (
+      {shownLabels.map((label) => (
         <Marker
           key={`${label.name}-${label.lat}`}
           position={[label.lat, label.lng]}

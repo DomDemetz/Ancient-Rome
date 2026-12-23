@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { StoryMark } from '@/types'
 
 interface UIState {
   detailPanelOpen: boolean
@@ -7,6 +8,9 @@ interface UIState {
   // useStoryMode's local state) so useURLSync can own the ?story param in its
   // single write path rather than a competing writer racing it.
   activeStoryId: string | null
+  /** what the current story step points at on the map */
+  storyMarks: StoryMark[]
+  storyDots: [number, number][]
   // Measurement aids. They live here, not in the layer store: presets and
   // story steps rewrite the layer set, and a classroom's grid must survive that.
   showGraticule: boolean
@@ -20,6 +24,7 @@ interface UIActions {
   toggleDetail: (open?: boolean) => void
   setMobile: (isMobile: boolean) => void
   setActiveStoryId: (id: string | null) => void
+  setStoryMarks: (marks?: StoryMark[], dots?: [number, number][]) => void
   toggleGraticule: () => void
   toggleScaleBar: () => void
   toggleRuler: () => void
@@ -41,6 +46,8 @@ const initialState: UIState = {
   detailPanelOpen: false,
   isMobile: false,
   activeStoryId: null,
+  storyMarks: [],
+  storyDots: [],
   showGraticule: false,
   showScaleBar: false,
   rulerActive: false,
@@ -58,6 +65,8 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   setMobile: (isMobile) => set({ isMobile }),
 
   setActiveStoryId: (id) => set({ activeStoryId: id }),
+
+  setStoryMarks: (storyMarks = [], storyDots = []) => set({ storyMarks, storyDots }),
 
   toggleGraticule: () => set((state) => ({ showGraticule: !state.showGraticule })),
 

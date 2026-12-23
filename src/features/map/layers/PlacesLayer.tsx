@@ -5,6 +5,7 @@ import type { PlaceNode } from '@/data/places'
 import { isCapital, namedFrom, popAt, sizeAt } from './populationCurve'
 import { DARE_HORIZON, inTerritoryWindow, inWindow } from './temporal'
 import { useTimelineStore } from '@/stores/useTimelineStore'
+import { useUIStore } from '@/stores/useUIStore'
 import { requestKnowledgePlacesMinor, useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { PLACES_DETAIL_MIN_ZOOM, requestPlacesDetail } from '@/stores/useMapLayerStore'
 import { appendWikiTooltip, appendCrossRefTooltip, esc } from '@/lib/wiki-popup'
@@ -80,6 +81,7 @@ export function PlacesLayer({
   const map = useMap()
   const { zoom, bounds } = useMapViewport()
   const currentYear = useTimelineStore((s) => s.currentYear)
+  const storyMarks = useUIStore((s) => s.storyMarks)
   const knowledge = useWikiEnrichment('knowledge-places')
   const sharedPopupRef = useRef<L.Popup | null>(null)
 
@@ -276,6 +278,7 @@ export function PlacesLayer({
         placed.push([mercX(alng) + dx, mercY(alat)])
       }
     }
+    for (const { at } of storyMarks) placed.push([mercX(at[1]), mercY(at[0])])
     // labeled cities are obstacles too — Alsium was printing straight
     // through 'Rome'
     for (const [x, y] of cityLabels.values()) placed.push([x, y])
@@ -288,7 +291,7 @@ export function PlacesLayer({
       out.add(p.id)
     }
     return out
-  }, [visible, zoom, currentYear, cityLabels])
+  }, [visible, zoom, currentYear, cityLabels, storyMarks])
 
   // --- imperative marker management (diff against previous visible set) ---
   const markersRef = useRef(new Map<string, MarkerEntry>())

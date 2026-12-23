@@ -10,6 +10,18 @@ export const StoryStepSchema = z.object({
   layers: z.array(z.string()).optional(),
   mapCenter: z.tuple([z.number(), z.number()]).optional(),
   mapZoom: z.number().optional(),
+  /** places the text speaks of and the layers do not name */
+  marks: z
+    .array(
+      z.object({
+        name: z.string(),
+        at: z.tuple([z.number(), z.number()]),
+        side: z.enum(['left', 'top', 'bottom']).optional(),
+      }),
+    )
+    .optional(),
+  /** the same without names, for one kind of thing the text is about */
+  dots: z.array(z.tuple([z.number(), z.number()])).optional(),
 })
 
 export const StorySchema = z.object({

@@ -11,6 +11,7 @@ import { TerritoryLayer } from './layers/TerritoryLayer'
 import { EmpiresLayer } from './layers/EmpiresLayer'
 import { SeaLabels } from './layers/SeaLabels'
 import { MonumentLabels } from './overlays/MonumentLabels'
+import { StoryMarks } from './overlays/StoryMarks'
 import { Graticule } from './overlays/Graticule'
 import { Ruler } from './overlays/Ruler'
 import { RoadLayer } from './layers/RoadLayer'
@@ -299,6 +300,7 @@ export function MapView() {
   const showGraticule = useUIStore((s) => s.showGraticule)
   const rulerActive = useUIStore((s) => s.rulerActive)
   const isMobile = useUIStore((s) => s.isMobile)
+  const inStory = useUIStore((s) => s.activeStoryId !== null)
   const panelDocked = useUIStore((s) => s.layersPanelOpen && !s.isMobile)
   // where a shared link points; the URL also remembers the view across lenses
   const [start] = useState(() => viewFromParams(new URLSearchParams(window.location.search)))
@@ -465,6 +467,7 @@ export function MapView() {
             {/* famous-site names at z>=10 — the overlay self-gates by zoom and
               only labels types whose dot layer is actually on */}
             <MonumentLabels />
+            <StoryMarks />
             {showGraticule && <Graticule />}
 
             {/* Base layers — every record is date-bounded and self-filters (start/
@@ -568,7 +571,8 @@ export function MapView() {
         />
       </div>
 
-      <TimelinePlayer />
+      {/* a phone has no room for both, and a story brings its own years */}
+      {!(isMobile && inStory) && <TimelinePlayer />}
     </div>
   )
 }

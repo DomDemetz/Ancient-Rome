@@ -25,11 +25,11 @@ async function walk(story) {
   page.on('pageerror', (e) => console.log(story.id, 'ERROR', String(e)))
   await page.goto(`${base}?story=${story.id}`)
   for (let i = 0; i < story.steps.length; i++) {
-    await page.waitForTimeout(i ? 3000 : 5000)
+    await page.waitForTimeout(i ? 4500 : 6000)
     await page.screenshot({ path: path.join(out, `${story.id}-${i}.png`) })
     const url = new URL(page.url())
     console.log(story.id, i, url.searchParams.get('year'), url.searchParams.get('z'))
-    if (i < story.steps.length - 1) await page.getByRole('button', { name: /^Next/ }).click()
+    if (i < story.steps.length - 1) await page.getByRole('button', { name: /^Next:/ }).click()
   }
   await page.close()
 }

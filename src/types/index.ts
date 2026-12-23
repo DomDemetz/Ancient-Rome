@@ -41,6 +41,7 @@ export type Connection = z.infer<typeof ConnectionSchema>
 // Story types
 export type StoryStep = z.infer<typeof StoryStepSchema>
 export type Story = z.infer<typeof StorySchema>
+export type StoryMark = NonNullable<StoryStep['marks']>[number]
 
 // Territory types
 export type TerritorySnapshot = z.infer<typeof TerritorySnapshotSchema>

@@ -276,6 +276,16 @@ def neighbours(polities, done):
     redo("Latin Empire", "1204 to 1261", {(1206, 1209): (1204, 1209), (1250, 1271): (1250, 1260), (1272, 1278): None})
     for name in ("Despotate of Epirus", "Empire of Trebizond", "Kingdom of Thessalonica", "Principality of Achaea"):
         redo(name, "from 1204", {(1206, y): (1204, y) for y in range(1206, 1300)})
+    # Alexander's conquests stand in the source under the name of the later
+    # kingdom in Egypt, beside a Macedonia of the same years: one empire
+    for e in [e for e in polities if e["name"] == "Ptolemaic Kingdom" and e["to"] <= -324]:
+        home = next(m for m in polities if m["name"] == "Macedonian Empire" and (m["from"], m["to"]) == (e["from"], e["to"]))
+        whole = shapely.union_all([shapely.make_valid(shapely.from_geojson(json.dumps(x["geometry"]))) for x in (e, home)])
+        home["geometry"] = json.loads(shapely.to_geojson(shapely.MultiPolygon([p for p in shapely.get_parts(whole) if p.geom_type == "Polygon"])))
+        home["area"] += e["area"]
+        home["label"] = e["label"]
+        polities.remove(e)
+        done.append(f"empires: Alexander's conquests, {fmt(e['from'])} to {fmt(e['to'])}, are Macedonian")
 
 
 # who does stand on Roman ground: joint rule, settled allies, the pope's own

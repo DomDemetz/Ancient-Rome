@@ -1,21 +1,45 @@
 import { Info } from 'lucide-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog'
 
 const SOURCES: Array<{ name: string; what: string; license: string; url: string }> = [
   { name: 'Pleiades', what: 'ancient places', license: 'CC BY', url: 'https://pleiades.stoa.org' },
-  { name: 'DARE / AWMC', what: 'settlements, roads, provinces', license: 'CC BY / ODbL', url: 'https://imperium.ahlfeldt.se' },
+  {
+    name: 'DARE / AWMC',
+    what: 'settlements, roads, provinces',
+    license: 'CC BY / ODbL',
+    url: 'https://imperium.ahlfeldt.se',
+  },
   { name: 'Vici.org', what: 'archaeological sites', license: 'CC BY-SA', url: 'https://vici.org' },
-  { name: 'Cliopatria (Seshat)', what: 'every polity on earth, 3400 BC – present', license: 'CC BY 4.0', url: 'https://github.com/Seshat-Global-History-Databank/cliopatria' },
-  { name: 'Chandler & Reba et al.', what: 'city populations over 6,000 years', license: 'CC BY', url: 'https://www.nature.com/articles/sdata201634' },
-  { name: 'ORBIS (Stanford)', what: 'travel & trade network', license: 'MIT', url: 'https://orbis.stanford.edu' },
-  { name: 'Wikidata / Wikipedia', what: 'identity & knowledge', license: 'CC0 / CC BY-SA', url: 'https://www.wikidata.org' },
-  { name: 'Natural Earth', what: 'coastlines', license: 'Public domain', url: 'https://www.naturalearthdata.com' },
+  {
+    name: 'Cliopatria (Seshat)',
+    what: 'every polity on earth, 3400 BC – present',
+    license: 'CC BY 4.0',
+    url: 'https://github.com/Seshat-Global-History-Databank/cliopatria',
+  },
+  {
+    name: 'Chandler & Reba et al.',
+    what: 'city populations over 6,000 years',
+    license: 'CC BY',
+    url: 'https://www.nature.com/articles/sdata201634',
+  },
+  {
+    name: 'ORBIS (Stanford)',
+    what: 'travel & trade network',
+    license: 'MIT',
+    url: 'https://orbis.stanford.edu',
+  },
+  {
+    name: 'Wikidata / Wikipedia',
+    what: 'identity & knowledge',
+    license: 'CC0 / CC BY-SA',
+    url: 'https://www.wikidata.org',
+  },
+  {
+    name: 'Natural Earth',
+    what: 'coastlines',
+    license: 'Public domain',
+    url: 'https://www.naturalearthdata.com',
+  },
 ]
 
 /** The open-data story is the product's credibility — one click from the
@@ -41,9 +65,8 @@ export function AboutDialog() {
         </DialogHeader>
         <div className="space-y-4 text-sm text-slate-300">
           <p className="leading-relaxed">
-            An open atlas of the Roman world — every empire, city, road and
-            battle from the founding of Rome to the fall of Constantinople,
-            753 BC to 1453 AD, on one timeline.
+            An open atlas of the Roman world — every empire, city, road and battle from the founding
+            of Rome to the fall of Constantinople, 753 BC to 1453 AD, on one timeline.
           </p>
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-amber-500/60 mb-2">
@@ -76,8 +99,7 @@ export function AboutDialog() {
             >
               code &amp; data on GitHub
             </a>
-            . Corrections and contributions welcome; every place links back
-            to its scholarly source.
+            . Corrections and contributions welcome; every place links back to its scholarly source.
           </p>
         </div>
       </DialogContent>

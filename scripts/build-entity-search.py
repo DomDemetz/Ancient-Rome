@@ -3,7 +3,7 @@
 
 First consumer migration of ENTITY-MODEL.md step 4: one search row per
 real-world entity (the table has already collapsed duplicates), replacing
-buildings-search.json AND the runtime indexing of settlement layer data —
+a former buildings-search.json AND the runtime indexing of settlement layer data —
 which used to double-list merged entities (Hierichous the settlement and
 "Jericho" the building were two results for one place).
 

@@ -1,125 +1,134 @@
-import { useCallback, useRef } from 'react'
-import { useState } from 'react'
-import { useFilterStore } from '@/stores/useFilterStore'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
 import { useMapLayerStore, ALL_LAYER_KEYS } from '@/stores/useMapLayerStore'
 import { useUIStore } from '@/stores/useUIStore'
-import type { Story, StoryStep } from '@/types'
+import type { Story } from '@/types'
+import { frame } from './frame'
 
-interface StoryModeState {
-  activeStory: Story | null
-  stepIndex: number
-}
-
-// Snapshot of map/timeline state captured when a story begins, so exiting the
-// story returns the viewer to where they were.
+/** What the reader had on screen before the story, to give back at the end. */
 interface ViewSnapshot {
   year: number
   layers: string[]
+  view: { lat: number; lng: number; zoom: number } | null
+  layersPanelOpen: boolean
+}
+
+const SWEEP_MS = 1600
+
+/** The years between two steps run past, so that the borders are seen to move.
+ *  Returns the stop button; a hand on the timeline stops it as well. */
+function sweepTo(year: number): () => void {
+  const { currentYear: from, setYear, pause } = useTimelineStore.getState()
+  pause()
+  if (from === year || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    setYear(year)
+    return () => {}
+  }
+  let raf = 0
+  let shown = from
+  const began = performance.now()
+  const tick = (now: number) => {
+    // somebody else moved the year: it is theirs
+    if (useTimelineStore.getState().currentYear !== shown) return
+    const t = Math.min(1, Math.max(0, (now - began) / SWEEP_MS))
+    const eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
+    shown = Math.round(from + (year - from) * eased)
+    setYear(shown)
+    if (t < 1) raf = requestAnimationFrame(tick)
+  }
+  raf = requestAnimationFrame(tick)
+  return () => cancelAnimationFrame(raf)
 }
 
 export function useStoryMode() {
-  const [state, setState] = useState<StoryModeState>({ activeStory: null, stepIndex: 0 })
-  const viewSnapshot = useRef<ViewSnapshot | null>(null)
+  const [activeStory, setActiveStory] = useState<Story | null>(null)
+  const [stepIndex, setStepIndex] = useState(0)
+  const before = useRef<ViewSnapshot | null>(null)
+  const stopSweep = useRef<() => void>(() => {})
+  useEffect(() => () => stopSweep.current(), [])
 
-  const saveSnapshot = useFilterStore((s) => s.saveSnapshot)
-  const restoreSnapshot = useFilterStore((s) => s.restoreSnapshot)
-  const select = useSelectionStore((s) => s.select)
-
-  const currentStep: StoryStep | null = state.activeStory
-    ? (state.activeStory.steps[state.stepIndex] ?? null)
-    : null
-
-  const isActive = state.activeStory !== null
-  const isLastStep =
-    state.activeStory !== null && state.stepIndex === state.activeStory.steps.length - 1
-
-  // Apply a step's authored choreography: timeline year, map camera, active
-  // layers, and the highlighted entity. Reads/writes stores via getState so it
-  // stays a stable callback that doesn't re-render on every store change.
-  const applyStep = useCallback(
-    (step: StoryStep | undefined) => {
-      if (!step) return
-      if (typeof step.year === 'number') {
-        useTimelineStore.getState().setYear(step.year)
-      }
-      if (step.mapCenter) {
-        const [lat, lng] = step.mapCenter
-        useMapNavStore.getState().flyTo(lat, lng, step.mapZoom)
-      }
-      if (step.layers) {
-        useMapLayerStore.getState().setLayers(step.layers)
-      }
-      if (step.entityIds?.[0]) {
-        select(step.entityIds[0])
-      }
-    },
-    [select],
-  )
+  /** Show a step: its year, its view, its layers. */
+  const show = useCallback((story: Story, index: number, opening = false) => {
+    const step = story.steps[index]
+    if (!step) return
+    setStepIndex(index)
+    stopSweep.current()
+    if (step.year !== undefined) {
+      if (opening) useTimelineStore.getState().setYear(step.year)
+      else stopSweep.current = sweepTo(step.year)
+    }
+    if (step.mapCenter) {
+      const [lat, lng] = step.mapCenter
+      const zoom = step.mapZoom ?? 5
+      // a phone shows a third of the width: one step back, but not so far
+      // that the sites (from zoom 5) are gone
+      const { isMobile } = useUIStore.getState()
+      const at = { lat, lng, zoom: isMobile && zoom > 5 && zoom < 12 ? zoom - 1 : zoom }
+      // the room the map has beside the text, or above it
+      const width = window.innerWidth - (isMobile ? 0 : 380)
+      const height = isMobile ? window.innerHeight * 0.54 - 44 : window.innerHeight - 116
+      const v = frame(at, step.marks, width, height)
+      useMapNavStore.getState().flyTo(v.lat, v.lng, v.zoom)
+    }
+    if (step.layers) useMapLayerStore.getState().setLayers(step.layers)
+    useUIStore.getState().setStoryMarks(step.marks, step.dots)
+    // a record opened in the last step has nothing to do with this one
+    useSelectionStore.getState().select(null)
+  }, [])
 
   const enter = useCallback(
     (story: Story) => {
-      saveSnapshot()
-      // Remember the pre-story timeline year and visible layers to restore on exit.
-      const layerState = useMapLayerStore.getState()
-      viewSnapshot.current = {
-        year: useTimelineStore.getState().currentYear,
-        layers: ALL_LAYER_KEYS.filter((k) => layerState[k]),
+      // from one story straight into the next: the first view is the one to return to
+      if (!before.current) {
+        const layers = useMapLayerStore.getState()
+        before.current = {
+          year: useTimelineStore.getState().currentYear,
+          layers: [
+            ...ALL_LAYER_KEYS.filter((k) => layers[k]),
+            ...Object.keys(layers.datasetState)
+              .filter((id) => layers.datasetState[id].show)
+              .map((id) => `showDataset:${id}`),
+          ],
+          view: useMapNavStore.getState().mapView,
+          layersPanelOpen: useUIStore.getState().layersPanelOpen,
+        }
       }
-      setState({ activeStory: story, stepIndex: 0 })
-      // Mirror into the UI store so useURLSync writes ?story from its single
-      // URL-write path — reflecting the tour so it can be copied and reloaded.
+      setActiveStory(story)
+      // Mirrored into the UI store so that useURLSync writes ?story from its one
+      // place, and the map can make room.
       useUIStore.getState().setActiveStoryId(story.id)
-      applyStep(story.steps[0])
+      useUIStore.getState().setLayersPanelOpen(false)
+      show(story, 0, true)
     },
-    [saveSnapshot, applyStep],
+    [show],
   )
 
   const exit = useCallback(() => {
-    restoreSnapshot()
-    const snap = viewSnapshot.current
-    if (snap) {
-      useTimelineStore.getState().setYear(snap.year)
-      useMapLayerStore.getState().setLayers(snap.layers)
-      viewSnapshot.current = null
+    stopSweep.current()
+    const was = before.current
+    before.current = null
+    if (was) {
+      useTimelineStore.getState().setYear(was.year)
+      useMapLayerStore.getState().setLayers(was.layers)
+      if (was.view) {
+        useMapNavStore.getState().flyTo(was.view.lat, was.view.lng, was.view.zoom)
+      }
+      useUIStore.getState().setLayersPanelOpen(was.layersPanelOpen)
     }
-    setState({ activeStory: null, stepIndex: 0 })
+    setActiveStory(null)
+    setStepIndex(0)
     useUIStore.getState().setActiveStoryId(null)
-  }, [restoreSnapshot])
+    useUIStore.getState().setStoryMarks()
+  }, [])
 
-  const nextStep = useCallback(() => {
-    let target: StoryStep | undefined
-    setState((prev) => {
-      if (!prev.activeStory) return prev
-      const nextIndex = Math.min(prev.stepIndex + 1, prev.activeStory.steps.length - 1)
-      target = prev.activeStory.steps[nextIndex]
-      return { ...prev, stepIndex: nextIndex }
-    })
-    applyStep(target)
-  }, [applyStep])
+  const goTo = useCallback(
+    (index: number) => {
+      if (activeStory) show(activeStory, index)
+    },
+    [activeStory, show],
+  )
 
-  const prevStep = useCallback(() => {
-    let target: StoryStep | undefined
-    setState((prev) => {
-      if (!prev.activeStory) return prev
-      const prevIndex = Math.max(prev.stepIndex - 1, 0)
-      target = prev.activeStory.steps[prevIndex]
-      return { ...prev, stepIndex: prevIndex }
-    })
-    applyStep(target)
-  }, [applyStep])
-
-  return {
-    activeStory: state.activeStory,
-    stepIndex: state.stepIndex,
-    currentStep,
-    isActive,
-    isLastStep,
-    enter,
-    exit,
-    nextStep,
-    prevStep,
-  }
+  return { activeStory, stepIndex, enter, exit, goTo }
 }

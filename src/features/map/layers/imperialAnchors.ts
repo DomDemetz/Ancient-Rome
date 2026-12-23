@@ -15,7 +15,8 @@
  *
  *  Eastern anchor by era: Anatolia while the empire's heart is there; its
  *  Aegean side from the exile at Nicaea on (1204), the rest is the Sultan's;
- *  Thrace west of the city for the late Palaiologan rump.
+ *  Thrace west of the city for the late Palaiologan rump, and the sea off the
+ *  Morea once Thrace is Ottoman (Adrianople fell around 1369).
  */
 export function imperialNameAnchors(year: number): {
   rome?: [number, number]
@@ -31,7 +32,9 @@ export function imperialNameAnchors(year: number): {
           ? [39.2, 31.5]
           : year < 1330
             ? [38.8, 28.9]
-            : [41.9, 25.4]) as [number, number],
+            : year < 1370
+              ? [41.9, 25.4]
+              : [36.1, 20.6]) as [number, number],
       }),
   }
 }

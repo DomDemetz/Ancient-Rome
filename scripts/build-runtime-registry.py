@@ -47,6 +47,8 @@ print(f"battles-search.json: {len(bat)} battles ({os.path.getsize(p5)//1024} KB)
 empires = json.load(open(os.path.join(BASE, "empires", "empires.json")))
 by_name = {}
 for e in empires:
+    if e["from"] > 1453 or e["to"] < -753:  # the years of the timeline
+        continue
     b = by_name.setdefault(e["name"], {"from": e["from"], "to": e["to"], "best": e})
     b["from"] = min(b["from"], e["from"])
     b["to"] = max(b["to"], e["to"])
@@ -85,30 +87,3 @@ if os.path.exists(people_path):
     open(p7, "a").write("\n")
     print(f"people-search.json: {len(ppl)} people ({os.path.getsize(p7)//1024} KB)")
 
-# --- buildings-search.json: all unified entities (searchable without loading layers) ---
-UNIFIED = os.path.join(BASE, "unified")
-bsearch = []
-source_types = [
-    ("building.json", "building"),
-    ("amphitheater.json", "amphitheater"),
-    ("discovery-tomb.json", "tomb"),
-    ("discovery-villa.json", "villa"),
-    ("discovery-temple.json", "temple"),
-    ("discovery-bridge.json", "bridge"),
-    ("mine.json", "mine"),
-    ("aqueduct.json", "aqueduct"),
-    ("shipwreck.json", "shipwreck"),
-    ("religious-site.json", "religion"),
-    ("port.json", "port"),
-]
-for fname, short in source_types:
-    fpath = os.path.join(UNIFIED, fname)
-    if not os.path.exists(fpath):
-        continue
-    data = json.load(open(fpath))
-    for e in data:
-        bsearch.append({"id": e["id"], "n": e["name"], "lat": e["lat"], "lng": e["lng"], "t": short})
-p8 = os.path.join(R, "buildings-search.json")
-dump_atomic(bsearch, p8, ensure_ascii=False, separators=(",", ":"))
-open(p8, "a").write("\n")
-print(f"buildings-search.json: {len(bsearch)} sites ({os.path.getsize(p8)//1024} KB)")

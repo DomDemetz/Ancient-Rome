@@ -23,6 +23,10 @@ export const DARE_HORIZON = 800
 export const TERRITORY_LAG_IN = 20
 export const TERRITORY_LAG_OUT = 50
 export const ROMAN_ROAD_DAWN = -312
+/** 750 BC opens the "archaic" period of the gazetteers, it is nobody's founding
+ *  year: Veii and Syracuse need not wait three years after the map opens. */
+const ARCHAIC = -750
+const OPENING = -753
 
 /** The one visibility test. 0/null/undefined = unknown (see module doc). */
 export function inWindow(
@@ -30,7 +34,8 @@ export function inWindow(
   end: number | null | undefined,
   year: number,
 ): boolean {
-  if (start != null && start !== 0 && start > year) return false
+  if (start != null && start !== 0 && start > year && !(start === ARCHAIC && year >= OPENING))
+    return false
   if (end != null && end !== 0 && end < year) return false
   return true
 }

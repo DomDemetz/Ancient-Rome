@@ -1,579 +1,1195 @@
 [
   {
+    "id": "the-conquest",
+    "title": "The Conquest",
+    "description": "From a village on the Tiber to an empire around a whole sea, in not quite nine centuries.",
+    "tags": ["military", "expansion", "battles"],
+    "steps": [
+      {
+        "id": "conquest-founding",
+        "title": "A Village on the Tiber",
+        "content": "The Romans counted their years from 753 BC, when Romulus was said to have ploughed a furrow around the Palatine hill and killed his brother for jumping over it. That is a legend. The huts are not: their post holes are still in the rock of the Palatine, and they are about as old as the story says.\n\nLook how small it is. One village at the last easy crossing before the sea, where the salt road went inland, with the Etruscan cities to the north and a dozen Latin towns within a day's walk. Nobody passing through would have bet on this one.",
+        "entityIds": ["founding-of-rome", "romulus", "rome"],
+        "year": -753,
+        "layers": ["showEmpires", "showCities"],
+        "mapCenter": [41.9, 12.6],
+        "mapZoom": 8
+      },
+      {
+        "id": "conquest-italy",
+        "title": "Italy",
+        "content": "It took almost 250 years of the Republic to get this far. Veii, the Etruscan city half a day's walk away, fell in 396 BC. A few years later Gauls plundered Rome itself. The Latins were beaten in 338, the Samnites of the mountains in 290 after three wars, and the Greek cities of the south, with their hired king Pyrrhus, by 272.\n\nWhat made the difference came after the battles. Rome took land, but it also gave treaties, sometimes its own citizenship, and asked for soldiers in return. Every beaten town made the next army bigger.",
+        "entityIds": ["sack-by-gauls", "rome", "roman-senate"],
+        "year": -264,
+        "layers": ["showEmpires", "showCities", "showRoads"],
+        "mapCenter": [41.6, 13.6],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Veii",
+            "at": [42.021, 12.39],
+            "side": "left"
+          },
+          {
+            "name": "Tarentum",
+            "at": [40.476, 17.229]
+          }
+        ]
+      },
+      {
+        "id": "conquest-punic",
+        "title": "Hannibal",
+        "content": "Carthage had lost Sicily in the first war. In the second its general Hannibal came by land: from Spain, across the Rhône and over the Alps, with elephants. He won at the Trebia, at Lake Trasimene, and in 216 BC at Cannae, where some fifty thousand Romans died in an afternoon.\n\nHe stayed in Italy for fifteen years and never got the city. Rome raised new legions, wore down the towns that had gone over to him, and carried the war to Spain and then to Africa. Hannibal was called home and beaten at Zama in 202 BC. Two generations later the Romans came back for Carthage itself, and in 146 BC they tore it down.",
+        "entityIds": ["hannibal", "scipio-africanus", "second-punic-war", "carthage"],
+        "year": -216,
+        "layers": ["showEmpires", "showBattles", "showCities"],
+        "mapCenter": [40.0, 7.5],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Trebia",
+            "at": [45.05, 9.6]
+          },
+          {
+            "name": "Lake Trasimene",
+            "at": [43.139, 12.108]
+          },
+          {
+            "name": "Cannae",
+            "at": [41.305, 16.133]
+          },
+          {
+            "name": "Zama",
+            "at": [36.115, 9.284],
+            "side": "bottom"
+          }
+        ]
+      },
+      {
+        "id": "conquest-east",
+        "title": "The Heirs of Alexander",
+        "content": "The kings who had divided Alexander's empire were next. Macedon lost at Cynoscephalae in 197 BC, Antiochus of Syria at Magnesia in 190, and after Pydna in 168 there was no king of Macedon any more. The phalanx was nearly unstoppable from the front and helpless from the side.\n\nIn 146 BC, the year of Carthage, Corinth was sacked too, and Greece had a Roman governor to answer to. After that, one king gave his country away: the last ruler of Pergamon left it to Rome in his will. The booty was so large that from 167 BC on, citizens in Italy paid no direct tax.",
+        "entityIds": ["cato-the-elder", "athens", "third-punic-war"],
+        "year": -146,
+        "layers": ["showEmpires", "showBattles", "showCities"],
+        "mapCenter": [38.0, 25.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Pydna",
+            "at": [40.365, 22.613]
+          },
+          {
+            "name": "Cynoscephalae",
+            "at": [39.642, 22.417],
+            "side": "left"
+          },
+          {
+            "name": "Magnesia",
+            "at": [38.613, 27.426]
+          },
+          {
+            "name": "Corinth",
+            "at": [37.906, 22.879],
+            "side": "left"
+          }
+        ]
+      },
+      {
+        "id": "conquest-gaul",
+        "title": "Caesar in Gaul",
+        "content": "The south of Gaul had been Roman since 121 BC. In 58 BC Julius Caesar took over as governor, and in eight years he conquered the rest, up to the Rhine and the Channel. He crossed each of them twice, and wrote a book about it all in which he calls himself \"Caesar\".\n\nAt Alesia in 52 BC he walled in the Gallic leader Vercingetorix, then built a second wall facing outward against the army that came to relieve him. Plutarch gives the price: a million killed, a million taken prisoner. Caesar came out of it rich, with an army that followed him personally. He soon needed both.",
+        "entityIds": ["julius-caesar", "commentarii-de-bello-gallico", "massilia"],
+        "year": -50,
+        "layers": ["showEmpires", "showBattles", "showCities"],
+        "mapCenter": [47.0, 3.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Alesia",
+            "at": [47.537, 4.504]
+          }
+        ]
+      },
+      {
+        "id": "conquest-shore",
+        "title": "The Whole Shore",
+        "content": "Egypt came in 30 BC, with the death of Cleopatra. Augustus kept it for himself and let no senator set foot in it without permission. Under him the border reached the Danube. It was meant to reach the Elbe as well, but in AD 9 three legions were destroyed in a German forest, and the Rhine it stayed.\n\nThe last gaps along the coast closed under Caligula and Claudius: Mauretania, Lycia, Thrace. From about AD 46 every harbor on the Mediterranean was Roman. No other state has ever held the whole shore, before or since.",
+        "entityIds": ["augustus", "cleopatra", "alexandria"],
+        "year": 47,
+        "layers": ["showEmpires", "showCities", "showLegions"],
+        "mapCenter": [38.5, 17.0],
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Teutoburg Forest",
+            "at": [52.408, 8.129]
+          }
+        ]
+      },
+      {
+        "id": "conquest-trajan",
+        "title": "As Far as It Goes",
+        "content": "In 116 the emperor Trajan stood at the Persian Gulf, watched a ship leave for India and said he would have gone too, if he were younger. He had taken Dacia with its gold, Arabia, Armenia and Mesopotamia. The empire was never larger.\n\nPerhaps sixty million people lived inside these borders, about one in five of everyone alive. The thirty legions stood along the edge; in the middle you could have lived a whole life without seeing one. Trajan died on the way home in the summer of 117. His successor Hadrian gave up the newest provinces at once, and a few years later he was building a wall in Britain.",
+        "entityIds": ["trajan", "hadrian", "hadrians-wall"],
+        "year": 117,
+        "layers": ["showEmpires", "showCities", "showLegions", "showLimes"],
+        "mapCenter": [40.0, 20.0],
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Hadrian's Wall",
+            "at": [55.0, -2.3],
+            "side": "left"
+          },
+          {
+            "name": "Trajan at the Gulf",
+            "at": [30.89, 47.58],
+            "side": "bottom"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "fall-of-the-republic",
     "title": "The Fall of the Republic",
-    "description": "Trace the chain of events that transformed Rome from a republic governed by the Senate to an empire ruled by a single man. From populist reforms to civil wars, each step brought Rome closer to the end of its republican experiment.",
+    "description": "A state run by its senate for nearly five hundred years ended up with an emperor. It took a little over a hundred.",
+    "tags": ["republic", "civil war", "politics"],
     "steps": [
       {
         "id": "step-gracchi",
-        "title": "Seeds of Discord",
-        "content": "In 133 BC, Tiberius Gracchus proposed redistributing public land to Rome's landless poor. The Senate, viewing this as a threat to their wealth and power, had him beaten to death — the first political murder in the Republic. His brother Gaius continued the reforms but met the same fate. The precedent of political violence was set, and the Republic would never recover.",
-        "entityIds": ["gracchi-reforms", "roman-senate", "populares"],
+        "title": "Land",
+        "content": "In 133 BC the tribune Tiberius Gracchus had a law passed that took public land back from the rich who had occupied it and handed it out as small farms. When he stood for a second term, a group of senators and their followers clubbed him to death on the Capitol, and some three hundred of his supporters with him.\n\nPlutarch calls it the first time since the kings that a quarrel among citizens had ended in blood. Twelve years later his brother Gaius went the same way. After that, nobody in Rome could be sure that a vote would settle anything.",
+        "entityIds": ["gracchi-reforms", "populares", "optimates", "roman-senate"],
         "year": -133,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [41.9, 12.5],
+        "layers": ["showCities", "showRoads", "showEmpires"],
+        "mapCenter": [41.9, 13.2],
         "mapZoom": 6
       },
       {
         "id": "step-marius",
-        "title": "The People's General",
-        "content": "Gaius Marius transformed the Roman army by allowing landless citizens to enlist, creating a professional military loyal to their commander rather than the state. His seven consulships broke every republican norm, and his bitter rivalry with Sulla showed that ambitious generals could use their armies as political weapons.",
+        "title": "An Army of One's Own",
+        "content": "Gaius Marius was a newcomer from the small town of Arpinum, and he became consul seven times. In 107 BC he let men without property into the legions. In 102 and 101 he used that army to destroy the Teutones and the Cimbri, who had beaten one Roman army after another on their way south.\n\nThe new soldiers had nothing to go home to. When the war was over they needed land, and the one who would get it for them was their general, not the senate. The army had begun to belong to whoever led it.",
         "entityIds": ["gaius-marius", "marian-reforms"],
-        "year": -107,
-        "layers": ["showTerritories", "showBattles", "showLegions"],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 5
+        "year": -101,
+        "layers": ["showBattles", "showCities", "showRoads"],
+        "mapCenter": [44.0, 9.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Arausio",
+            "at": [44.138, 4.81],
+            "side": "left"
+          },
+          {
+            "name": "Aquae Sextiae",
+            "at": [43.531, 5.454],
+            "side": "bottom"
+          },
+          {
+            "name": "Vercellae",
+            "at": [45.317, 8.417]
+          },
+          {
+            "name": "Arpinum",
+            "at": [41.648, 13.61]
+          }
+        ]
       },
       {
         "id": "step-sulla",
-        "title": "The First March on Rome",
-        "content": "In 88 BC, Sulla became the first Roman general to march his legions against the city of Rome itself. After defeating Marius's faction, he declared himself dictator and enacted proscriptions — published lists of enemies to be killed on sight. Though he eventually retired, Sulla proved that the Republic could be overthrown by military force.",
+        "title": "The March on Rome",
+        "content": "In 88 BC the command against King Mithridates was taken away from Sulla and given to old Marius. Sulla was with his legions at Nola, near Naples. He told them, and they marched, not to the East but to Rome. No general had done that before.\n\nFive years later he came back from the East and did it again. In 82 BC he won a battle at the city gates, had himself made dictator and hung up lists of names in the Forum. Whoever was on a list could be killed for a reward. Then he retired and died in his bed. What stayed was the knowledge that it could be done.",
         "entityIds": ["sulla", "optimates", "rome"],
-        "year": -82,
-        "layers": ["showTerritories", "showBattles", "showLegions"],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 6
+        "year": -88,
+        "layers": ["showBattles", "showCities", "showRoads"],
+        "mapCenter": [41.4, 13.5],
+        "mapZoom": 7,
+        "marks": [
+          {
+            "name": "Nola",
+            "at": [40.927, 14.524]
+          }
+        ]
       },
       {
         "id": "step-caesar",
-        "title": "Crossing the Rubicon",
-        "content": "On January 10, 49 BC, Julius Caesar led the Thirteenth Legion across the Rubicon River, the boundary between Gaul and Italy. By crossing with his army, he committed treason against the Republic and started a civil war. 'Alea iacta est' — the die was cast. Caesar would defeat Pompey and the Senate, becoming dictator of Rome.",
-        "entityIds": ["julius-caesar", "crossing-the-rubicon", "legio-xiii-gemina", "pompey"],
+        "title": "The Rubicon",
+        "content": "The Rubicon was so small a river that nobody is certain today which one it was. It was the border between Caesar's province and Italy, and a governor who crossed it with troops was an outlaw. In January 49 BC Caesar crossed it with one legion, the Thirteenth. \"Let the die be cast,\" he said, according to Plutarch in Greek.\n\nThe senate had ordered him to give up his army, and his enemies were waiting for him with a trial. Pompey, who was supposed to defend Italy, left it within three months. Caesar beat him at Pharsalus in Greece the year after.",
+        "entityIds": ["crossing-the-rubicon", "julius-caesar", "pompey", "legio-xiii-gemina"],
         "year": -49,
-        "layers": ["showTerritories", "showBattles", "showLegions", "showRoads"],
-        "mapCenter": [44.1, 12.4],
-        "mapZoom": 7
+        "layers": ["showBattles", "showCities", "showRoads"],
+        "mapCenter": [44.05, 12.4],
+        "mapZoom": 8,
+        "marks": [
+          {
+            "name": "Rubicon",
+            "at": [44.165, 12.44]
+          }
+        ]
       },
       {
         "id": "step-ides",
         "title": "The Ides of March",
-        "content": "On March 15, 44 BC, a group of senators led by Marcus Brutus and Cassius stabbed Julius Caesar twenty-three times in the Theatre of Pompey. They believed they were saving the Republic from tyranny. Instead, they plunged Rome into another round of devastating civil wars that would ultimately destroy the very Republic they sought to preserve.",
-        "entityIds": ["assassination-of-caesar", "marcus-brutus", "julius-caesar"],
+        "content": "By February 44 BC Caesar was dictator for life. Some sixty senators were in on the plan. On 15 March they met him in the hall behind Pompey's theater, where the senate was sitting that day, and stabbed him twenty-three times. He fell at the foot of a statue of Pompey. Only one of the wounds, his doctor found, would have killed him.\n\nBrutus and Cassius had a plan for the murder and none for the day after. Caesar's heir was eighteen years old, and few took him seriously. Within three years the leading murderers were dead and there were new lists of names in the Forum. Cicero was on the first of them.",
+        "entityIds": ["assassination-of-caesar", "marcus-brutus", "julius-caesar", "cicero"],
         "year": -44,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 8
+        "layers": [
+          "showDataset:theater",
+          "showDataset:temple",
+          "showDataset:building",
+          "showDataset:forum"
+        ],
+        "mapCenter": [41.8953, 12.4745],
+        "mapZoom": 15,
+        "marks": [
+          {
+            "name": "Pompey's theater",
+            "at": [41.8953, 12.4739],
+            "side": "left"
+          },
+          {
+            "name": "Forum",
+            "at": [41.8925, 12.4853]
+          }
+        ]
+      },
+      {
+        "id": "step-actium",
+        "title": "Actium",
+        "content": "Caesar's heir and Caesar's best general divided the Roman world between them. Octavian had the west. Mark Antony had the east and lived in Alexandria with Cleopatra. In Rome, Octavian read out what he said was Antony's will, with the wish to be buried in Egypt. It was enough for a war, declared on the queen and not on the Roman.\n\nOn 2 September 31 BC the fleets met off Actium. Cleopatra's ships broke through and made for Egypt, Antony followed her, and his army gave up a week later. Within a year both were dead.",
+        "entityIds": ["battle-of-actium", "mark-antony", "cleopatra", "augustus"],
+        "year": -31,
+        "layers": ["showBattles", "showCities", "showEmpires"],
+        "mapCenter": [37.5, 23.5],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Actium",
+            "at": [38.934, 20.739],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "step-augustus",
-        "title": "The First Emperor",
-        "content": "After defeating Mark Antony and Cleopatra at Actium in 31 BC, Octavian stood as the sole ruler of the Roman world. In 27 BC, the Senate granted him the title 'Augustus.' He cleverly maintained the facade of republican governance while holding absolute power. The Republic was dead — the Roman Empire had begun, and it would endure for another five centuries.",
-        "entityIds": ["augustus", "battle-of-actium", "mark-antony", "cleopatra"],
+        "title": "The Republic, Restored",
+        "content": "In January 27 BC Octavian stood before the senate and gave everything back. The senate begged him to keep the provinces that needed armies, and gave him a new name, Augustus. Consuls were still elected and the senate still met. He wrote later that he had never had more official power than his colleagues, only more authority.\n\nHe ruled for another forty years, until AD 14. How many were left by then, Tacitus asks, who had seen the Republic?",
+        "entityIds": ["augustus", "res-gestae-divi-augusti", "roman-senate"],
         "year": -27,
-        "layers": ["showTerritories", "showBattles", "showLegions"],
-        "mapCenter": [38.9, 20.7],
-        "mapZoom": 6
-      }
-    ],
-    "tags": ["republic", "civil-war", "politics"]
-  },
-  {
-    "id": "the-conquest",
-    "title": "The Conquest",
-    "description": "From a cluster of mud huts on the Tiber to the greatest empire the ancient world had ever seen. Watch as Rome devours the Mediterranean — one battlefield at a time — over nearly nine centuries of relentless expansion.",
-    "steps": [
-      {
-        "id": "conquest-founding",
-        "title": "A City on Seven Hills",
-        "content": "Legend says Romulus traced the boundaries of his new city in 753 BC, killing his brother Remus when he dared to leap over the sacred furrow. Myth or not, something extraordinary began on the banks of the Tiber that year. A collection of Latin and Sabine villages fused into a single settlement perched on seven hills — a position that offered both defensible high ground and control of the river crossing on the salt trade route.\n\nFor its first two and a half centuries, Rome was ruled by kings and hemmed in by powerful neighbors: the sophisticated Etruscans to the north, the warlike Samnites in the central Apennines, and Greek colonies glittering along the southern coast. The territory Rome controlled would barely register on a map of Italy. But the Romans possessed something their rivals lacked — an almost pathological refusal to accept defeat. When they lost a battle, they simply raised another army and came back.\n\nBy the mid-fourth century BC, Rome had crushed the Latin League, absorbed Etruscan cities, and ground down the Samnites through three brutal wars. Italy south of the Po Valley was Roman. The city on seven hills now controlled a peninsula, and it was hungry for more.",
-        "entityIds": ["rome"],
-        "year": -753,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 7
-      },
-      {
-        "id": "conquest-punic",
-        "title": "The Punic Wars: Duel for the Mediterranean",
-        "content": "In 264 BC, Rome collided with Carthage — the Phoenician superpower that dominated the western Mediterranean from its base in North Africa. What followed were three wars spanning over a century, and they would determine which civilization owned the future.\n\nThe First Punic War (264-241 BC) was fought largely at sea, and Rome — a land power with no naval tradition — built an entire fleet from scratch, copying a captured Carthaginian warship plank by plank. The Second Punic War (218-201 BC) nearly ended Rome forever. Hannibal Barca marched elephants over the Alps, annihilated Roman armies at Trebia, Lake Trasimene, and Cannae — where 50,000 Romans died in a single afternoon. For sixteen years he ravaged Italy, yet Rome refused to surrender. Scipio Africanus finally turned the tide by invading Africa itself, forcing Hannibal home to defeat at Zama.\n\nThe Third Punic War (149-146 BC) was less a war than an execution. The Roman Senate, urged on by Cato the Elder's relentless \"Carthago delenda est,\" besieged and utterly destroyed Carthage. The city was burned, its population enslaved, and its territory became the Roman province of Africa. Rome now owned the western Mediterranean — Sicily, Sardinia, Corsica, Spain, and North Africa were all hers.",
-        "entityIds": ["carthage", "rome", "syracuse"],
-        "year": -218,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [38.0, 10.0],
-        "mapZoom": 5
-      },
-      {
-        "id": "conquest-east",
-        "title": "Eastern Conquests: Greece and Beyond",
-        "content": "With Carthage in ashes, Rome turned its gaze east toward the wealthy Hellenistic kingdoms — the successor states carved from Alexander the Great's empire. These kingdoms were rich, cultured, and militarily formidable. None of that saved them.\n\nMacedon fell first. At Cynoscephalae in 197 BC and Pydna in 168 BC, the Roman legion proved decisively superior to the Macedonian phalanx. Greece became a Roman protectorate and then, after the destruction of Corinth in 146 BC (the same year Carthage fell), a province. The Seleucid Empire in the Near East was humbled at Magnesia in 190 BC. Pompey the Great swept through the East in the 60s BC, annexing Syria, conquering Jerusalem, and reorganizing the entire region into Roman provinces and client kingdoms.\n\nThe conquest of the East brought unimaginable wealth flooding into Rome — gold, silver, slaves, and art. It also brought Greek culture, philosophy, and religion, transforming Roman civilization from the inside out. Rome conquered Greece by force of arms; Greece conquered Rome by force of ideas.",
-        "entityIds": ["athens", "antioch", "jerusalem"],
-        "year": -146,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [37.0, 25.0],
-        "mapZoom": 5
-      },
-      {
-        "id": "conquest-gaul",
-        "title": "Caesar's Gaul: Blood and Glory",
-        "content": "Between 58 and 50 BC, Julius Caesar conquered all of Gaul — a territory roughly the size of modern France, Belgium, and parts of Switzerland, Germany, and the Netherlands. It was one of the most spectacular military campaigns in history, and Caesar knew it, writing his own account in the third person to make sure no one forgot.\n\nThe numbers are staggering even by ancient standards. Caesar himself claimed to have killed over a million Gauls and enslaved another million. He crossed the Rhine to intimidate the Germanic tribes. He crossed the English Channel twice to probe Britain. At Alesia in 52 BC, he besieged the Gallic chieftain Vercingetorix with a double ring of fortifications — one facing in to contain the defenders, another facing out to repel a massive relief army. It was a masterpiece of engineering and audacity, and it broke the back of Gallic resistance.\n\nThe conquest of Gaul gave Rome its most important northern province, a buffer zone against Germanic invasion, and — not incidentally — gave Caesar the battle-hardened legions and the fortune he needed to march on Rome itself.",
-        "entityIds": ["julius-caesar", "rome", "massilia"],
-        "year": -52,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [47.0, 3.0],
-        "mapZoom": 5
-      },
-      {
-        "id": "conquest-trajan",
-        "title": "Trajan's Peak: The Empire at Its Zenith",
-        "content": "In 117 AD, the Emperor Trajan stood on the shore of the Persian Gulf, gazing across waters no Roman had ever reached. Behind him lay the newly conquered provinces of Mesopotamia and Armenia. The Roman Empire had reached its maximum territorial extent — a domain stretching from Scotland to the Sahara, from Portugal to Persia, encircling the entire Mediterranean Sea, which Romans simply called \"Mare Nostrum\" — Our Sea.\n\nTrajan's empire contained roughly 60 million people — perhaps a quarter of the world's population. Its road network spanned 250,000 miles. Its legions, 30 strong and numbering around 150,000 men plus an equal number of auxiliaries, garrisoned frontiers that ran for thousands of miles along rivers, deserts, and purpose-built walls. From Londinium to Alexandria, from Hispalis to Antioch, a single legal system, a common currency, and the Latin language bound this vast territory together.\n\nBut Trajan died on his way home from the East, and his successor Hadrian immediately abandoned Mesopotamia, pulling back to more defensible borders. It was a quiet acknowledgment of a truth Rome would struggle with for the next three centuries: the empire had reached the limits of what could be held. The age of conquest was over. The age of defense had begun.",
-        "entityIds": ["rome", "constantinople", "alexandria", "antioch", "londinium"],
-        "year": 117,
-        "layers": ["showTerritories", "showBattles"],
-        "mapCenter": [38.0, 20.0],
+        "layers": ["showEmpires", "showCities", "showLegions"],
+        "mapCenter": [41.0, 16.0],
         "mapZoom": 4
       }
-    ],
-    "tags": ["military", "expansion", "conquest", "battles"]
+    ]
   },
   {
     "id": "the-economy-engine",
     "title": "The Economy Engine",
-    "description": "Olive oil from Spain, grain from Egypt, wine from Gaul, silver from Britain — Rome built the most complex pre-industrial economy the world had ever seen. Follow the money from the first trade ships to the great commercial collapse.",
+    "description": "Grain from Egypt, oil from Spain, silver out of the mountains and a thousand ships on the seabed.",
+    "tags": ["economy", "trade", "mining"],
     "steps": [
       {
         "id": "economy-med-trade",
-        "title": "Mediterranean Trade: The Liquid Highway",
-        "content": "By 200 BC, Rome's conquests had turned the Mediterranean from a patchwork of competing trade zones into a single, increasingly Roman-dominated market. And it was the sea — not the famous roads — that carried the heaviest loads. A cargo ship could move grain from Egypt to Rome in about two weeks. The same journey overland would take months and cost fifty times as much.\n\nThe archaeological evidence is extraordinary. Thousands of shipwrecks litter the Mediterranean floor, and their cargo tells the story of an economy exploding into life. Amphorae — the standardized clay shipping containers of the ancient world — carried wine from Italy to Gaul, olive oil from Spain to Rome, and fish sauce (garum, the Romans' beloved condiment) from the coasts of Spain and North Africa to tables across the empire. The sheer volume of these wrecks peaks dramatically between 200 BC and 200 AD, painting a picture of commercial activity that wouldn't be matched in Europe for over a thousand years.\n\nRome didn't just benefit from trade — it actively shaped it. Standardized weights and measures, a stable currency (the denarius), and Roman commercial law created the predictable conditions merchants needed. Piracy was ruthlessly suppressed after Pompey's famous campaign in 67 BC. The sea lanes were open, and business was booming.",
-        "entityIds": ["rome", "carthage", "alexandria"],
-        "year": -200,
-        "layers": ["showTradeNetwork", "showShipwrecks"],
-        "mapCenter": [37.0, 15.0],
-        "mapZoom": 5
+        "title": "The Sea Is the Road",
+        "content": "Each dot in the water is a ship that did not arrive. The atlas knows nearly a thousand ancient wrecks; these are the ones from about this time. One of them, off Giens near Toulon, went down around 70 BC with more than six thousand jars of Italian wine.\n\nThe sea was the cheap road. By the freight prices in an edict of Diocletian, carting grain overland cost some thirty to fifty times as much as shipping it the same distance. Most of what is left on the seabed is amphorae: Italian wine for the Gauls, oil and fish sauce from Spain. Pirates were a real cost too, until Pompey cleared them out in 67 BC, in three months.",
+        "entityIds": ["olive-oil", "rome", "massilia"],
+        "year": -60,
+        "layers": ["showDataset:shipwreck", "showTradeNetwork", "showCities"],
+        "mapCenter": [40.0, 9.5],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Wreck of Giens",
+            "at": [43.04, 6.1],
+            "side": "bottom"
+          }
+        ]
       },
       {
         "id": "economy-roads",
-        "title": "The Road Network: Arteries of Empire",
-        "content": "The Romans built roads the way they did everything — with obsessive thoroughness and an eye on forever. The Via Appia, begun in 312 BC, was the prototype: layers of gravel, sand, and fitted stone blocks, cambered for drainage, running arrow-straight through marshes and over mountains. Roman roads were so well-built that many remained in use for centuries after the empire fell, and some modern European highways still follow their routes.\n\nBy the height of the empire, the road network stretched over 250,000 miles — enough to circle the Earth ten times. Major highways connected every provincial capital to Rome (giving rise to the saying \"all roads lead to Rome,\" which was literally true). Along these roads moved legions, imperial messengers using the cursus publicus postal system, merchants with their wagons, and the tax revenues that kept the empire running. Milestones marked every Roman mile, waystations offered fresh horses, and inns — of varying quality — provided lodging.\n\nBut roads served a deeper purpose than mere transportation. They were instruments of cultural assimilation. Where the road went, Roman law, language, and customs followed. Towns sprang up at crossroads and river crossings. Veterans settled in colonies along major routes. The road network didn't just connect the empire — it created it.",
-        "entityIds": ["rome", "brundisium"],
-        "year": -100,
-        "layers": ["showRoads", "showSettlements", "showTradeNetwork"],
-        "mapCenter": [41.5, 14.0],
-        "mapZoom": 5
-      },
-      {
-        "id": "economy-peak",
-        "title": "Peak Trade: The Antonine Boom",
-        "content": "The second century AD — the age of the \"Five Good Emperors\" — marked the absolute peak of the Roman commercial economy. Under Trajan, Hadrian, Antoninus Pius, and Marcus Aurelius, the empire enjoyed nearly a century of internal peace, stable governance, and economic prosperity unmatched in the ancient world.\n\nThe numbers are jaw-dropping. Monte Testaccio in Rome — an artificial hill made entirely of broken olive oil amphorae — contains the remains of an estimated 53 million containers, representing roughly 6 billion liters of oil shipped from Spain alone. Lead pollution trapped in Greenland ice cores shows Roman-era smelting activity that wouldn't be exceeded until the Industrial Revolution. The sheer scale of production and trade was staggering for a pre-industrial society.\n\nRoman trade reached far beyond the empire's borders. Hoards of Roman coins have been found in India and Sri Lanka, evidence of the spice and luxury trade that sent Roman gold east along both sea routes and the Silk Road. In the port of Muziris on India's southwest coast, Roman merchants maintained permanent trading posts. Roman glassware has turned up in Vietnam and Japan. This was a genuinely global trading network, knit together by Roman demand and Roman silver.",
-        "entityIds": ["rome", "alexandria", "antioch"],
-        "year": 150,
-        "layers": ["showTradeNetwork", "showShipwrecks", "showRoads"],
-        "mapCenter": [36.0, 18.0],
-        "mapZoom": 4
+        "title": "Roads",
+        "content": "In 20 BC Augustus put up a golden milestone in the Forum, as the point where all roads begin. They had been laid for armies and officials; trade used them for the last stretch, from the harbor or the river to the market.\n\nThe newest survey counts almost 300,000 kilometers of them, enough to go around the earth seven times. Only about three percent can still be located exactly. The rest is known from milestones, bridges, later roads and the lie of the land. Zoom in and the smaller ones appear.",
+        "entityIds": ["via-appia", "rome", "brundisium"],
+        "year": -20,
+        "layers": ["showRoads", "showCities"],
+        "mapCenter": [42.5, 12.5],
+        "mapZoom": 6
       },
       {
         "id": "economy-mining",
-        "title": "Mining Wealth: Digging the Empire's Fortune",
-        "content": "Rome ran on metal — gold and silver for coins, iron for weapons, lead for pipes, copper and tin for bronze. And the empire's mining operations were conducted on an industrial scale that boggles the modern mind. In the gold mines of Las Medulas in northwest Spain, Roman engineers used a technique called ruina montium (\"wrecking of mountains\"): they channeled water through tunnels carved into the mountainside, then released it in a catastrophic flood that shattered the rock face and exposed the gold-bearing gravel beneath. The resulting landscape looks like something from another planet.\n\nSpain was the empire's mining heartland. The Rio Tinto mines, worked since Phoenician times, were massively expanded under Roman management, producing copper, silver, and gold. Roman-era slag heaps at Rio Tinto are estimated to contain six million tonnes of waste — testimony to centuries of large-scale extraction. But mining wasn't limited to Iberia. Britain produced lead, tin, and gold. Dacia (modern Romania) was conquered partly for its gold mines. Quarries in Egypt, Greece, and Turkey supplied the marble that clad Roman cities in white and colored stone.\n\nThe mining industry required enormous capital investment, sophisticated engineering (including drainage wheels, Archimedean screws, and aqueduct-fed water systems), and vast amounts of labor — much of it provided by slaves and condemned criminals. It was brutal work, but it fed the empire's insatiable appetite for metal and stone.",
+        "title": "Metal",
+        "content": "Spain was the treasure chamber. At Las Médulas in the northwest, engineers led water into a mountain until it burst, then washed out the gold. Pliny calls it the wrecking of mountains; the red cliffs it left are still there. At Rio Tinto, worked long before the Romans came, their slag heaps ran to millions of tonnes. Slaves and convicts did the work.\n\nThe smoke went north. In the ice of Greenland, lead from Roman smelters lies in layers that can be counted year by year. Not until the High Middle Ages was the air that dirty again.",
         "entityIds": ["hispalis"],
         "year": 50,
-        "layers": ["showMines", "showRoads", "showTradeNetwork"],
-        "mapCenter": [40.0, -5.5],
-        "mapZoom": 5
+        "layers": ["showDataset:mine", "showRoads", "showCities"],
+        "mapCenter": [40.2, -5.5],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Las Médulas",
+            "at": [42.458, -6.76],
+            "side": "left"
+          },
+          {
+            "name": "Rio Tinto",
+            "at": [37.69, -6.59],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "economy-agriculture",
-        "title": "The Agricultural Empire: Oil, Wine, and Grain",
-        "content": "Forget the legions for a moment — the real engine of the Roman economy was agriculture. Roughly 80-90% of the empire's population worked the land, and the three sacred crops of the Mediterranean — grain, olives, and grapes — formed the basis of Roman wealth and diet. The empire's agricultural output was so vast that it left archaeological signatures visible two thousand years later.\n\nNorth Africa was Rome's breadbasket. The provinces of Africa Proconsularis and Numidia (modern Tunisia and Algeria) exported millions of tonnes of grain to feed the city of Rome, where free grain distribution kept the urban poor alive and politically quiescent. But it was olive oil that generated the most spectacular wealth. Oil presses dotted the landscapes of Spain, North Africa, and the Levant — hundreds of them, many producing on a near-industrial scale. Olive oil was used for cooking, lighting, bathing, and religious ritual. It was the petroleum of the ancient world.\n\nWine production tells a similar story of scale and sophistication. Italian vineyards initially dominated production, but as the empire expanded, Gaul, Spain, and the Rhineland developed their own wine industries — some of which survive today. The French wine regions of Bordeaux and Burgundy can trace their origins to Roman-era plantings. When you open a bottle of French wine, you're drinking a legacy of Roman agricultural imperialism.",
-        "entityIds": ["carthage", "rome", "hispalis"],
+        "title": "Bread and Oil",
+        "content": "Four out of five people in the empire worked on the land. The city of Rome, with about a million mouths, could not feed itself. Africa fed it for eight months of the year, says Josephus, and Egypt for the other four. The grain ships ran down to Alexandria in two weeks with the summer wind behind them, and needed a month or two to get back, loaded, against it.\n\nOlive oil was food, lamp fuel, soap and medicine. In the dry hills of Tunisia and Libya archaeologists have counted hundreds of presses in a single district, in places where today there is mostly stone.",
+        "entityIds": ["grain", "olive-oil", "carthage"],
         "year": 100,
-        "layers": ["showPresses", "showTradeNetwork", "showShipwrecks"],
-        "mapCenter": [35.0, 8.0],
-        "mapZoom": 5
+        "layers": [
+          "showDataset:press",
+          "showDataset:port",
+          "showDataset:farm",
+          "showRoads",
+          "showCities"
+        ],
+        "mapCenter": [35.5, 10.0],
+        "mapZoom": 6
+      },
+      {
+        "id": "economy-peak",
+        "title": "The World's Warehouse",
+        "content": "If you have not seen a thing in Rome, a Greek orator told the Romans around 150, it does not exist. The proof was piling up by the river: Monte Testaccio is a hill made of broken oil amphorae, perhaps fifty million of them, most from southern Spain.\n\nIt did not end at the border. Ships left the Red Sea in July and let the monsoon carry them to India. Pliny grumbled that the trade cost the empire fifty million sesterces a year, and Roman coins do turn up in southern India by the thousand. Roman glass beads have even been found in a grave in Japan.",
+        "entityIds": ["silk", "alexandria", "antioch", "marcus-aurelius"],
+        "year": 150,
+        "layers": ["showTradeNetwork", "showCities", "showDataset:port"],
+        "mapCenter": [35.0, 27.0],
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Myos Hormos",
+            "at": [26.157, 34.244]
+          },
+          {
+            "name": "Berenike",
+            "at": [23.91, 35.475]
+          }
+        ]
       },
       {
         "id": "economy-decline",
-        "title": "The Great Unraveling",
-        "content": "The shipwreck data tells the story with brutal clarity. After peaking in the first and second centuries AD, the number of Mediterranean wrecks — our best proxy for trade volume — drops off a cliff in the third century. The great commercial machine that had bound the empire together was breaking down.\n\nThe Crisis of the Third Century (235-284 AD) was an economic catastrophe. Fifty years of civil war, invasion, and plague shattered the stable conditions that trade required. The currency was debased so severely that the silver content of the denarius dropped from nearly pure to less than 5%. Hyperinflation destroyed savings. Tax collection became irregular. The road network deteriorated as maintenance funding evaporated. Long-distance trade routes that had operated for centuries simply ceased to function.\n\nDiocletian's reforms stabilized the empire politically, but the economy never fully recovered. His Edict on Maximum Prices (301 AD) — an attempt to control inflation by government decree — reveals an empire struggling to manage economic forces it no longer understood. Trade became more regional, more local. The great Mediterranean-wide commercial networks fragmented. By the fifth century, the pottery, metalwork, and building materials found in archaeological sites are cruder, simpler, more locally produced. The economy engine had stalled, and with it went much of what had made Rome Rome.",
-        "entityIds": ["rome", "constantinople"],
-        "year": 280,
-        "layers": ["showTradeNetwork", "showShipwrecks", "showRoads"],
-        "mapCenter": [38.0, 18.0],
-        "mapZoom": 4
+        "title": "The Machine Stops",
+        "content": "In 165 the army brought a plague home from the East, and it came back for years. Around 250 there was another. After 235 came fifty years of civil war, and every new emperor had to pay his soldiers. They paid in worse and worse money: by 270 the silver coin was copper with a few percent of silver in it. Then prices ran away.\n\nLook at the wrecks. For the middle of the first century this atlas has more than five hundred, for 270 about four hundred, for 450 fewer than three hundred. Some of that is packaging: wine had begun to travel in barrels, and barrels rot. But mostly fewer ships sank because fewer sailed.",
+        "entityIds": ["diocletian", "rome"],
+        "year": 270,
+        "layers": ["showDataset:shipwreck", "showTradeNetwork", "showCities"],
+        "mapCenter": [40.0, 12.0],
+        "mapZoom": 5
       }
-    ],
-    "tags": ["economy", "trade", "mining", "agriculture", "infrastructure"]
+    ]
   },
   {
     "id": "gods-of-rome",
     "title": "Gods of Rome",
-    "description": "Rome began by worshipping agricultural spirits and ended by transforming the world's largest empire into a Christian theocracy. The journey from Jupiter to Jesus is one of the most dramatic religious transformations in human history.",
+    "description": "From spirits of the hearth to one god for the whole empire, in nine hundred years.",
+    "tags": ["religion", "christianity", "temples"],
     "steps": [
       {
         "id": "gods-old",
-        "title": "The Old Gods: Spirits of Hearth and Field",
-        "content": "Early Roman religion was nothing like the marble-templed grandeur we imagine. It was practical, transactional, and deeply local. Romans worshipped numina — vague spiritual forces that inhabited specific places, objects, and activities. Janus guarded doorways. Vesta watched over the hearth fire. The Lares protected the household, the Penates the pantry. There was a spirit for every occasion, from first plowing to the first words of an infant.\n\nThe relationship between Romans and their gods was essentially contractual: do ut des — \"I give so that you may give.\" You performed the correct ritual, spoke the correct words, made the correct offering, and the god was obligated to fulfill their end of the bargain. Get the formula wrong, and you had to start over from the beginning. Roman religion was less about faith or feeling than about precise performance — which tells you a great deal about the Roman character.\n\nThe state religion was managed with the same bureaucratic efficiency Rome applied to everything. The Pontifex Maximus (a title later adopted by the Pope) oversaw the calendar of festivals, the college of priests, and the maintenance of proper relations between Rome and its gods. Religion was a public duty, a civic obligation, and a political tool. Piety meant following the rules, not experiencing the divine.",
-        "entityIds": ["rome"],
+        "title": "The Temple on the Capitol",
+        "content": "The great temple of Jupiter on the Capitol was dedicated, the Romans said, in the first year of the Republic. Its foundations are still there, under a museum. But most of religion happened at home and in the fields: Vesta in the hearth, Janus in the door, the Lares who looked after the house, and a god for spreading manure.\n\nIt worked like a contract. I give, so that you give. The words had to be exactly right, and if a mouse squeaked at the wrong moment the ceremony began again. What you believed while you said them was your own business.",
+        "entityIds": ["roman-polytheism", "college-of-pontiffs", "establishment-of-republic"],
         "year": -500,
-        "layers": ["showReligion", "showEpigraphy"],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 7
+        "layers": ["showDataset:temple", "showDataset:sanctuary", "showCities"],
+        "mapCenter": [41.9, 12.7],
+        "mapZoom": 8
       },
       {
         "id": "gods-greek",
-        "title": "Greek Influence: When Jupiter Met Zeus",
-        "content": "As Rome expanded into the Greek world, Roman religion underwent a massive transformation. The old, vague numina were identified with specific Greek gods and given Greek-style mythologies, personalities, and human forms. Jupiter became Zeus, Juno became Hera, Minerva became Athena, Mars became Ares. The Romans, always pragmatic, simply absorbed the richer Greek religious tradition wholesale — keeping the old names but adopting the Greek stories, art, and temple architecture.\n\nThis wasn't just cultural borrowing; it was a deliberate strategy. By identifying their gods with Greek ones, the Romans positioned themselves as heirs to Greek civilization — the most prestigious cultural tradition in the Mediterranean. The magnificent temples that began rising on the Capitol and in the Forum were Greek in design, Greek in sculptural program, and often built by Greek architects. The result was something new: a Greco-Roman religious culture that would dominate the Mediterranean for centuries.\n\nBut Greek influence brought more than just prettier temples. It introduced Romans to philosophy — Stoicism, Epicureanism, Skepticism — which offered educated elites intellectual frameworks for thinking about the divine that went far beyond traditional ritual. By the late Republic, many upper-class Romans privately viewed the traditional gods as useful social fictions while publicly maintaining the state religion. This quiet erosion of genuine belief at the top would eventually create a spiritual vacuum that new religions would rush to fill.",
-        "entityIds": ["rome", "athens"],
+        "title": "Gods from Abroad",
+        "content": "The neighbors had better stories. The Romans matched their gods with the Greek ones, Jupiter with Zeus, Juno with Hera, Venus with Aphrodite, and took over the myths and later the marble.\n\nIn an emergency the senate sent for a new god. During a plague around 292 BC it was Asclepius, from Epidaurus in Greece. He came as a snake, people said, and swam ashore on the Tiber island, where there is a hospital to this day. In 204 BC, with Hannibal still in Italy, it was the Great Mother from Asia Minor, a black stone. Not everything was welcome: in 186 BC the senate broke up the feasts of Bacchus and had thousands arrested.",
+        "entityIds": ["roman-polytheism", "athens", "roman-senate"],
         "year": -200,
-        "layers": ["showReligion", "showEpigraphy"],
-        "mapCenter": [39.0, 20.0],
-        "mapZoom": 5
-      },
-      {
-        "id": "gods-mystery",
-        "title": "Mystery Cults: Isis, Mithras, and the Hunger for Salvation",
-        "content": "Starting in the late Republic and accelerating under the Empire, a wave of eastern religions swept across the Roman world. These \"mystery cults\" offered something the cold, transactional state religion never could: personal salvation, emotional connection to the divine, and the promise of a blessed afterlife. They spread along trade routes and military highways, carried by merchants, soldiers, and slaves.\n\nThe cult of Isis, imported from Egypt, was perhaps the most popular. Isis was a loving, maternal goddess who had conquered death itself by resurrecting her husband Osiris. Her temples — identified archaeologically across the empire from London to the Danube — offered elaborate rituals, a professional priesthood, and the promise of protection in this life and the next. The cult of Mithras, with its origins in Persian religion, was especially popular among soldiers. Mithraea — underground temples where initiates shared ritual meals and progressed through seven grades of initiation — have been found at military camps across the empire's frontiers.\n\nThese cults transformed the Roman religious landscape from a civic duty into a personal choice. For the first time, individuals could select a religion based on what it offered them spiritually rather than simply performing the rituals their city expected. This was a revolutionary shift, and it prepared the ground for the most successful mystery religion of all — one that was just getting started in an obscure corner of Judaea.",
-        "entityIds": ["rome", "alexandria", "antioch"],
-        "year": 50,
-        "layers": ["showReligion", "showEpigraphy"],
-        "mapCenter": [38.0, 22.0],
-        "mapZoom": 5
+        "layers": ["showDataset:temple", "showDataset:sanctuary", "showCities"],
+        "mapCenter": [39.5, 19.0],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Epidaurus",
+            "at": [37.6, 23.08]
+          },
+          {
+            "name": "Pessinus",
+            "at": [39.33, 31.58]
+          }
+        ]
       },
       {
         "id": "gods-christianity",
-        "title": "Christ's Message: From Judaea to the World",
-        "content": "Around 30 AD, a Jewish preacher named Yeshua was executed by Roman crucifixion in Jerusalem — a routine punishment for troublemakers in the provinces. Within a generation, his followers had established communities in every major city of the eastern Mediterranean. Within three centuries, their faith would conquer the empire that had killed their founder. It is, by any measure, one of the most improbable success stories in history.\n\nChristianity spread along the same networks that carried olive oil and pottery — the roads, sea lanes, and urban centers of the Roman commercial world. Paul of Tarsus, a Roman citizen and former persecutor of Christians, was the key figure, establishing churches in Corinth, Ephesus, Thessalonica, and Rome itself. The new faith found its earliest converts among urban populations — slaves, freedmen, merchants, and women — people for whom the traditional civic religion offered little and the mystery cults offered much, but Christianity offered more: a single God who loved everyone equally, a community that cared for its sick and poor, and the promise of eternal life.\n\nThe Roman state's relationship with Christianity oscillated between indifference and violent persecution. Nero blamed Christians for the Great Fire of Rome in 64 AD. Decius and Diocletian launched empire-wide persecutions in 250 and 303 AD respectively. But persecution only strengthened the movement. The blood of martyrs, as Tertullian famously wrote, was the seed of the church.",
-        "entityIds": ["jerusalem", "antioch", "rome"],
-        "year": 100,
-        "layers": ["showReligion", "showEpigraphy"],
-        "mapCenter": [34.0, 33.0],
-        "mapZoom": 5
+        "title": "From Jerusalem",
+        "content": "Around the year 30 a preacher from Galilee was crucified in Jerusalem. For the governor it was an ordinary execution. Thirty years later there were groups of his followers in Antioch, Ephesus, Thessalonica, Corinth and Rome. Paul of Tarsus wrote to several of them, and his letters are the oldest Christian texts we have.\n\nThe lines on the map are how it spread: Paul went where merchants went. In 64 much of Rome burned down, and Nero put the blame on the Christians. Some fifty years later a governor asked Trajan what to do with these people. Do not go looking for them, the emperor wrote back.",
+        "entityIds": ["early-christianity", "jerusalem", "antioch", "nero", "trajan"],
+        "year": 60,
+        "layers": ["showRoads", "showTradeNetwork", "showCities"],
+        "mapCenter": [37.0, 26.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Thessalonica",
+            "at": [40.628, 22.953],
+            "side": "left"
+          }
+        ]
+      },
+      {
+        "id": "gods-mystery",
+        "title": "Mithras and Isis",
+        "content": "Some gods you were born with, others you chose. Isis came from Egypt with priests in white linen, daily services and the promise that she was stronger than fate. She had a temple in Pompeii and one as far away as London.\n\nMithras had a Persian name, but his cult as we know it began inside the empire, toward the end of the first century. His followers were men, many of them soldiers. They met in small rooms built like caves, under a picture of the god killing a bull, and rose through seven grades. The dots are the temples of his that this atlas knows, thickest along the Rhine and the Danube and in Rome and its harbor. Nobody minded if you also went to Jupiter.",
+        "entityIds": ["cult-of-mithras", "alexandria"],
+        "year": 180,
+        "layers": ["showLimes", "showCities"],
+        "mapCenter": [46.5, 12.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "London",
+            "at": [51.513, -0.091]
+          }
+        ],
+        "dots": [
+          [29.85, 31.25],
+          [31.18, 29.9],
+          [32.5, 34.89],
+          [32.82, 21.85],
+          [33.13, 36.35],
+          [33.56, 35.37],
+          [34.39, 47.44],
+          [34.75, 40.73],
+          [35.49, 6.26],
+          [35.6, 36.39],
+          [36.6, 47.23],
+          [37.06, 15.29],
+          [37.18, 37.36],
+          [37.25, 35.9],
+          [37.33, 46.24],
+          [37.4, 37.08],
+          [37.42, -4.73],
+          [37.61, 40.5],
+          [38.25, 22.08],
+          [38.91, -6.34],
+          [38.92, -6.34],
+          [40.9, 12.95],
+          [41.08, 14.25],
+          [41.1, 14.25],
+          [41.14, 1.39],
+          [41.35, 21.57],
+          [41.35, 24.99],
+          [41.53, 2.39],
+          [41.75, 12.28],
+          [41.75, 12.29],
+          [41.76, 12.29],
+          [41.76, 12.3],
+          [41.77, 12.66],
+          [41.88, 12.48],
+          [41.88, 12.49],
+          [41.88, 12.5],
+          [41.89, 12.48],
+          [41.89, 12.5],
+          [41.9, 12.49],
+          [42.25, 11.76],
+          [42.26, 11.79],
+          [42.42, 11.63],
+          [42.54, 9.49],
+          [42.56, 18.26],
+          [42.69, 23.3],
+          [43.48, -5.23],
+          [43.61, 25.39],
+          [44.09, 24.52],
+          [44.34, 17.27],
+          [44.37, 4.64],
+          [44.37, 4.65],
+          [44.43, 34.12],
+          [44.5, 28.09],
+          [44.6, 22.26],
+          [44.63, 22.67],
+          [44.72, 22.39],
+          [44.83, -0.57],
+          [44.84, -0.58],
+          [45.52, 22.79],
+          [45.52, 23.3],
+          [45.61, 15.16],
+          [45.74, 22.99],
+          [45.77, 13.37],
+          [45.78, 13.6],
+          [45.84, 15.21],
+          [45.9, 5.68],
+          [45.91, 22.81],
+          [45.97, 23.84],
+          [45.99, 23.47],
+          [46.07, 23.57],
+          [46.1, 7.07],
+          [46.12, 23.53],
+          [46.2, 24.23],
+          [46.41, 15.84],
+          [46.42, 15.85],
+          [46.42, 15.87],
+          [46.43, 15.87],
+          [46.57, 23.77],
+          [46.64, 23.71],
+          [46.74, 6.54],
+          [46.88, 18.93],
+          [47.23, 8.82],
+          [47.23, 16.62],
+          [47.47, -0.56],
+          [47.56, 19.05],
+          [47.72, 16.64],
+          [47.9, 12.15],
+          [48.04, 16.68],
+          [48.06, 7.55],
+          [48.11, 16.86],
+          [48.12, 16.86],
+          [48.14, 16.9],
+          [48.15, 7.75],
+          [48.27, 10.87],
+          [48.73, 7.05],
+          [48.9, 1.67],
+          [49.0, 9.14],
+          [49.01, 9.21],
+          [49.06, 9.0],
+          [49.06, 9.01],
+          [49.07, 10.83],
+          [49.22, 7.03],
+          [49.23, 7.0],
+          [49.37, 8.16],
+          [49.47, 8.61],
+          [49.54, 7.28],
+          [49.63, 7.81],
+          [49.9, 8.85],
+          [49.97, 9.07],
+          [50.08, 8.24],
+          [50.08, 8.98],
+          [50.14, 8.64],
+          [50.16, 8.65],
+          [50.27, 8.57],
+          [50.34, 8.76],
+          [50.48, 8.79],
+          [50.81, 4.92],
+          [50.81, 4.94],
+          [50.94, 6.95],
+          [50.95, 6.97],
+          [51.1, 6.84],
+          [51.51, -0.09],
+          [51.66, 6.46],
+          [52.63, -1.14],
+          [53.14, -4.26],
+          [55.0, -1.83],
+          [55.01, -2.33],
+          [55.03, -2.22],
+          [55.94, -3.05],
+          [55.94, -3.04]
+        ]
+      },
+      {
+        "id": "gods-decius",
+        "title": "Certificates",
+        "content": "At the end of 249 the emperor Decius ordered everyone in the empire to sacrifice to the gods and to get a certificate for it. More than forty of these slips have come out of the sand of Egypt, with name, age and the words \"I have always sacrificed to the gods\". The empire was in trouble and needed them on its side. That a growing group refused was no longer a private matter.\n\nHow many Christians were there? Nobody knows. A common guess is one or two in a hundred in 250 and one in ten by 300. The hardest attack came in 303 under Diocletian: churches pulled down, books burned, people killed. It was called off within ten years.",
+        "entityIds": ["early-christianity", "diocletian"],
+        "year": 250,
+        "layers": ["showCities", "showEmpires"],
+        "mapCenter": [36.5, 24.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Theadelphia",
+            "at": [29.35, 30.57],
+            "side": "bottom"
+          }
+        ]
       },
       {
         "id": "gods-constantine",
-        "title": "Constantine: The Empire Bets on Christ",
-        "content": "On October 28, 312 AD, Constantine defeated his rival Maxentius at the Battle of the Milvian Bridge outside Rome. According to later accounts, Constantine had seen a vision of the cross in the sky the night before, with the words \"In this sign, conquer.\" Whether the vision was genuine, politically convenient, or invented after the fact, the consequences were epoch-making. The Roman Empire's most powerful man was now a Christian.\n\nThe Edict of Milan in 313 AD granted Christianity legal status throughout the empire. Constantine went much further — he lavished imperial funds on church construction, granted clergy tax exemptions, made Sunday a day of rest, and convened the Council of Nicaea in 325 AD to settle doctrinal disputes. He built a new Christian capital at Constantinople, adorned with churches rather than pagan temples. The emperor who had once been Pontifex Maximus of the old gods now styled himself as God's representative on Earth.\n\nThe transformation was not instant — paganism remained widespread, especially in rural areas (the Latin word \"paganus\" means \"country-dweller\"). But the direction was unmistakable. Imperial patronage, social prestige, and legal advantages all flowed toward Christianity. Ambitious men converted because it was the path to power. Within a generation, the question had flipped: it was now paganism that was marginalized.",
-        "entityIds": ["rome", "constantinople", "mediolanum"],
+        "title": "Constantine",
+        "content": "In October 312 Constantine beat his rival Maxentius at the Milvian Bridge, just north of Rome. His men fought under a Christian sign. One writer who knew the family says it came to him in a dream the night before; another had it from the emperor himself, years later, that it was a cross of light in the sky.\n\nIn 313 he and his fellow emperor Licinius agreed at Milan that all people might worship as they pleased, Christians included. He gave the bishops money, tax relief and great churches, and in 325 called them to Nicaea to settle what they believed. He stayed high priest of the old gods all the same, and was baptized on his deathbed.",
+        "entityIds": ["constantine", "edict-of-milan", "constantinople"],
         "year": 313,
-        "layers": [
-          "showReligion",
-          "showEpigraphy",
-          "showDataset:amphitheater",
-          "showDataset:theater",
-          "showDataset:building"
-        ],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 5
+        "layers": ["showCities", "showEmperors", "showEmpires"],
+        "mapCenter": [42.5, 18.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Nicaea",
+            "at": [40.429, 29.715]
+          },
+          {
+            "name": "Milan",
+            "at": [45.464, 9.19],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "gods-triumph",
-        "title": "The Triumph of Christianity",
-        "content": "In 380 AD, Emperor Theodosius I issued the Edict of Thessalonica, making Nicene Christianity the official state religion of the Roman Empire. In 391, he banned pagan sacrifice. In 392, all pagan worship was outlawed. The Vestal Virgins, who had tended Rome's sacred flame for over a thousand years, were disbanded. The Olympic Games, held since 776 BC, were abolished. Temples were closed, repurposed as churches, or left to crumble. The old gods were dead.\n\nThe speed of the transformation is breathtaking. In 250 AD, Christians were a persecuted minority — perhaps 10% of the empire's population. By 400 AD, Christianity was the official religion of the state, claiming the allegiance of emperors, generals, senators, and the vast majority of the urban population. An entire religious civilization — the Greco-Roman pagan tradition that had produced Homer, Sophocles, and Plato — was systematically dismantled in barely a century.\n\nBut Christianity didn't just replace paganism — it absorbed it. Christmas was placed near the winter solstice, Easter near the spring equinox. Saints took over the protective roles of local gods. Church architecture borrowed the Roman basilica. The Pope inherited the title Pontifex Maximus. The organizational genius of the Roman Empire lived on in the hierarchical structure of the Catholic Church. Rome fell, but its spiritual successor endured — and still endures today.",
-        "entityIds": ["rome", "constantinople", "antioch", "jerusalem", "alexandria"],
-        "year": 395,
-        "layers": [
-          "showReligion",
-          "showEpigraphy",
-          "showDataset:amphitheater",
-          "showDataset:theater",
-          "showDataset:building"
-        ],
-        "mapCenter": [38.0, 25.0],
-        "mapZoom": 4
+        "title": "The Doors Close",
+        "content": "In 380 Theodosius declared one kind of Christianity the only right one. In 391 and 392 he forbade sacrifice, then any worship of the old gods, even a little wine and incense at home. In Alexandria a crowd tore down the great temple of Serapis. The fire of Vesta in Rome went out, and the games at Olympia ended, in his time or a generation later.\n\nNothing vanishes by decree, and in the country the old ways went on for a long time. Some temples still stand because they became churches: the Pantheon in Rome, and the temple of Athena in Syracuse, whose columns are in the walls of the cathedral.",
+        "entityIds": ["theodosius", "alexandria", "syracuse"],
+        "year": 394,
+        "layers": ["showDataset:temple", "showDataset:church", "showCities"],
+        "mapCenter": [38.0, 22.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Olympia",
+            "at": [37.638, 21.63],
+            "side": "left"
+          }
+        ]
       }
-    ],
-    "tags": ["religion", "christianity", "culture", "temples"]
+    ]
   },
   {
     "id": "engineering-a-civilization",
     "title": "Engineering a Civilization",
-    "description": "The Romans didn't just conquer the ancient world — they paved it, plumbed it, and built it to last. From the first aqueduct to the Colosseum, Roman engineering feats still stand after two millennia as monuments to what organized ambition can achieve.",
+    "description": "Water, roads and concrete: what Roman builders could do, and why some of it still stands.",
+    "tags": ["engineering", "aqueducts", "roads"],
     "steps": [
       {
         "id": "engineering-aqueduct",
-        "title": "The First Aqueduct: Taming Water",
-        "content": "In 312 BC, the censor Appius Claudius Caecus did two things that would define Roman civilization: he began the Via Appia and the Aqua Appia. The road would become the template for the greatest highway network of the ancient world. The aqueduct — Rome's first — would begin a hydraulic engineering tradition unmatched until the modern era.\n\nThe Aqua Appia ran mostly underground, carrying water from springs east of Rome over a distance of about 16 kilometers. It was a modest beginning, but the principle it established was revolutionary: a city could grow beyond the limits of its local water supply. Over the next five centuries, Rome would build eleven aqueducts, bringing water from sources up to 91 kilometers away. At its peak, Rome's aqueduct system delivered over a million cubic meters of water daily — roughly 1,000 liters per person per day, a figure that many modern cities struggle to match.\n\nThe engineering precision required was extraordinary. Aqueducts relied on gravity alone, maintaining a carefully calculated downward gradient of just a few centimeters per kilometer. The famous multi-tiered bridges like the Pont du Gard in France are actually the exception — most of the system ran underground or in covered channels. The bridges were built only where valleys had to be crossed, and they were built to last. The Pont du Gard still stands after two thousand years, its stones fitted so precisely that no mortar was needed.",
-        "entityIds": ["rome"],
+        "title": "Appius Claudius",
+        "content": "In 312 BC the censor Appius Claudius began two things that still carry his name, the Via Appia and the Aqua Appia. The road went south to Capua. The aqueduct, the first one of Rome, came in from the east and ran underground for nearly all of its sixteen kilometers. There was nothing to look at, only water at the end.\n\nThe censor's job was to count the citizens and to let out the state's contracts. He spent the treasury without asking the senate much, and refused to leave office until both were finished.",
+        "entityIds": ["via-appia", "rome"],
         "year": -312,
-        "layers": ["showAqueducts", "showRoads", "showSettlements"],
-        "mapCenter": [41.9, 12.8],
-        "mapZoom": 8
+        "layers": ["showAqueducts", "showRoads", "showCities"],
+        "mapCenter": [41.75, 12.8],
+        "mapZoom": 9
       },
       {
         "id": "engineering-via-appia",
-        "title": "Via Appia: Queen of Roads",
-        "content": "The Via Appia — the \"Queen of Roads\" — set the standard for every Roman highway that followed. Built from 312 BC onward, it connected Rome to Brundisium (modern Brindisi) on the Adriatic coast, covering about 560 kilometers through some of Italy's most challenging terrain. Sections of the original road surface survive today, still bearing the ruts of ancient wagon wheels.\n\nRoman road construction was a marvel of systematic engineering. The roadbed was excavated to solid ground, then built up in layers: large stones for the foundation (statumen), crushed rock and gravel for drainage (rudus), a layer of fine gravel and sand (nucleus), and finally the fitted paving stones on top (summa crusta). The road surface was cambered — higher in the center than the edges — to shed water into drainage ditches running alongside. Bridges, tunnels, and cuttings ensured the road ran as straight as possible, because a straight road is a fast road, and speed meant military advantage.\n\nAs the empire expanded, this engineering template was replicated across three continents. The Via Egnatia crossed northern Greece. The Via Augusta ran the length of Spain. Military roads penetrated into Britain, along the Rhine, and across the Danube. By the second century AD, the network connected every major city in the empire to Rome. A merchant or soldier at the empire's edge could follow a paved, drained, marked highway all the way to the capital. No other pre-modern civilization built anything remotely comparable.",
-        "entityIds": ["rome", "brundisium"],
-        "year": -264,
-        "layers": ["showRoads", "showSettlements"],
-        "mapCenter": [41.2, 14.5],
-        "mapZoom": 6
+        "title": "The Queen of Roads",
+        "content": "By now the Appia went all the way to Brindisi, the harbor for Greece, more than 500 kilometers from Rome. Through the marshes south of the city it runs dead straight for hour after hour. Parts of it are still paved, with ruts worn by the carts.\n\nThe textbook picture of a Roman road with four neat layers comes from a passage about floors. Real roads were built from what was there: fitted blocks of lava near Rome, gravel on a firm bed almost everywhere else. The good ones had ditches on both sides, a hump in the middle so the rain ran off, and a stone at every mile.",
+        "entityIds": ["via-appia", "brundisium"],
+        "year": -190,
+        "layers": ["showRoads", "showCities"],
+        "mapCenter": [41.0, 15.3],
+        "mapZoom": 7,
+        "marks": [
+          {
+            "name": "Pontine Marshes",
+            "at": [41.45, 13.0],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "engineering-colosseum",
-        "title": "The Colosseum: Spectacle in Stone",
-        "content": "When the Flavian Amphitheatre — the Colosseum — opened in 80 AD, it was the largest amphitheatre ever built, and nothing would surpass it for nearly two thousand years. Rising four stories and 48 meters high, it could seat 50,000 spectators, who entered through 76 numbered arches and could be completely evacuated in about fifteen minutes through a brilliantly designed system of corridors and stairways. Modern stadium designers still study it.\n\nThe engineering was as spectacular as the spectacles it hosted. The Colosseum was built with an estimated 100,000 cubic meters of travertine limestone, held together by 300 tonnes of iron clamps (later scavenged, which is why the walls are pockmarked with holes). A massive retractable canvas awning — the velarium — shaded spectators from the sun, operated by a detachment of sailors from the imperial fleet. Beneath the arena floor, a labyrinth of tunnels, cages, and mechanical elevators (there were at least 36) could deliver wild animals and scenery directly into the arena, creating dramatic surprise entrances.\n\nThe Colosseum was both an engineering triumph and a political statement. Free games — gladiatorial combat, wild beast hunts, mock naval battles, public executions — kept the urban masses entertained and politically docile. It was also a model that spread across the empire. Over 230 amphitheatres have been identified in the Roman world, from Londinium to El Djem in Tunisia, each one a smaller echo of the great original in Rome.",
-        "entityIds": ["rome"],
+        "title": "The Colosseum",
+        "content": "Nero had an artificial lake here. The emperors after him drained it and gave the place to the public. In AD 80 it opened with a hundred days of games. It is still the largest amphitheater ever built: 48 meters high, with room for about fifty thousand and eighty arches at street level. All but four of them were numbered, and the number was on your ticket.\n\nThe cellars came a few years later: two floors of corridors and cages, with some two dozen lifts that brought animals and scenery up through the floor of the arena.",
+        "entityIds": ["colosseum", "vespasian", "titus", "nero"],
         "year": 80,
         "layers": [
           "showDataset:amphitheater",
-          "showDataset:theater",
+          "showDataset:temple",
           "showDataset:building",
-          "showSettlements"
+          "showDataset:forum",
+          "showDataset:bath",
+          "showDataset:theater"
         ],
-        "mapCenter": [41.89, 12.49],
-        "mapZoom": 8
+        "mapCenter": [41.8902, 12.4922],
+        "mapZoom": 15,
+        "marks": [
+          {
+            "name": "Colosseum",
+            "at": [41.8902, 12.4922]
+          }
+        ]
       },
       {
-        "id": "engineering-provincial",
-        "title": "Provincial Infrastructure: Building an Empire",
-        "content": "Rome's true engineering genius wasn't any single monument — it was the relentless, systematic construction of infrastructure across an entire empire. Every new province received the same treatment: roads were laid, aqueducts were built, cities were founded or rebuilt on a Roman grid plan, and public buildings rose in forums from Britannia to Arabia.\n\nThe results are visible on the map in an extraordinary density of construction. Aqueducts brought fresh water to cities across Spain, Gaul, North Africa, and Asia Minor. Bridges spanned every major river. Harbors were improved with concrete (another Roman innovation — their hydraulic cement set underwater, a trick not rediscovered until the 18th century). Public baths — those great social clubs of the Roman world — required enormous water supplies, sophisticated heating systems (the hypocaust, which circulated hot air under raised floors), and complex plumbing. Every Roman city of any size had at least one bathhouse, and major cities had dozens.\n\nThe amphitheatres scattered across the empire — from the stunning three-story facade of El Djem in Tunisia to the well-preserved arena at Nimes in France — represent just the most visible layer of a total infrastructure package that included forums, basilicas, temples, markets, warehouses, granaries, and apartment blocks (insulae). Rome didn't just conquer territories; it urbanized them, civilized them, and connected them to the imperial network. The ruins that still dot the Mediterranean landscape are the skeleton of a civilization that thought in systems.",
-        "entityIds": ["rome", "massilia", "hispalis", "carthage"],
-        "year": 125,
-        "layers": [
-          "showAqueducts",
-          "showRoads",
-          "showDataset:amphitheater",
-          "showDataset:theater",
-          "showDataset:building",
-          "showSettlements"
-        ],
-        "mapCenter": [40.0, 10.0],
-        "mapZoom": 4
+        "id": "engineering-water",
+        "title": "Nine Rivers for One City",
+        "content": "Around 97 a senator named Frontinus was put in charge of Rome's water, and he wrote down everything he found out. There were nine aqueducts by then; two more would follow. The Aqua Marcia was 91 kilometers long. Compare that, he wrote, with the idle pyramids, or the useless but famous works of the Greeks.\n\nAll of it moved by gravity, so the channel had to fall by only a meter or two in every kilometer, around hills and across valleys. The arches everybody knows are the exception; most of these lines ran in a covered channel under the ground. At the city end came fountains, baths, and a good many illegal pipes.",
+        "entityIds": ["aqua-claudia", "rome"],
+        "year": 100,
+        "layers": ["showAqueducts", "showRoads"],
+        "mapCenter": [41.95, 12.75],
+        "mapZoom": 10,
+        "marks": [
+          {
+            "name": "Springs of the Aqua Marcia",
+            "at": [42.02, 12.98]
+          }
+        ]
       },
       {
         "id": "engineering-peak",
-        "title": "Peak Engineering: The Pantheon and Beyond",
-        "content": "The Pantheon, rebuilt by Hadrian around 126 AD, represents the absolute pinnacle of Roman engineering. Its unreinforced concrete dome — 43.3 meters in diameter — remained the largest in the world for over 1,300 years, until Brunelleschi built the dome of Florence Cathedral in 1436. And Brunelleschi studied the Pantheon before he began. The oculus at the dome's apex, 8.7 meters wide, is the building's only source of light, casting a moving beam across the interior like a celestial spotlight. Nearly two thousand years later, it remains one of the most awe-inspiring interior spaces ever created.\n\nThe secret was concrete — opus caementicium — arguably Rome's most important invention. By mixing volcanic ash (pozzolana) with lime and water, the Romans created a building material of extraordinary versatility and durability. Roman concrete could be poured into molds, used underwater, and varied in density by changing the aggregate (the Pantheon's dome uses progressively lighter pumice toward the top, a sophisticated weight-reduction technique). Recent studies have shown that Roman marine concrete actually gets stronger over time as seawater reacts with the volcanic ash, producing mineral crystals that reinforce the structure. Modern engineers are still trying to replicate it.\n\nBy the second century AD, Roman engineering had created a built environment of unprecedented scale and sophistication: aqueducts spanning valleys, roads crossing continents, concrete domes defying gravity, and heated baths serving millions. It was a civilization that expressed its values in infrastructure — permanence, order, utility, and the unapologetic ambition to reshape the natural world to serve human needs. When it fell, Europe would not see its like again for over a thousand years.",
-        "entityIds": ["rome"],
+        "title": "Concrete",
+        "content": "The Pantheon's dome is 43 meters across. Nobody built a wider one for 1,300 years, and none of plain concrete without steel is wider even now. Its builders mixed heavy stone into the concrete at the bottom and light pumice at the top. The hole in the middle is almost nine meters wide and open. When it rains, it rains in.\n\nThe secret was volcanic ash from the Bay of Naples. Mixed with lime it sets hard even under water, and in harbor piers the sea has made it stronger ever since. The name on the front is Agrippa's, who had built an earlier temple on the spot. Hadrian, who finished this one, left his own name off.",
+        "entityIds": ["hadrian", "augustus"],
         "year": 126,
         "layers": [
-          "showAqueducts",
-          "showRoads",
+          "showDataset:temple",
+          "showDataset:building",
+          "showDataset:theater",
+          "showDataset:bath",
+          "showDataset:forum",
+          "showDataset:circus"
+        ],
+        "mapCenter": [41.8986, 12.4769],
+        "mapZoom": 15,
+        "marks": [
+          {
+            "name": "Pantheon",
+            "at": [41.8986, 12.4769]
+          }
+        ]
+      },
+      {
+        "id": "engineering-provincial",
+        "title": "The Same Town Everywhere",
+        "content": "Around 200 you could travel from Britain to Syria and keep arriving in the same town: a forum, a bath or two, a theater, an amphitheater at the edge, water coming in on arches. Rome did not order it. The rich families of each place paid, in competition with the next place, and had their names cut in stone over the door.\n\nAt El Djem in Tunisia, a town grown rich on olive oil, they began an arena for some thirty thousand people a few decades later. Then the money stopped, and so did the building. What stood went on working. The aqueduct over the Pont du Gard carried water to Nîmes for about five hundred years.",
+        "entityIds": ["carthage", "hispalis", "athens"],
+        "year": 200,
+        "layers": [
           "showDataset:amphitheater",
           "showDataset:theater",
-          "showDataset:building",
-          "showSettlements"
+          "showDataset:bath",
+          "showDataset:circus",
+          "showAqueducts",
+          "showRoads",
+          "showCities"
         ],
-        "mapCenter": [41.9, 12.5],
-        "mapZoom": 6
+        "mapCenter": [38.5, 11.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "El Djem",
+            "at": [35.296, 10.708]
+          },
+          {
+            "name": "Pont du Gard",
+            "at": [43.947, 4.535]
+          }
+        ]
       }
-    ],
-    "tags": ["engineering", "infrastructure", "aqueducts", "roads", "architecture"]
+    ]
   },
   {
     "id": "the-fall",
     "title": "The Fall",
-    "description": "The most powerful empire in the ancient world didn't collapse overnight — it bled out over two and a half centuries of civil war, invasion, plague, and slow institutional decay. Watch the frontiers buckle, the legions shatter, and the lights go out across the Western Roman Empire.",
+    "description": "From the murder of an emperor in 235 to the year 476, when nobody bothered to name a new one.",
+    "tags": ["decline", "late empire", "migrations"],
     "steps": [
       {
         "id": "fall-crisis",
-        "title": "The Crisis of the Third Century",
-        "content": "In 235 AD, Emperor Severus Alexander was murdered by his own troops, and the Roman Empire fell off a cliff. Over the next fifty years, more than twenty-six emperors claimed the throne — most of them soldiers who seized power by force and died by violence within months or years. The average reign during this period was about two years. The empire that had enjoyed the stable rule of the Five Good Emperors just decades earlier was now tearing itself apart.\n\nThe external threats were terrifying. The Sassanid Persian Empire hammered the eastern frontier, and in 260 AD achieved the unthinkable — Emperor Valerian was captured alive at the Battle of Edessa, the first Roman emperor ever taken prisoner by a foreign enemy. According to hostile sources, the Persian king Shapur I used Valerian as a human footstool before having him skinned and stuffed. On the Rhine and Danube, Germanic confederations — the Alamanni, Franks, and Goths — launched devastating raids deep into Roman territory, sacking cities that hadn't seen an enemy army in centuries.\n\nThe empire literally fractured. The Gallic Empire (260-274 AD) broke away in the west, encompassing Gaul, Britain, and Spain. The Palmyrene Empire under Queen Zenobia seized the eastern provinces. For over a decade, the \"Roman Empire\" was reduced to Italy, the Balkans, and parts of North Africa. The legions on the frontiers, starved of pay and reinforcements, began to dissolve. The crisis didn't just damage Rome — it revealed how fragile the whole structure had always been.",
-        "entityIds": ["rome"],
-        "year": 250,
-        "layers": [
-          "showTerritories",
-          "showBattles",
-          "showLegions",
-          "showLimes",
-          "showFortifications"
-        ],
-        "mapCenter": [42.0, 20.0],
-        "mapZoom": 4
+        "title": "Three Empires",
+        "content": "In 235 soldiers on the Rhine killed the emperor Severus Alexander. In the fifty years after him more than twenty men wore the purple, and nearly all of them died by the sword. In 260 the Persians took the emperor Valerian prisoner. He never came back.\n\nThis is the map eleven years later. Gaul and Britain have an emperor of their own. Syria and Egypt obey Zenobia, the queen of Palmyra in the desert. Both had begun as self-defense, because no help came from Rome. By 274 Aurelian had put it all together again. He also gave Rome a wall. It had not needed a new one for six hundred years.",
+        "entityIds": ["rome", "antioch"],
+        "year": 271,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [41.0, 17.0],
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Edessa",
+            "at": [37.149, 38.787],
+            "side": "top"
+          },
+          {
+            "name": "Palmyra",
+            "at": [34.554, 38.261],
+            "side": "bottom"
+          }
+        ]
       },
       {
         "id": "fall-diocletian",
-        "title": "Diocletian's Reforms: Buying Time",
-        "content": "Diocletian, a Dalmatian soldier who seized the throne in 284 AD, pulled the empire back from the brink through sheer force of organizational will. His solution to the crisis was radical restructuring. He divided the empire into two halves — East and West — each ruled by an Augustus with a junior Caesar as deputy and designated successor. This Tetrarchy (\"rule of four\") was designed to ensure smooth succession and distribute the impossible burden of defending thousands of miles of frontier.\n\nDiocletian doubled the size of the army, reorganized the provinces into smaller, more manageable units, reformed the tax system, and attempted to control inflation with his famous Edict on Maximum Prices (which failed spectacularly). He fortified the frontiers with a new generation of smaller, more heavily defended forts — replacing the earlier legionary fortresses designed for offensive operations with compact strongpoints built purely for defense. The shift in military architecture tells the story: Rome was no longer conquering. It was surviving.\n\nThe Tetrarchy worked — for a while. Diocletian even managed to retire peacefully in 305 AD, the only Roman emperor to voluntarily step down (he spent his retirement growing cabbages in his palace at Split, on the Croatian coast). But the system depended on all four rulers cooperating, and within a year of Diocletian's retirement, civil war erupted again. The old disease of military usurpation proved immune to constitutional reform.",
-        "entityIds": ["rome"],
-        "year": 290,
-        "layers": ["showTerritories", "showLegions", "showLimes", "showFortifications"],
-        "mapCenter": [42.0, 18.0],
-        "mapZoom": 4
+        "title": "Four Emperors",
+        "content": "Diocletian, a soldier from Dalmatia, became emperor in 284 and saw that the job was too big for one man. From 293 there were four, two senior and two junior, and they lived near the borders, in cities like Trier, Milan, Sirmium and Nicomedia. Rome got a visit now and then.\n\nHe doubled the number of provinces, enlarged the army and fixed the price of everything from eggs to lawyers, which did not work. In 305 he did what no emperor had done and retired, to a palace by the sea that is now the old town of Split. Asked to come back, he said they should see the cabbages he had planted. Without him, four emperors meant four armies, and war.",
+        "entityIds": ["diocletian", "mediolanum"],
+        "year": 300,
+        "layers": ["showEmpires", "showProvinces", "showLegions", "showLimes"],
+        "mapCenter": [42.0, 17.0],
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Trier",
+            "at": [49.752, 6.642]
+          },
+          {
+            "name": "Milan",
+            "at": [45.464, 9.19]
+          },
+          {
+            "name": "Sirmium",
+            "at": [44.967, 19.61]
+          },
+          {
+            "name": "Nicomedia",
+            "at": [40.765, 29.92]
+          },
+          {
+            "name": "Split",
+            "at": [43.507, 16.442],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "fall-constantine",
-        "title": "Constantine's New Rome",
-        "content": "Constantine emerged victorious from the civil wars that followed Diocletian's retirement, and by 324 AD he ruled as sole emperor — the last man to govern the entire Roman world from a position of genuine strength. His most consequential decision, beyond embracing Christianity, was founding a new capital: Constantinople, built on the site of the ancient Greek city of Byzantium on the Bosporus strait.\n\nThe location was strategically brilliant. Constantinople sat at the crossroads of Europe and Asia, commanding the straits that connected the Mediterranean to the Black Sea. It was almost impossible to besiege — protected by water on three sides and by massive walls on the fourth. While Rome was geographically awkward for defending the Danube and eastern frontiers, Constantinople was perfectly positioned. The city was inaugurated in 330 AD with ceremonies deliberately designed to rival Rome's own founding legends.\n\nConstantine's new capital was an implicit admission that the empire's center of gravity had shifted east. The richer, more urbanized, more defensible eastern provinces were increasingly where the real power lay. The West — with its longer frontiers, lower population density, and more dangerous barbarian neighbors — was becoming the empire's liability. By building Constantinople, Constantine inadvertently accelerated the process that would eventually split the empire in two and leave the western half to die.",
-        "entityIds": ["rome", "constantinople"],
+        "title": "The New Rome",
+        "content": "Constantine won that war, and by 324 he was the only one left. He picked the old Greek town of Byzantium for a capital of his own: water on three sides, a harbor that ships could enter in almost any wind, and halfway between the two borders that mattered most, the Danube and the Euphrates. In 330 it was inaugurated as Constantinople.\n\nNobody meant to give up the West. But the money, the people and now the court were in the East. The land walls that were built there eighty years later held for a thousand years.",
+        "entityIds": ["constantine", "constantinople"],
         "year": 330,
-        "layers": ["showTerritories", "showBattles", "showLegions", "showFortifications"],
-        "mapCenter": [41.0, 28.9],
+        "layers": ["showEmpires", "showCities", "showRoads"],
+        "mapCenter": [40.8, 28.5],
         "mapZoom": 6
       },
       {
         "id": "fall-division",
-        "title": "The Division: Two Empires, Two Fates",
-        "content": "In 395 AD, Emperor Theodosius I died, and the empire was divided between his two sons: Arcadius in the East and Honorius in the West. It had been split before and reunited, but this time the division was permanent. The two halves would never again be governed by a single ruler. And their fates would be starkly, tragically different.\n\nThe Eastern Empire had the wealth of Egypt, Syria, and Asia Minor — the most productive provinces in the Roman world. It had Constantinople's impregnable walls. It had a shorter frontier along the Euphrates, mostly facing a single organized enemy (Persia) that could be negotiated with. The Western Empire had none of these advantages. Its frontier along the Rhine and Danube was enormous, facing dozens of restless tribal groups. Its provinces, devastated by third-century raids and never fully recovered, generated less tax revenue. Its capital bounced between Milan, Trier, and eventually Ravenna — a city chosen for its marshland defenses, a telling sign of desperation.\n\nThe military situation in the West became increasingly dire. The field armies shrank as recruiting grew difficult and expensive. Rome increasingly relied on foederati — barbarian groups allowed to settle inside the empire in exchange for military service. The legions that had conquered the Mediterranean were being replaced by Germanic warriors fighting under their own chiefs. The Roman army was becoming barbarian in everything but name.",
-        "entityIds": ["rome", "constantinople", "ravenna", "mediolanum"],
+        "title": "The Line down the Middle",
+        "content": "When Theodosius died in January 395 his sons got half each: Arcadius, seventeen, the East, and Honorius, ten, the West. It had been done before. This time it stayed that way.\n\nCompare the two halves. The East had Egypt and Syria, and one dangerous neighbor with whom you could sign a treaty. The West had the whole Rhine and most of the Danube. And the Goths were inside already. The Huns had driven them across the Danube in 376; two years later, at Adrianople, they killed an emperor. Since 382 they had been living in the empire under leaders of their own.",
+        "entityIds": ["theodosius", "mediolanum", "ravenna"],
         "year": 395,
-        "layers": [
-          "showTerritories",
-          "showBattles",
-          "showLegions",
-          "showLimes",
-          "showFortifications"
-        ],
+        "layers": ["showEmpires", "showCities", "showBattles", "showLimes"],
         "mapCenter": [42.0, 18.0],
-        "mapZoom": 4
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Adrianople",
+            "at": [41.677, 26.556],
+            "side": "left"
+          }
+        ]
+      },
+      {
+        "id": "fall-goths",
+        "title": "The City Is Taken",
+        "content": "On the last day of 406 Vandals, Alans and Suebi crossed the Rhine. By 409 they were in Spain. Britain was left to itself. In August 410 the Goths under Alaric took Rome. They had been promised land and pay for years and had got neither. They plundered for three days, the first time in eight hundred years that an enemy was in the city. \"The city that took the whole world is taken,\" wrote Jerome in Bethlehem.\n\nIn 418 the Goths got their land, around Toulouse. On paper it was still Roman.",
+        "entityIds": ["ravenna", "rome"],
+        "year": 418,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [44.0, 5.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Toulouse",
+            "at": [43.604, 1.444],
+            "side": "left"
+          },
+          {
+            "name": "Rhine crossing",
+            "at": [50.0, 8.27]
+          }
+        ]
+      },
+      {
+        "id": "fall-africa",
+        "title": "Without Africa",
+        "content": "In 439 the Vandals under Geiseric took Carthage. This was the blow the West did not recover from. Africa had fed Rome and paid for the army, and now Geiseric had its harbors and a fleet. In 455 his ships came up the Tiber, and his men took two weeks to empty the city.\n\nIn 468 East and West together sent a huge fleet to win Africa back, a thousand ships and more, says one account. The Vandals drifted burning boats into it off Cape Bon. The East needed a generation to pay for it. The West did not have a generation.",
+        "entityIds": ["carthage", "rome"],
+        "year": 455,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [40.0, 11.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Cape Bon",
+            "at": [37.08, 11.04]
+          }
+        ]
       },
       {
         "id": "fall-collapse",
-        "title": "The Final Collapse",
-        "content": "On the freezing night of December 31, 406 AD, a massive coalition of Vandals, Alans, and Suebi crossed the frozen Rhine into Gaul — and the Western Empire's northern frontier effectively ceased to exist. The barbarian groups carved out kingdoms within Roman territory: Visigoths in Spain and southern Gaul, Vandals in North Africa, Burgundians along the Rhone, Franks in northern Gaul. Britain, cut off and abandoned, told to \"look to your own defenses,\" faded from the Roman world entirely.\n\nThe symbolic death blows came in rapid succession. In 410 AD, Alaric's Visigoths sacked Rome — the first time the city had fallen to a foreign enemy in 800 years. Saint Jerome, writing from Bethlehem, wept: \"The city which had taken the whole world was itself taken.\" In 455, the Vandals sacked Rome again, more thoroughly. The last Western emperors were puppets of barbarian generals, ruling from Ravenna over a domain that had shrunk to little more than Italy itself.\n\nOn September 4, 476 AD, the Germanic chieftain Odoacer deposed the last Western Roman Emperor, a teenager ironically named Romulus Augustulus — a diminutive form of both Rome's legendary founder and its first emperor. Odoacer sent the imperial regalia to Constantinople with a message: the West no longer needed an emperor. The Eastern Emperor Zeno shrugged and accepted the fait accompli. The Western Roman Empire, which had endured for five centuries and reshaped the entire Western world, was over. But its language, its law, its religion, its roads, and its idea of civilization would haunt and inspire Europe for the next fifteen hundred years — and counting.",
-        "entityIds": ["rome", "constantinople", "ravenna"],
-        "year": 476,
-        "layers": [
-          "showTerritories",
-          "showBattles",
-          "showLegions",
-          "showLimes",
-          "showFortifications"
-        ],
-        "mapCenter": [43.0, 14.0],
-        "mapZoom": 5
+        "title": "476",
+        "content": "In the end the Western Empire was Italy and a few pieces beyond the Alps, and its generals put emperors in and out. On 4 September 476 one of them, Odoacer, removed a boy who had the founder's name, Romulus, and the nickname Augustulus, little Augustus. He gave him a pension and a villa near Naples and sent the imperial robes to Constantinople. One emperor was enough.\n\nIt is not clear that anyone noticed something had ended. Taxes were collected, the senate met, the games went on. The date got its weight later. And in the East there was still an emperor.",
+        "entityIds": ["fall-of-western-rome", "romulus-augustulus", "constantinople"],
+        "year": 477,
+        "layers": ["showEmpires", "showCities"],
+        "mapCenter": [43.0, 13.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Romulus's villa",
+            "at": [40.83, 14.25]
+          }
+        ]
       }
-    ],
-    "tags": ["decline", "military", "politics", "barbarians", "late-empire"]
+    ]
   },
   {
     "id": "byzantium-the-long-twilight",
     "title": "The Empire That Refused to Die",
-    "description": "Rome did not fall in 476 — it moved east. A thousand more years of Roman history: Justinian's gamble, the Arab storm, the Macedonian zenith, and the last emperor on the walls of Constantinople.",
-    "tags": ["byzantium", "late-antiquity", "medieval"],
+    "description": "Rome did not fall in 476. It had moved east, and it went on for another 977 years.",
+    "tags": ["byzantium", "medieval"],
     "steps": [
       {
         "id": "step-east-endures",
-        "title": "The West Falls, the East Endures",
-        "content": "In 476, a barbarian general deposed the last emperor in Italy — a boy, almost mockingly named Romulus. But in Constantinople nothing ended. The emperor Zeno still ruled the richer, more urban half of the Roman world, from the greatest fortified city on earth. The people we call 'Byzantines' never used the word: to the very last day, they called themselves Romaioi — Romans. Their empire would outlive the West by almost exactly one thousand years.",
-        "year": 485,
-        "layers": ["showTerritories", "showSettlements", "showEmperors"],
-        "mapCenter": [41.0, 28.9],
+        "title": "Still Here",
+        "content": "In Constantinople nobody lost an empire in 476. The emperor Zeno ruled the Balkans, Asia Minor, Syria and Egypt from the best fortified city on earth. Its people called themselves Romans, and went on doing so to the end. \"Byzantine\" is a word that scholars made popular after the empire was gone.\n\nMost of them spoke Greek. Their laws were in Latin, their emperor was the heir of Augustus, and nobody saw a contradiction in it.",
+        "entityIds": ["constantinople"],
+        "year": 480,
+        "layers": ["showEmpires", "showCities", "showEmperors"],
+        "mapCenter": [39.0, 27.5],
         "mapZoom": 5
       },
       {
         "id": "step-justinian",
-        "title": "Justinian's Gamble",
-        "content": "One emperor refused to accept a half-empire. From 533, Justinian hurled his general Belisarius west: Africa fell in a single campaign, then Sicily, then Rome itself. At home he rebuilt the Hagia Sophia — its dome unmatched for nine centuries — and distilled a thousand years of Roman law into the Code that still underpins European law today. The map below shows his prize: the Mediterranean, very nearly Roman once more. It was the last time. Plague and Persia would spend the next century clawing it back.",
-        "year": 600,
-        "layers": ["showTerritories", "showSettlements", "showRoads", "showEmperors"],
-        "mapCenter": [38.5, 18.0],
+        "title": "Justinian",
+        "content": "In 533 the emperor Justinian sent his general Belisarius to Africa with about fifteen thousand men, and the Vandal kingdom was gone within a year. Italy took almost twenty. Rome changed hands again and again, and when it was over most of its people were gone. A strip of Spain came too. On the map the sea is nearly Roman again.\n\nAt home he had the laws collected that much of Europe still builds on, and Hagia Sophia put up in under six years. But in 541 the plague arrived, and it kept coming back for two centuries. Three years after his death the Lombards were in Italy.",
+        "entityIds": ["corpus-juris-civilis", "ravenna", "constantinople"],
+        "year": 555,
+        "layers": ["showEmpires", "showCities", "showBattles", "showEmperors"],
+        "mapCenter": [38.5, 17.0],
         "mapZoom": 5
+      },
+      {
+        "id": "step-arab-conquest",
+        "title": "Lost in Ten Years",
+        "content": "From 602 Rome and Persia fought for twenty-six years and ruined each other. The Persians held Syria, Jerusalem and Egypt, and in 626 they camped across the water from Constantinople. The emperor Heraclius won all of it back.\n\nHe had it for less than ten years. In 636 an Arab army destroyed his at the river Yarmuk, and by 642 Syria and Egypt were gone for good, with the grain, the taxes and three of the five patriarchs of the church. Persia was gone altogether.",
+        "entityIds": ["alexandria", "antioch", "jerusalem"],
+        "year": 650,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [35.5, 33.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Yarmuk",
+            "at": [32.72, 35.98]
+          }
+        ]
       },
       {
         "id": "step-arab-storm",
-        "title": "The Storm",
-        "content": "In a single generation after 636, the Arab conquests tore away Syria, Egypt and Africa — the empire's breadbasket and its holiest cities. Twice the Caliphate came for the capital itself, in 674 and again in 717, with the largest fleets the Mediterranean had ever seen. Twice the Theodosian Walls held, and a terrifying new weapon — Greek fire, burning on the surface of the sea — did the rest. Historians still argue that these walls, in these years, decided the future of Europe.",
+        "title": "The Siege",
+        "content": "In the summer of 717 an Arab army and a fleet of 1,800 ships, if the chroniclers can count, closed Constantinople off by land and sea. The walls held. A burning liquid pumped from bronze tubes, whose recipe is lost, set fire to the ships. The winter was so hard, they say, that snow lay for a hundred days and the besiegers ate their camels. In August 718 they left.\n\nWhat remained is on the map: Asia Minor, the coasts of Greece and Thrace, Sicily and pieces of Italy. It was poorer, smaller and much harder to kill.",
+        "entityIds": ["constantinople"],
         "year": 718,
-        "layers": ["showTerritories", "showBattles", "showEmperors"],
-        "mapCenter": [41.0, 28.9],
-        "mapZoom": 6
-      },
-      {
-        "id": "step-macedonian-zenith",
-        "title": "The Macedonian Zenith",
-        "content": "The empire learned to survive — then, slowly, to win. Under the Macedonian dynasty it clawed back Crete, Cyprus, northern Syria and the Balkans. Basil II, called the Bulgar-Slayer, spent forty years on campaign and never lost a war; at his death in 1025 the empire ran from the Danube to the Euphrates, and Constantinople — half a million people, the Hagia Sophia, the silk workshops, the Golden Horn crowded with shipping — was the largest and richest Christian city on earth, and knew it.",
-        "year": 1025,
-        "layers": ["showTerritories", "showSettlements", "showTradeNetwork", "showEmperors"],
-        "mapCenter": [41.5, 26.0],
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [40.0, 29.0],
         "mapZoom": 5
       },
       {
+        "id": "step-macedonian-zenith",
+        "title": "Basil",
+        "content": "Three centuries later it was the great power of the eastern Mediterranean again. Crete had come back in 961, Cyprus in 965, Antioch in 969. Basil II, who spent most of his fifty years on the throne with the army, finished off the Bulgarian state in 1018. Legend has him blind fourteen thousand prisoners and leave every hundredth man one eye, to lead the others home.\n\nHe had a guard of Vikings, no wife and a full treasury. When he died in 1025 the empire reached from southern Italy to Armenia. It would never be that large again.",
+        "entityIds": ["constantinople", "antioch"],
+        "year": 1025,
+        "layers": ["showEmpires", "showCities", "showEmperors"],
+        "mapCenter": [40.5, 28.5],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Kleidion",
+            "at": [41.36, 22.98],
+            "side": "left"
+          }
+        ]
+      },
+      {
+        "id": "step-manzikert",
+        "title": "Asia Minor",
+        "content": "In August 1071 the emperor Romanos IV lost a battle at Manzikert, far in the east, and was captured by the Seljuk sultan. The sultan treated him well and let him go. The battle cost less than what followed: ten years of civil war, in which each side hired Turks and opened one town after another to them. By 1081 nearly all of Asia Minor was lost, and that was where the soldiers had come from.\n\nThe next emperor, Alexios, asked the pope for some mercenaries. What he got was the First Crusade.",
+        "entityIds": ["constantinople"],
+        "year": 1085,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [39.0, 32.5],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Manzikert",
+            "at": [39.15, 42.54]
+          }
+        ]
+      },
+      {
         "id": "step-the-wounds",
-        "title": "Two Wounds",
-        "content": "Two catastrophes broke the recovery. At Manzikert in 1071, a captured emperor and a shattered army handed the Anatolian heartland — the empire's source of soldiers and grain — to the Seljuk Turks. Then in 1204 came the unthinkable: the Fourth Crusade, diverted from Jerusalem by debt and intrigue, stormed and sacked Constantinople itself. Fellow Christians stripped the city of nine centuries of treasure. The empire shattered into exile states, and the wound never truly closed.",
-        "year": 1204,
-        "layers": ["showTerritories", "showBattles", "showEmperors"],
-        "mapCenter": [40.0, 30.5],
-        "mapZoom": 5.5
+        "title": "The Crusaders",
+        "content": "The Fourth Crusade was meant for Egypt. It owed Venice money for the ships, and an exiled Byzantine prince promised to pay the bill if they put him on the throne. They did, and he could not pay. In April 1204 the crusaders broke in over the harbor walls and plundered the city for three days. The four bronze horses of St Mark's in Venice come from its racetrack.\n\nThe winners divided the empire. Greek states held on at the edges, in Epirus, in Trebizond and, just across the water, in Nicaea. For fifty-seven years Nicaea was the empire.",
+        "entityIds": ["constantinople"],
+        "year": 1210,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [39.8, 26.5],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Nicaea",
+            "at": [40.429, 29.715]
+          },
+          {
+            "name": "Arta (Epirus)",
+            "at": [39.16, 20.99],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "step-restoration",
-        "title": "The Last Restoration",
-        "content": "In 1261 a small Byzantine force slipped into Constantinople through an unguarded gate while the Latin garrison was away — and the empire, astonishingly, was reborn. But the restored state was a shadow: a city too large for its shrunken lands, ringed by rising powers. Across the narrow water in Bithynia, a small Turkish emirate led by one Osman began taking Byzantine towns one by one. Within a century, the Ottomans would surround the city on every side.",
-        "year": 1300,
-        "layers": ["showTerritories", "showSettlements", "showEmperors"],
-        "mapCenter": [40.3, 27.5],
-        "mapZoom": 6
+        "title": "Home Again",
+        "content": "In July 1261 a small force from Nicaea came past Constantinople and heard that the garrison was away. They got in at night, and in the morning the empire had its capital back. The Latin emperor fled on a ship.\n\nThey found a city half empty, with fields between the churches and the lead sold from the roofs. The state around it had little money, few ships and rivals on every side. A few decades later, across the water in Bithynia, a chief named Osman began to take one small town after another.",
+        "entityIds": ["constantinople"],
+        "year": 1265,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [39.8, 26.5],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Nicaea",
+            "at": [40.429, 29.715]
+          },
+          {
+            "name": "Osman",
+            "at": [40.02, 30.18],
+            "side": "bottom"
+          }
+        ]
       },
       {
         "id": "step-1453",
-        "title": "The Last Emperor",
-        "content": "By 1453 the empire was the city, and little more. Mehmed II brought 80,000 men and the largest cannon ever cast against walls that had held for a thousand years. For 53 days they held again. Before the final assault, Constantine XI Palaiologos — 88th emperor in a line stretching back to Augustus — refused terms, took off his imperial regalia, and died fighting on the walls among his soldiers. The Roman story that began with Romulus ended with a Constantine: 2,206 years, and no state in history has yet lived longer.",
-        "year": 1453,
-        "layers": ["showTerritories", "showBattles", "showEmperors"],
-        "mapCenter": [41.01, 28.97],
-        "mapZoom": 7
+        "title": "Tuesday, 29 May",
+        "content": "By 1453 the Roman Empire was one city, a strip of coast and a part of southern Greece. Mehmed II, twenty-one years old, came with perhaps eighty thousand men and a gun that threw stones of half a tonne. Inside were some seven thousand to hold the walls. A chain closed the harbor, so he had his ships dragged over the hill.\n\nThe walls held for fifty-three days. In the early morning of 29 May they gave way. Constantine XI, the last emperor, was seen fighting near the breach, and his body was never identified for certain. By the Romans' own count it was the year 2206 since the founding of the city.",
+        "entityIds": ["constantinople"],
+        "year": 1452,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [40.0, 26.5],
+        "mapZoom": 6,
+        "marks": [
+          {
+            "name": "Mistra",
+            "at": [37.07, 22.37],
+            "side": "left"
+          }
+        ]
       }
     ]
   },
   {
     "id": "rome-among-the-powers",
     "title": "Rome Among the Powers",
-    "description": "Rome never ruled alone. Carthage, Parthia, Persia, the Huns, the Caliphate, the Ottomans — seven rivals across twenty-two centuries, on a map of every empire on earth.",
-    "tags": ["world", "rivals", "geopolitics"],
+    "description": "Carthage, Parthia, Persia, the Huns, the Caliphate, the Ottomans: Rome and its rivals, on a map of all the states of their time.",
+    "tags": ["world", "rivals"],
     "steps": [
       {
         "id": "step-carthage",
-        "title": "The Rival Across the Sea",
-        "content": "Before Rome ruled anything beyond Italy, the western Mediterranean already had a master. Carthage — Phoenician, mercantile, mistress of a maritime empire from Iberia to Sicily — was older, richer, and at sea unbeatable. In 264 BC the two collided over Sicily, and for the next century the world's first true superpower duel ran through three wars, Hannibal's elephants in the Alps, and Cannae's sixty thousand dead in an afternoon — until Rome erased its rival utterly in 146 BC.",
-        "year": -250,
-        "layers": ["showEmpires", "showTerritories", "showBattles"],
-        "mapCenter": [37.0, 8.0],
+        "title": "Carthage",
+        "content": "In 264 BC Carthage was the richer of the two. It held the coast of Africa, Sardinia, the west of Sicily and the best fleet in these waters. It had treaties with Rome that went back, says Polybius, to the first year of the Republic.\n\nThen both sent troops to Messina, into a quarrel between a gang of mercenaries and the king of Syracuse. The war that came out of it lasted twenty-three years, the next one seventeen, and the third only three, because by then it was a siege. At the end Carthage was rubble. Nearly everything we know about it was written by the other side.",
+        "entityIds": ["carthage", "first-punic-war", "hannibal", "syracuse"],
+        "year": -264,
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [38.5, 9.5],
         "mapZoom": 5
       },
       {
         "id": "step-parthia",
-        "title": "The Empire Rome Could Not Beat",
-        "content": "In the east, Rome met its permanent frontier. Parthia — heir to Persia, master of the horse-archer — annihilated Crassus and his seven legions at Carrhae in 53 BC; the Parthian shot entered the language as the blow delivered in retreat. For three centuries the Euphrates marked not the edge of the world but the line between two worlds, each calling itself the center of civilization.",
+        "title": "Parthia",
+        "content": "The Parthians were horsemen from east of the Caspian Sea who had taken Iran and Mesopotamia from the heirs of Alexander. Crassus, the richest man in Rome, wanted a victory of his own. In 53 BC he led seven legions into the plain of Carrhae, against archers who could shoot backward from a galloping horse. Twenty thousand Romans were killed, says Plutarch, and ten thousand captured. Crassus and his son were among the dead.\n\nAugustus got the lost standards back by treaty. The Euphrates stayed the border, more or less, for the next two and a half centuries.",
+        "entityIds": ["pompey", "julius-caesar", "antioch"],
         "year": -53,
-        "layers": ["showEmpires", "showTerritories", "showBattles"],
-        "mapCenter": [35.5, 40.0],
-        "mapZoom": 5
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [36.0, 42.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Carrhae",
+            "at": [36.867, 39.033]
+          }
+        ]
       },
       {
         "id": "step-trajan-world",
-        "title": "The Widest World",
-        "content": "At Rome's maximum under Trajan, the whole known world was a chain of empires: Rome from Britain to Mesopotamia, Parthia beyond it, the Kushans astride the Silk Road, Han China gathering silk at the far end. A thread of trade ran unbroken from the Forum to Luoyang — Chinese annals even record a 'Roman embassy' arriving by sea in 166 AD. Zoom out: this is the planet Rome actually lived on.",
+        "title": "The World at Once",
+        "content": "Four empires lie side by side from the Atlantic to the Pacific: Rome, Parthia, the Kushans and Han China. Goods made the whole trip, silk in one direction, glass and coral in the other. People, as far as we know, did not.\n\nOne came close. In 97 a Chinese envoy, Gan Ying, reached the sea in the west, probably at the Persian Gulf. Sailors told him the crossing could take two years, and that people died of homesickness on the way. He turned back. In 166 the Chinese court noted visitors from a king \"Andun\" of the far west. That was probably Marcus Aurelius Antoninus, and probably they were merchants.",
+        "entityIds": ["trajan", "silk", "marcus-aurelius"],
         "year": 117,
-        "layers": ["showEmpires", "showTerritories", "showCities"],
-        "mapCenter": [38.0, 45.0],
-        "mapZoom": 4
+        "layers": ["showEmpires", "showCities"],
+        "mapCenter": [35.0, 62.0],
+        "mapZoom": 3,
+        "marks": [
+          {
+            "name": "Gan Ying turns back",
+            "at": [30.89, 47.58],
+            "side": "left"
+          },
+          {
+            "name": "Luoyang",
+            "at": [34.62, 112.45]
+          }
+        ]
       },
       {
         "id": "step-shapur",
-        "title": "The King Who Captured an Emperor",
-        "content": "In 224 the Sasanians replaced Parthia and made Persia aggressive again. In 260, at Edessa, Shapur I did what no enemy had ever done: he captured a living Roman emperor. Valerian died in captivity — Persian tradition says he served as the king's mounting-block — and the rock reliefs at Naqsh-e Rostam still show the emperor kneeling. Rome's eastern rival was no longer a frontier problem; it was a peer that could humiliate the empire itself.",
+        "title": "Persia",
+        "content": "In 224 a new Persian dynasty, the Sasanians, overthrew the Parthians. King Shapur took Antioch, and in 260, near Edessa, he captured the emperor Valerian alive with his whole staff. He had it cut into the cliff at Naqsh-e Rostam: the king on his horse, holding a Roman emperor by the wrist.\n\nA Christian writer who thought Valerian deserved it says the king used him as a step to mount his horse. Shapur's own inscription says only that the prisoners were settled in Persia. A dam in the south of Iran is still called Caesar's Dam.",
+        "entityIds": ["antioch"],
         "year": 260,
-        "layers": ["showEmpires", "showTerritories", "showEmperors"],
-        "mapCenter": [34.0, 47.0],
-        "mapZoom": 5
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [35.5, 42.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Edessa",
+            "at": [37.149, 38.787]
+          },
+          {
+            "name": "Naqsh-e Rostam",
+            "at": [29.988, 52.875]
+          },
+          {
+            "name": "Caesar's Dam",
+            "at": [32.05, 48.85],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "step-attila",
-        "title": "The Scourge of God",
-        "content": "In the 440s a new kind of power rose — not a state but a storm. Attila's Huns extorted tons of gold from Constantinople, shattered the Balkan cities, and in 451 pushed into Gaul, where Rome and its Gothic enemies fought side by side to stop him at the Catalaunian Plains. The steppe had arrived in European history, and every empire on this map — Roman, Persian, Chinese — now shared a nightmare in common.",
+        "title": "The Huns",
+        "content": "The Huns left no writing and hardly a building. They had horses, bows and a talent for living off their neighbors. From the plains of Hungary Attila made the East pay 2,100 pounds of gold a year. When a new emperor stopped the payments, he turned west. In 451, in Champagne, a Roman general stopped him, with an army that was largely Goths and Franks.\n\nTwo years later Attila died on his wedding night. His sons fought over the inheritance, the subject peoples rose, and within a year or two the empire you see here was gone.",
+        "entityIds": ["constantinople", "ravenna"],
         "year": 450,
-        "layers": ["showEmpires", "showTerritories", "showBattles"],
+        "layers": ["showEmpires", "showCities", "showBattles"],
         "mapCenter": [47.0, 20.0],
-        "mapZoom": 4
+        "mapZoom": 4,
+        "marks": [
+          {
+            "name": "Catalaunian Fields",
+            "at": [48.95, 4.35],
+            "side": "left"
+          }
+        ]
       },
       {
         "id": "step-justinian-khosrow",
-        "title": "Two Suns",
-        "content": "Diplomatic letters between Justinian's Byzantium and Khosrow's Persia addressed each other as 'the two eyes of the world.' For a thousand years Rome and Persia had watched each other across the Euphrates; under Justinian and Khosrow I the rivalry became almost courtly — wars punctuated by an 'Eternal Peace' that lasted eight years. The final war (602–628) left both empires so exhausted that neither noticed what was gathering in Arabia.",
+        "title": "Two Eyes",
+        "content": "By now Rome and Persia had been fighting for so long that they had rules for it: embassies when a new ruler came in, customs towns on the border, treaties with numbered clauses. The \"Eternal Peace\" of 532 lasted eight years. A later king, Khosrow II, wrote to the emperor Maurice that God had given the world two eyes, the Roman empire and the Persian.\n\nThe same Khosrow began the last war in 602, to avenge Maurice, as he said. It went on for twenty-six years. When it ended the border was back where it had been, both treasuries were empty, and nobody paid much attention to news from Arabia.",
+        "entityIds": ["constantinople", "antioch"],
         "year": 555,
-        "layers": ["showEmpires", "showTerritories", "showCities"],
-        "mapCenter": [36.0, 38.0],
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [36.0, 40.0],
         "mapZoom": 5
       },
       {
         "id": "step-caliphate",
-        "title": "The New Superpower",
-        "content": "Within thirty years of Muhammad's death, the Caliphate had swallowed Persia whole and torn Syria, Egypt and Africa from Byzantium — the fastest imperial expansion in history. Zoom out at 717: the Umayyad realm runs from the Atlantic to the Indus, dwarfing the Byzantine remnant that somehow, behind Constantinople's walls and Greek fire, refused to join Persia in extinction. Rome's old rival was gone; its conqueror was now the neighbor.",
+        "title": "The Caliphate",
+        "content": "Muhammad died in 632. Twenty years later Persia had ceased to exist and Rome had lost Syria and Egypt. By 717 the caliphs in Damascus ruled from Spain to the Indus, about twice as much land as Rome ever had.\n\nThey kept the tax offices running, for decades still in Greek and Persian and with many of the same clerks, and at first even the coins had crosses on them. The one thing they could not take was Constantinople. The great attempt began that same summer.",
+        "entityIds": ["jerusalem", "alexandria", "constantinople"],
         "year": 717,
-        "layers": ["showEmpires", "showTerritories", "showCities"],
-        "mapCenter": [33.0, 30.0],
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [33.0, 34.0],
         "mapZoom": 4
       },
       {
         "id": "step-ottoman",
-        "title": "The Last Rival",
-        "content": "The wheel turned one final time. The Seljuks took Anatolia after Manzikert; from their wreckage rose Osman's emirate, and by 1450 the Ottoman Empire surrounded the last Roman city on every side. When Mehmed II's cannon opened fire in April 1453, the struggle that had begun with Carthage twenty-two centuries earlier ended the only way it ever could: with the last of Rome's rivals inheriting Rome's own capital — and calling himself Kayser-i Rûm, Caesar of Rome.",
+        "title": "The Ottomans",
+        "content": "The large state on both sides of the straits is the Ottoman Empire. The specks inside it are the Roman one. The Ottomans had started out around 1300 as the neighbors of a few Byzantine towns. In 1354 they crossed to Europe, into a fortress whose walls an earthquake had just thrown down, and then they closed around the capital from both sides.\n\nWhen Mehmed II took it in 1453 he added one more title to his list: Kayser-i Rum, Caesar of Rome. He did not think he had ended the Roman Empire. He thought he had won it.",
+        "entityIds": ["constantinople"],
         "year": 1450,
-        "layers": ["showEmpires", "showTerritories", "showCities"],
-        "mapCenter": [40.5, 29.0],
-        "mapZoom": 5
+        "layers": ["showEmpires", "showCities", "showBattles"],
+        "mapCenter": [40.0, 28.0],
+        "mapZoom": 5,
+        "marks": [
+          {
+            "name": "Gallipoli",
+            "at": [40.41, 26.67],
+            "side": "left"
+          }
+        ]
       }
     ]
   }

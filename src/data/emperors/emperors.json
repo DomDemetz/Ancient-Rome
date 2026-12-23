@@ -765,7 +765,8 @@
     "riseType": "seized",
     "causeOfDeath": "natural",
     "description": "Transformed the empire through the Tetrarchy, dividing rule among four co-emperors. The only emperor to voluntarily abdicate, he retired to his palace at Split and famously refused to return to power, saying he preferred to grow cabbages.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "maximian",
@@ -781,7 +782,8 @@
     "riseType": "appointment",
     "causeOfDeath": "suicide",
     "description": "Diocletian's co-Augustus in the west, a blunt soldier who handled military matters while Diocletian managed administrative reform. He repeatedly attempted to reclaim power after abdication and was eventually forced to commit suicide by Constantine.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "constantius-i",
@@ -797,7 +799,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Known as 'Chlorus' (the Pale), he served as Caesar in the west under the Tetrarchy before becoming Augustus. Father of Constantine the Great, he died at Eboracum (York) after campaigning against the Picts in Britain.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "galerius",
@@ -813,7 +816,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Eastern Augustus who instigated the Great Persecution of Christians but issued the Edict of Toleration on his deathbed in 311. Attempted to maintain the Tetrarchic system after Diocletian's abdication.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "severus-ii",
@@ -829,7 +833,8 @@
     "riseType": "appointment",
     "causeOfDeath": "execution",
     "description": "Appointed Augustus by Galerius to replace Constantius I in the west. His attempt to suppress the usurpation of Maxentius in Rome failed when his army deserted, and he was captured and later executed.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "maxentius",
@@ -845,7 +850,8 @@
     "riseType": "seized",
     "causeOfDeath": "battle",
     "description": "Son of Maximian who seized power in Rome and resisted the Tetrarchic system. Defeated and drowned at the Battle of the Milvian Bridge against Constantine, the pivotal battle that changed the religious course of the empire.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "constantine-i",
@@ -861,7 +867,8 @@
     "riseType": "birthright",
     "causeOfDeath": "natural",
     "description": "First Christian emperor who legalized Christianity and founded Constantinople as the new eastern capital. His conversion after a vision before the Battle of the Milvian Bridge transformed the religious landscape of Western civilization.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "licinius",
@@ -877,7 +884,8 @@
     "riseType": "appointment",
     "causeOfDeath": "execution",
     "description": "Eastern co-emperor who co-issued the Edict of Milan with Constantine, granting religious tolerance throughout the empire. Defeated by Constantine in a series of civil wars and eventually executed despite promises of clemency.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "maximinus-daia",
@@ -893,7 +901,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Last of the persecuting emperors who continued the Great Persecution after Galerius's Edict of Toleration. Defeated by Licinius at the Battle of Tzirallum and died shortly after, possibly by suicide.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "constantine-ii",
@@ -909,7 +918,8 @@
     "riseType": "birthright",
     "causeOfDeath": "battle",
     "description": "Eldest surviving son of Constantine I who inherited Gaul, Britannia, and Hispania. Killed in an ambush near Aquileia while invading his brother Constans's territory in Italy.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "constans",
@@ -925,7 +935,8 @@
     "riseType": "birthright",
     "causeOfDeath": "assassination",
     "description": "Youngest son of Constantine I who united the western empire after defeating Constantine II. Overthrown and killed by the usurper Magnentius while fleeing through the Pyrenees.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "constantius-ii",
@@ -941,7 +952,8 @@
     "riseType": "birthright",
     "causeOfDeath": "natural",
     "description": "Longest-reigning of Constantine's sons, he promoted Arian Christianity and faced constant threats from usurpers and the Sasanian Empire. Died of fever while marching west to confront his cousin Julian's rebellion.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "julian",
@@ -989,7 +1001,8 @@
     "riseType": "election",
     "causeOfDeath": "natural",
     "description": "Competent soldier-emperor who secured the western frontiers and practiced religious tolerance. Died of an apoplectic stroke while angrily negotiating with Quadi envoys on the Danube frontier.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "valens",
@@ -1005,7 +1018,8 @@
     "riseType": "appointment",
     "causeOfDeath": "battle",
     "description": "Eastern emperor appointed by his brother Valentinian I, he admitted Gothic refugees across the Danube in 376. Killed at the catastrophic Battle of Adrianople, one of the worst Roman military defeats, marking the beginning of the end for the western empire.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "gratian",
@@ -1021,7 +1035,8 @@
     "riseType": "birthright",
     "causeOfDeath": "assassination",
     "description": "Eldest son of Valentinian I who appointed Theodosius I to rule the east after Adrianople. Lost support by favoring Alan barbarian bodyguards and was killed by the usurper Magnus Maximus's forces near Lyon.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "valentinian-ii",
@@ -1037,7 +1052,8 @@
     "riseType": "birthright",
     "causeOfDeath": "suicide",
     "description": "Proclaimed Augustus at age four, he spent most of his reign as a puppet under the powerful general Arbogast. Found hanged in his residence at Vienne, officially a suicide but widely suspected to have been murdered by Arbogast.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "theodosius-i",
@@ -1053,7 +1069,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Last emperor to rule both halves of the Roman Empire, he made Christianity the official state religion and banned pagan worship. His death in 395 permanently divided the empire between his sons Arcadius and Honorius.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "arcadius",
@@ -1069,7 +1086,8 @@
     "riseType": "birthright",
     "causeOfDeath": "natural",
     "description": "First emperor of the permanently divided Eastern Roman Empire, he was largely a figurehead controlled by his ministers and his wife Eudoxia. His weak rule set a pattern for the eastern court.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "east"
   },
   {
     "id": "honorius",
@@ -1085,7 +1103,25 @@
     "riseType": "birthright",
     "causeOfDeath": "natural",
     "description": "Western emperor during the Sack of Rome by the Visigoths in 410, he famously misunderstood the news as referring to his pet chicken named Roma. His reign saw Britain and much of Gaul slip from Roman control.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
+  },
+  {
+    "id": "theodosius-ii-408",
+    "name": "Theodosius II",
+    "reignStart": 408,
+    "reignEnd": 450,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Theodosian",
+    "riseType": "inherited",
+    "causeOfDeath": "accident",
+    "description": "Emperor at seven. The land walls of Constantinople and the Theodosian Code are from his reign; he paid Attila to stay away.",
+    "source": "byzantine-curated",
+    "half": "east"
   },
   {
     "id": "constantius-iii",
@@ -1101,7 +1137,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Powerful generalissimo who married Honorius's sister Galla Placidia and was elevated to co-Augustus. Died of illness after only seven months as emperor, but his son would later rule as Valentinian III.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "johannes",
@@ -1117,7 +1154,8 @@
     "riseType": "seized",
     "causeOfDeath": "execution",
     "description": "Senior civil servant who seized the western throne after Honorius's death, opposed by the eastern court. Captured and executed at Aquileia, with his hand cut off before being paraded on a donkey.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "valentinian-iii",
@@ -1133,7 +1171,25 @@
     "riseType": "birthright",
     "causeOfDeath": "assassination",
     "description": "Last of the Theodosian dynasty in the west, his long reign saw Attila the Hun's invasion of Italy and the loss of Africa to the Vandals. Personally murdered his great general Aetius, then was himself assassinated in revenge.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
+  },
+  {
+    "id": "marcian-450",
+    "name": "Marcian",
+    "reignStart": 450,
+    "reignEnd": 457,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Theodosian",
+    "riseType": "appointment",
+    "causeOfDeath": "natural",
+    "description": "Stopped the payments to Attila. The council of Chalcedon met under him in 451.",
+    "source": "byzantine-curated",
+    "half": "east"
   },
   {
     "id": "petronius-maximus",
@@ -1149,7 +1205,8 @@
     "riseType": "seized",
     "causeOfDeath": "assassination",
     "description": "Wealthy senator who likely orchestrated Valentinian III's assassination to seize power. Stoned to death by a Roman mob while trying to flee the city as the Vandals arrived to sack Rome, having reigned only 75 days.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "avitus",
@@ -1165,7 +1222,8 @@
     "riseType": "seized",
     "causeOfDeath": "execution",
     "description": "Gallic senator and diplomat proclaimed emperor with Visigothic support after the Vandal sack of Rome. Deposed by the generals Ricimer and Majorian, he was forced to become a bishop and died shortly after.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "majorian",
@@ -1181,7 +1239,25 @@
     "riseType": "appointment",
     "causeOfDeath": "execution",
     "description": "Last western emperor to make a serious attempt to restore Roman power, reforming taxation and building a fleet to attack the Vandals. Deposed and executed by his own generalissimo Ricimer after the fleet was destroyed.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
+  },
+  {
+    "id": "leo-i-457",
+    "name": "Leo I",
+    "reignStart": 457,
+    "reignEnd": 474,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Leonid",
+    "riseType": "appointment",
+    "causeOfDeath": "natural",
+    "description": "Sent the great fleet of 468 against the Vandals, which was lost off Cape Bon.",
+    "source": "byzantine-curated",
+    "half": "east"
   },
   {
     "id": "libius-severus",
@@ -1197,7 +1273,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Puppet emperor installed by the powerful general Ricimer, he was never recognized by the Eastern Empire. His death, possibly from poisoning by Ricimer, left the western throne vacant for two years.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "anthemius",
@@ -1213,7 +1290,8 @@
     "riseType": "appointment",
     "causeOfDeath": "execution",
     "description": "Eastern aristocrat imposed on the west by Constantinople, he launched a disastrous joint expedition against the Vandals in 468. Besieged in Rome by Ricimer and executed after the city fell.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "olybrius",
@@ -1229,7 +1307,8 @@
     "riseType": "appointment",
     "causeOfDeath": "natural",
     "description": "Roman senator with Vandal connections installed by Ricimer during the siege of Rome. Both Ricimer and Olybrius died within weeks of each other, leaving the western empire in further chaos after a reign of only seven months.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "glycerius",
@@ -1245,7 +1324,8 @@
     "riseType": "seized",
     "causeOfDeath": "natural",
     "description": "Elevated by the general Gundobad but never recognized by the eastern court. Deposed by Julius Nepos and forced into the bishopric of Salona, he may have later arranged Nepos's assassination.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "julius-nepos",
@@ -1261,7 +1341,8 @@
     "riseType": "appointment",
     "causeOfDeath": "assassination",
     "description": "The last legitimate western emperor recognized by Constantinople, he was deposed by Orestes but continued to rule from Dalmatia. Assassinated in 480, he is technically the final de jure Western Roman Emperor.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
   },
   {
     "id": "zeno-474",
@@ -1277,7 +1358,25 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "Presided over the 476 deposition of the last Western emperor; the East endured.",
-    "source": "byzantine-curated"
+    "source": "byzantine-curated",
+    "half": "east"
+  },
+  {
+    "id": "leo-ii-474",
+    "name": "Leo II",
+    "reignStart": 474,
+    "reignEnd": 474,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Leonid",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Grandson of Leo I, emperor as a child for less than a year.",
+    "source": "byzantine-curated",
+    "half": "east"
   },
   {
     "id": "romulus-augustulus",
@@ -1293,7 +1392,25 @@
     "riseType": "seized",
     "causeOfDeath": null,
     "description": "Last de facto Western Roman Emperor, deposed at age 15 by the Germanic chieftain Odoacer, who sent the imperial regalia to Constantinople. His ironic name combined Rome's legendary founder with its first emperor; his fate after deposition is unknown.",
-    "source": "wikipedia"
+    "source": "wikipedia",
+    "half": "west"
+  },
+  {
+    "id": "basiliscus-475",
+    "name": "Basiliscus",
+    "reignStart": 475,
+    "reignEnd": 476,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Leonid",
+    "riseType": "seized",
+    "causeOfDeath": "executed",
+    "description": "Drove Zeno out for twenty months; starved to death in exile when Zeno came back.",
+    "source": "byzantine-curated",
+    "half": "east"
   },
   {
     "id": "anastasius-i-491",
@@ -1440,6 +1557,38 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "constantine-iii-641",
+    "name": "Constantine III",
+    "reignStart": 641,
+    "reignEnd": 641,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Heraclian",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Son of Heraclius, emperor for about three months.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "heraklonas-641",
+    "name": "Heraklonas",
+    "reignStart": 641,
+    "reignEnd": 641,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Heraclian",
+    "riseType": "inherited",
+    "causeOfDeath": null,
+    "description": "Younger son of Heraclius, deposed and mutilated within the year.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "constantine-iv-668",
     "name": "Constantine IV",
     "reignStart": 668,
@@ -1469,6 +1618,102 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "Mutilated and deposed, he would return a decade later to reclaim the throne.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "leontios-695",
+    "name": "Leontios",
+    "reignStart": 695,
+    "reignEnd": 698,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "executed",
+    "description": "Overthrew Justinian II and had his nose cut off. Carthage was lost under him.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "tiberius-iii-698",
+    "name": "Tiberius III",
+    "reignStart": 698,
+    "reignEnd": 705,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "executed",
+    "description": "An admiral whom the fleet made emperor on its way back from Carthage.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "justinian-ii-705",
+    "name": "Justinian II (again)",
+    "reignStart": 705,
+    "reignEnd": 711,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Heraclian",
+    "riseType": "seized",
+    "causeOfDeath": "executed",
+    "description": "Came back from exile with a Bulgarian army, through a water pipe into the city, and took revenge until he was killed.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "philippikos-711",
+    "name": "Philippikos",
+    "reignStart": 711,
+    "reignEnd": 713,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": null,
+    "description": "Ended the line of Heraclius; deposed and blinded.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "anastasios-ii-713",
+    "name": "Anastasios II",
+    "reignStart": 713,
+    "reignEnd": 715,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "appointment",
+    "causeOfDeath": "executed",
+    "description": "A palace secretary who repaired the walls and filled the granaries before the Arab siege.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "theodosius-iii-715",
+    "name": "Theodosius III",
+    "reignStart": 715,
+    "reignEnd": 717,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "natural",
+    "description": "A tax collector whom the troops made emperor against his will; gave way to Leo III.",
     "source": "byzantine-curated"
   },
   {
@@ -1504,6 +1749,38 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "leo-iv-775",
+    "name": "Leo IV",
+    "reignStart": 775,
+    "reignEnd": 780,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Isaurian",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Son of Constantine V by a Khazar princess, husband of Irene.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "constantine-vi-780",
+    "name": "Constantine VI",
+    "reignStart": 780,
+    "reignEnd": 797,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Isaurian",
+    "riseType": "inherited",
+    "causeOfDeath": null,
+    "description": "Emperor at nine; his mother Irene ruled for him and in the end had him blinded.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "irene-797",
     "name": "Irene",
     "reignStart": 797,
@@ -1533,6 +1810,54 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "A reforming finance-minister-turned-emperor, killed in battle against the Bulgars.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "staurakios-811",
+    "name": "Staurakios",
+    "reignStart": 811,
+    "reignEnd": 811,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Came home with a mortal wound from the battle in which his father Nikephoros fell, and reigned two months.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "michael-i-811",
+    "name": "Michael I Rangabe",
+    "reignStart": 811,
+    "reignEnd": 813,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "appointment",
+    "causeOfDeath": "natural",
+    "description": "Recognized Charlemagne as emperor of the Franks in 812.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "leo-v-813",
+    "name": "Leo V",
+    "reignStart": 813,
+    "reignEnd": 820,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "assassination",
+    "description": "Made peace with the Bulgarians; cut down in church on Christmas morning.",
     "source": "byzantine-curated"
   },
   {
@@ -1616,6 +1941,38 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "alexander-912",
+    "name": "Alexander",
+    "reignStart": 912,
+    "reignEnd": 913,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Brother of Leo VI, emperor for thirteen months.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "romanos-i-920",
+    "name": "Romanos I Lekapenos",
+    "reignStart": 920,
+    "reignEnd": 944,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "seized",
+    "causeOfDeath": "natural",
+    "description": "An admiral who put himself in front of the young Constantine VII, until his own sons sent him to a monastery.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "constantine-vii-913",
     "name": "Constantine VII",
     "reignStart": 913,
@@ -1629,6 +1986,22 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "\"Born in the purple\" — scholar-emperor who wrote the empire's handbooks of statecraft.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "romanos-ii-959",
+    "name": "Romanos II",
+    "reignStart": 959,
+    "reignEnd": 963,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Crete was won back in his reign.",
     "source": "byzantine-curated"
   },
   {
@@ -1712,6 +2085,38 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "michael-iv-1034",
+    "name": "Michael IV",
+    "reignStart": 1034,
+    "reignEnd": 1041,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "marriage",
+    "causeOfDeath": "natural",
+    "description": "A money changer from Paphlagonia whom the empress Zoe married; put down the Bulgarian revolt while dying.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "michael-v-1041",
+    "name": "Michael V",
+    "reignStart": 1041,
+    "reignEnd": 1042,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "appointment",
+    "causeOfDeath": null,
+    "description": "Banished the empress Zoe who had adopted him; the city rose and he was blinded.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "constantine-ix-1042",
     "name": "Constantine IX",
     "reignStart": 1042,
@@ -1725,6 +2130,70 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "Presided over cultural splendour and the 1054 schism with Rome.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "zoe-theodora-1042",
+    "name": "Zoe and Theodora",
+    "reignStart": 1042,
+    "reignEnd": 1042,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "inherited",
+    "causeOfDeath": null,
+    "description": "Two sisters, the last of their dynasty, who ruled together for two months.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "theodora-1055",
+    "name": "Theodora",
+    "reignStart": 1055,
+    "reignEnd": 1056,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Macedonian",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "Reigned alone in her seventies; with her the Macedonian dynasty ended.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "michael-vi-1056",
+    "name": "Michael VI",
+    "reignStart": 1056,
+    "reignEnd": 1057,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "appointment",
+    "causeOfDeath": "natural",
+    "description": "An old official whom the generals drove out after a year.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "isaac-i-komnenos-1057",
+    "name": "Isaac I Komnenos",
+    "reignStart": 1057,
+    "reignEnd": 1059,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Komnenian",
+    "riseType": "seized",
+    "causeOfDeath": "natural",
+    "description": "The first Komnenos. Tried to save money, made enemies everywhere and retired to a monastery.",
     "source": "byzantine-curated"
   },
   {
@@ -1776,6 +2245,22 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "nikephoros-iii-1078",
+    "name": "Nikephoros III Botaneiates",
+    "reignStart": 1078,
+    "reignEnd": 1081,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "natural",
+    "description": "An old general who called in Turkish troops; most of Asia Minor was lost in his years.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "alexios-i-komnenos-1081",
     "name": "Alexios I Komnenos",
     "reignStart": 1081,
@@ -1821,6 +2306,22 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "A dazzling, ambitious ruler whose overreach ended at Myriokephalon.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "alexios-ii-1180",
+    "name": "Alexios II Komnenos",
+    "reignStart": 1180,
+    "reignEnd": 1183,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Komnenian",
+    "riseType": "inherited",
+    "causeOfDeath": "assassination",
+    "description": "Emperor at eleven, strangled by order of his cousin Andronikos.",
     "source": "byzantine-curated"
   },
   {
@@ -1872,6 +2373,38 @@
     "source": "byzantine-curated"
   },
   {
+    "id": "isaac-ii-alexios-iv-1203",
+    "name": "Isaac II and Alexios IV",
+    "reignStart": 1203,
+    "reignEnd": 1204,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Angelos",
+    "riseType": "appointment",
+    "causeOfDeath": "executed",
+    "description": "Put on the throne by the crusaders, whom Alexios had promised more money than there was.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "alexios-v-1204",
+    "name": "Alexios V Doukas",
+    "reignStart": 1204,
+    "reignEnd": 1204,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": null,
+    "riseType": "seized",
+    "causeOfDeath": "executed",
+    "description": "Called Mourtzouphlos for his eyebrows. Defended the city against the crusaders and fled the night it fell.",
+    "source": "byzantine-curated"
+  },
+  {
     "id": "theodore-i-laskaris-1205",
     "name": "Theodore I Laskaris",
     "reignStart": 1205,
@@ -1901,6 +2434,38 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "Rebuilt Byzantine power in exile and encircled Latin Constantinople.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "theodore-ii-laskaris-1254",
+    "name": "Theodore II Laskaris",
+    "reignStart": 1254,
+    "reignEnd": 1258,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Laskarid",
+    "riseType": "inherited",
+    "causeOfDeath": "natural",
+    "description": "A scholar on the throne of Nicaea.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "john-iv-laskaris-1258",
+    "name": "John IV Laskaris",
+    "reignStart": 1258,
+    "reignEnd": 1261,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Laskarid",
+    "riseType": "inherited",
+    "causeOfDeath": null,
+    "description": "Emperor at seven; Michael VIII had him blinded on his eleventh birthday.",
     "source": "byzantine-curated"
   },
   {
@@ -1965,6 +2530,22 @@
     "riseType": "inherited",
     "causeOfDeath": null,
     "description": "Ruled a shrinking, tributary state and travelled west begging for aid.",
+    "source": "byzantine-curated"
+  },
+  {
+    "id": "john-vi-kantakouzenos-1347",
+    "name": "John VI Kantakouzenos",
+    "reignStart": 1347,
+    "reignEnd": 1354,
+    "born": null,
+    "died": null,
+    "birthPlace": null,
+    "birthLat": null,
+    "birthLng": null,
+    "dynasty": "Palaiologan",
+    "riseType": "seized",
+    "causeOfDeath": "natural",
+    "description": "Won a civil war with Turkish help and wrote its history as a monk.",
     "source": "byzantine-curated"
   },
   {

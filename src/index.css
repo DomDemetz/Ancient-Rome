@@ -426,7 +426,13 @@
    smaller, in the admin layer's cool lavender ink — administrative
    divisions whisper beneath political names. (Bold white sans read as a
    different product pasted onto the atlas.) */
+/* the wrapper carries Leaflet's own transform, so the name centers itself inside */
+.province-label-wrap {
+  background: transparent;
+  border: none;
+}
 .province-label {
+  width: max-content;
   font-family: var(--font-serif);
   font-size: 10.5px;
   font-weight: 600;
@@ -843,6 +849,45 @@ input[type='range']::-moz-range-thumb {
 /* Rome's own name — vast tier with an imperial warmth */
 .empire-label--rome {
   color: #f4d9c0;
+}
+
+/* what a story step points at: a ring on the spot, the name beside it */
+.story-mark-wrap {
+  background: transparent;
+  border: none;
+}
+.story-mark i {
+  position: absolute;
+  inset: -7px auto auto -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fffbeb;
+  background: #dc2626;
+  box-shadow:
+    0 0 0 2px rgba(10, 10, 12, 0.75),
+    0 0 0 7px rgba(255, 251, 235, 0.18);
+}
+.story-mark b {
+  position: absolute;
+  width: max-content;
+  padding: 1px 7px 2px;
+  border-radius: 6px;
+  background: rgba(10, 10, 12, 0.82);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffbeb;
+  transform: translate(13px, -50%);
+}
+.story-mark--left b {
+  transform: translate(calc(-100% - 13px), -50%);
+}
+.story-mark--top b {
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.story-mark--bottom b {
+  transform: translate(-50%, 12px);
 }
 
 /* minor place names at detail zooms — quieter than the great cities */

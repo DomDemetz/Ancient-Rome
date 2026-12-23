@@ -13,21 +13,28 @@ import { formatYear } from '@/lib/geo'
 const YEARS_PER_SECOND = 50
 const SPEEDS = [0.25, 0.5, 1, 2, 4]
 
-const ROMAN_TICKS = [
+/** `minor`: its name goes first where the bar is short (beside a story). */
+interface Tick {
+  year: number
+  label: string
+  minor?: boolean
+}
+
+const ROMAN_TICKS: Tick[] = [
   { year: -753, label: 'Founding' },
-  { year: -264, label: 'Punic Wars' },
+  { year: -264, label: 'Punic Wars', minor: true },
   { year: -27, label: 'Empire' },
-  { year: 117, label: 'Peak' },
+  { year: 117, label: 'Peak', minor: true },
   { year: 476, label: 'West Falls' },
-  { year: 1000, label: 'Byzantium' },
+  { year: 1000, label: 'Byzantium', minor: true },
   { year: 1453, label: 'Constantinople' },
 ]
 
-const FULL_TICKS = [
+const FULL_TICKS: Tick[] = [
   { year: -3700, label: 'Eridu' },
   { year: -3000, label: 'Bronze Age' },
   { year: -2000, label: 'Babylon' },
-  { year: -1200, label: 'Collapse' },
+  { year: -1200, label: 'Collapse', minor: true },
   { year: -753, label: 'Rome Founded' },
   { year: -27, label: 'Empire' },
   { year: 476, label: 'West Falls' },
@@ -242,7 +249,7 @@ export function TimelinePlayer() {
           {formatYear(Math.round(currentYear))}
         </span>
 
-        <div className="relative flex-1 flex flex-col justify-center">
+        <div className="@container relative flex-1 flex flex-col justify-center">
           <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none">
             {TICK_MARKS.map((tick, ti) => {
               const isCurrent =
@@ -258,7 +265,7 @@ export function TimelinePlayer() {
                     className={`w-px h-3 mx-auto ${isCurrent ? 'bg-amber-400/70' : 'bg-slate-500/30'}`}
                   />
                   <div
-                    className={`absolute bottom-full mb-1 ${
+                    className={`absolute bottom-full mb-1 ${tick.minor ? '@max-[800px]:hidden' : ''} ${
                       // the outermost names lean inward: centered, they ran
                       // into the year on the left and the speeds on the right
                       yearToPercent(tick.year) < 3
