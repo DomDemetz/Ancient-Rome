@@ -427,6 +427,7 @@ export function MapView() {
   if (showIslamicConquests) active.push('conquests')
   if (showTradeNetwork) active.push('orbis')
   if (showNotablePeople) active.push('people')
+  if (showEpigraphy) active.push('inscriptions')
   if (DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show)) active.push('sites')
   const attribution = [BASE_ATTRIBUTION, ...active.map((k) => BASE_SOURCES[k])].join(' | ')
 
@@ -550,7 +551,9 @@ export function MapView() {
               isMobile ? 'bottom-4' : 'bottom-6'
             }`}
           >
-            {DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show) && <SitesLegend />}
+            {(showEpigraphy || DATASET_REGISTRY.some((cfg) => datasetState[cfg.id]?.show)) && (
+              <SitesLegend />
+            )}
             <ScaleLegend />
           </div>
 

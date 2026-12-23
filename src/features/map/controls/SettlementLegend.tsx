@@ -5,6 +5,7 @@ import { DATASET_REGISTRY } from '@/data/datasetRegistry'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
 import { useUIStore } from '@/stores/useUIStore'
 import { useMapNavStore } from '@/stores/useMapNavStore'
+import { INSCRIPTION_COLOR } from '@/data/epigraphy'
 
 /**
  * Map-corner color key for the entity-atlas dots (the Sites categories).
@@ -17,8 +18,13 @@ import { useMapNavStore } from '@/stores/useMapNavStore'
 export function SitesLegend() {
   const isMobile = useUIStore((s) => s.isMobile)
   const [collapsed, setCollapsed] = useState(isMobile)
-  const { datasetState, toggleDataset } = useMapLayerStore(
-    useShallow((s) => ({ datasetState: s.datasetState, toggleDataset: s.toggleDataset })),
+  const { datasetState, toggleDataset, showEpigraphy, toggleEpigraphy } = useMapLayerStore(
+    useShallow((s) => ({
+      datasetState: s.datasetState,
+      toggleDataset: s.toggleDataset,
+      showEpigraphy: s.showEpigraphy,
+      toggleEpigraphy: s.toggleEpigraphy,
+    })),
   )
   // Below the atlas minZoom no dot can render — say why instead.
   // (nav-store view, NOT useMapViewport: this renders outside MapContainer)
@@ -67,6 +73,18 @@ export function SitesLegend() {
               </button>
             )
           })}
+          {showEpigraphy && (
+            <button
+              onClick={toggleEpigraphy}
+              className="flex items-center gap-2 cursor-pointer bg-transparent border-none py-px text-left text-xs text-slate-300"
+            >
+              <span
+                className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ background: INSCRIPTION_COLOR }}
+              />
+              <span>Inscriptions</span>
+            </button>
+          )}
         </div>
       )}
     </div>

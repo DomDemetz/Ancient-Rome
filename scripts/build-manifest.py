@@ -26,7 +26,7 @@ CATALOG = {
     "dare/settlements.json": ("DARE (Digital Atlas of the Roman Empire)", "CC-BY 4.0", "via vici dump 2023-10-08", "ingest scripts (dare)"),
     "cities/historical-cities.json": ("Chandler via Reba, Reitsma & Seto 2016", "CC-BY 4.0", "FigShare chandlerV2", "ingest-chandler-cities.py"),
     "pleiades-all.json": ("Pleiades gazetteer", "CC-BY 3.0", "flattened export", "(pre-existing ingest)"),
-    "epigraphy/epigraphy.json": ("EDH-derived density", "CC-BY-SA", "(pre-existing ingest)", "(pre-existing ingest)"),
+    "epigraphy/epigraphy.json": ("Epigraphic Database Heidelberg (EDH), counted per place and half century", "CC-BY-SA 4.0", "edh_data_text.csv fetched 2026-12-23", "ingest-epigraphy.py"),
     "registry/pleiades-wikidata.json": ("Wikidata SPARQL P1584 + vici q_pleiades", "CC0", "fetched 2026-07-05/06", "fetch-pleiades-wikidata-bridge.py"),
     "knowledge/places.json": ("consolidated: wiki/* + cross-reference (graph-keyed)", "inherits sources", "build-time", "build-knowledge.py"),
     "knowledge/features.json": ("consolidated: wiki/* + cross-reference (graph-keyed)", "inherits sources", "build-time", "build-knowledge.py"),

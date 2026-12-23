@@ -46,7 +46,7 @@
       "file": "src/data/empires/empires.json",
       "records": 11790,
       "bytes": 43102840,
-      "sha256_12": "9dc8c82ab37e",
+      "sha256_12": "ae1bdf4c8f2c",
       "source": "Cliopatria (Seshat)",
       "license": "CC-BY 4.0",
       "version": "v0.2.0 (2026-05), full 3400 BC–2024 AD span",
@@ -64,13 +64,13 @@
     },
     {
       "file": "src/data/epigraphy/epigraphy.json",
-      "records": 12846,
-      "bytes": 2095688,
-      "sha256_12": "9fbcea641a5a",
-      "source": "EDH-derived density",
-      "license": "CC-BY-SA",
-      "version": "(pre-existing ingest)",
-      "producer": "scripts/(pre-existing ingest)"
+      "records": 8564,
+      "bytes": 638401,
+      "sha256_12": "a2508837369e",
+      "source": "Epigraphic Database Heidelberg (EDH), counted per place and half century",
+      "license": "CC-BY-SA 4.0",
+      "version": "edh_data_text.csv fetched 2026-12-23",
+      "producer": "scripts/ingest-epigraphy.py"
     },
     {
       "file": "src/data/knowledge/features.json",
@@ -184,9 +184,9 @@
     },
     {
       "file": "src/data/territories/territories.json",
-      "records": 254,
-      "bytes": 5159801,
-      "sha256_12": "6e87a99e9003",
+      "records": 253,
+      "bytes": 5113487,
+      "sha256_12": "65853c168ccf",
       "source": "Cliopatria (Seshat)",
       "license": "CC-BY 4.0",
       "version": "v0.2.0 (2026-05)",

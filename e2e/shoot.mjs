@@ -31,6 +31,12 @@ export const SCENES = {
   phoneclose: { q: `year=100&lat=41.8&lng=12.5&z=9&layers=${DEFAULT}`, phone: true },
   rome: { q: `year=100&lat=41.893&lng=12.483&z=13&layers=${DEFAULT}` },
   alexandria: { q: `year=100&lat=31.2&lng=29.9&z=10&layers=empires,${DEFAULT}` },
+  inscriptions: { q: 'year=170&lat=44.5&lng=14&z=6&layers=roads,cities,epigraphy' },
+  conquest: { q: '', click: 'The Conquest' },
+  gods: { q: '', click: 'Gods & Temples' },
+  marvel: { q: '', click: 'Engineering Marvel' },
+  world: { q: '', click: 'The World' },
+  byzantium: { q: '', click: 'Byzantium' },
   britain: { q: `year=150&lat=53.5&lng=-2.5&z=6&layers=empires,${DEFAULT}` },
 }
 
@@ -59,6 +65,7 @@ async function shoot(name) {
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await page.goto(base + (s.q ? `?${s.q}` : ''), { waitUntil: 'load', timeout: 45000 })
+  if (s.click) await page.getByRole('button', { name: s.click, exact: true }).first().click()
   // settled = nothing requested for 900 ms and every ground tile painted (30 s
   // cap): 'networkidle' alone waits out every analytics ping
   let last = Date.now()

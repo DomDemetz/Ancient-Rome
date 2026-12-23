@@ -1,33 +1,28 @@
 import { useMemo } from 'react'
 import { CircleMarker, Popup } from 'react-leaflet'
-import type { EpigraphyCluster } from '@/data/epigraphy'
+import { INSCRIPTION_COLOR, inscriptionsAround, type EpigraphyPlace } from '@/data/epigraphy'
 import { useTimelineStore } from '@/stores/useTimelineStore'
-import { inWindow } from './temporal'
 import { buildPopup } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
 import { useMapViewport } from '@/hooks/useMapViewport'
 
 interface EpigraphyLayerProps {
-  data: EpigraphyCluster[]
+  data: EpigraphyPlace[]
 }
 
-// Map inscription count to a visual radius (heatmap-like)
-function getRadius(count: number, zoom: number): number {
-  const base = zoom >= 7 ? 1.5 : 1
-  if (count >= 3000) return base * 12
-  if (count >= 1000) return base * 9
-  if (count >= 500) return base * 7
-  if (count >= 200) return base * 5.5
-  if (count >= 100) return base * 4.5
-  if (count >= 50) return base * 3.5
-  return base * 2.5
+/** The fewest inscriptions of the time that earn a dot at this zoom: a map of
+ *  every village with one gravestone shows nothing. */
+function fewest(zoom: number): number {
+  if (zoom <= 5) return 40
+  if (zoom === 6) return 12
+  if (zoom === 7) return 4
+  if (zoom === 8) return 2
+  return 1
 }
 
-function getOpacity(count: number): number {
-  if (count >= 1000) return 0.6
-  if (count >= 200) return 0.5
-  if (count >= 50) return 0.4
-  return 0.3
+/** Area carries the count. */
+function radiusFor(n: number, zoom: number): number {
+  return Math.min(16, (1.5 + 0.5 * Math.sqrt(n)) * (zoom >= 7 ? 1.15 : 0.9))
 }
 
 export function EpigraphyLayer({ data }: EpigraphyLayerProps) {
@@ -35,37 +30,28 @@ export function EpigraphyLayer({ data }: EpigraphyLayerProps) {
   const currentYear = useTimelineStore((s) => s.currentYear)
 
   const visible = useMemo(() => {
-    return data.filter((c) => {
-      if (!inWindow(c.startYear, c.endYear, currentYear)) return false
-      if (zoom < 4) return false
-      // Density needs contrast to read as density: at empire zoom only the
-      // great epigraphic centers speak — drawing every grid cluster carpeted
-      // the whole empire in even yellow dots (looked like a malfunction).
-      if (zoom <= 5 && c.count < 500) return false
-      if (zoom === 6 && c.count < 50) return false
-      if (zoom >= 7) {
-        return (
-          c.lat >= bounds.getSouth() &&
-          c.lat <= bounds.getNorth() &&
-          c.lng >= bounds.getWest() &&
-          c.lng <= bounds.getEast()
-        )
-      }
-      return true
-    })
+    if (zoom < 4) return []
+    const min = fewest(zoom)
+    const [s, n, w, e] = [bounds.getSouth(), bounds.getNorth(), bounds.getWest(), bounds.getEast()]
+    return data
+      .filter((p) => p.la >= s && p.la <= n && p.lo >= w && p.lo <= e)
+      .map((p) => ({ p, around: inscriptionsAround(p, currentYear) }))
+      .filter(({ around }) => around.n >= min)
   }, [data, zoom, bounds, currentYear])
 
   return (
     <>
-      {visible.map((c) => (
+      {visible.map(({ p, around }) => (
         <CircleMarker
-          key={c.id}
-          center={[c.lat, c.lng]}
-          radius={getRadius(c.count, zoom)}
+          key={`${p.la},${p.lo},${p.n}`}
+          center={[p.la, p.lo]}
+          radius={radiusFor(around.n, zoom)}
           pathOptions={{
-            color: 'transparent',
-            fillColor: '#d9b45b',
-            fillOpacity: getOpacity(c.count),
+            color: INSCRIPTION_COLOR,
+            weight: 1,
+            opacity: 0.7,
+            fillColor: INSCRIPTION_COLOR,
+            fillOpacity: 0.3,
           }}
           bubblingMouseEvents={false}
         >
@@ -73,10 +59,13 @@ export function EpigraphyLayer({ data }: EpigraphyLayerProps) {
             <span
               dangerouslySetInnerHTML={{
                 __html: buildPopup({
-                  title: c.province,
+                  title: p.n || 'Unnamed find spot',
+                  sub: ['Inscriptions', p.m].filter(Boolean).join(' · '),
                   details: [
-                    `${c.count.toLocaleString()} inscriptions · ${formatYear(c.startYear)} \u2013 ${formatYear(c.endYear)}`,
+                    `${around.n.toLocaleString('en')} dated around ${formatYear(around.from)} to ${formatYear(around.from + 50)}`,
+                    `${p.c.toLocaleString('en')} recorded in all`,
                   ],
+                  source: 'Epigraphic Database Heidelberg',
                 }),
               }}
             />
