@@ -17,16 +17,18 @@ function middle(polygons: number[][][][]) {
 }
 
 describe('imperialNameAnchors', () => {
-  it('the name stands in the middle of the empire, from Caesar on', async () => {
+  it('the name stands in the middle of the empire, from Caesar to its division', async () => {
     const rome = (await loadTerritories()).filter(
-      (s) => s.id === 'rome' && s.boundaries && s.year >= -50 && s.year < 455,
+      (s) => s.id === 'rome' && s.boundaries && s.year >= -50 && s.year < 395,
     )
     expect(rome.length).toBeGreaterThan(60)
     for (const { year, boundaries } of rome) {
+      if (year > 260 && year < 275) continue // Gaul and Palmyra had broken away
       const { type, coordinates } = boundaries!.geometry
       const m = middle((type === 'Polygon' ? [coordinates] : coordinates) as number[][][][])
       const [lat, lng] = imperialNameAnchors(year).rome!
-      expect(Math.hypot(lat - m.lat, lng - m.lng), `${year}`).toBeLessThan(5.5)
+      // a tenth of its width
+      expect(Math.hypot(lat - m.lat, lng - m.lng), `${year}`).toBeLessThan(5)
     }
   })
 })

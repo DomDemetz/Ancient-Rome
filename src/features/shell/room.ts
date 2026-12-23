@@ -28,6 +28,13 @@ function openPage(
   return story ? 'story' : page
 }
 
+/** What is open right now, for whoever is not a component. */
+export function pageNow(): OpenPage {
+  const { activeStoryId, page } = useUIStore.getState()
+  const { featureId } = useFeatureDetailStore.getState()
+  return openPage(featureId, useSelectionStore.getState().selectedId, activeStoryId, page)
+}
+
 export function usePage(): OpenPage {
   const featureId = useFeatureDetailStore((s) => s.featureId)
   const selectedId = useSelectionStore((s) => s.selectedId)
@@ -54,12 +61,7 @@ export interface Room {
 /** What the pages cover of the map right now, in pixels. */
 export function coveredNow(): Room {
   const ui = useUIStore.getState()
-  const page = openPage(
-    useFeatureDetailStore.getState().featureId,
-    useSelectionStore.getState().selectedId,
-    ui.activeStoryId,
-    ui.page,
-  )
+  const page = pageNow()
   if (ui.isMobile) {
     const up = (page || ui.layersPanelOpen) && ui.sheet !== 'peek'
     const bottom = up ? Math.round(window.innerHeight * SHEET_HALF) - SHEET_PEEK : 0

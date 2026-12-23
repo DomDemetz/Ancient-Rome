@@ -160,11 +160,11 @@ function Phone() {
 }
 
 export function InvestigationBoard() {
-  useURLSync()
+  const storyMode = useStoryMode()
+  useURLSync(storyMode)
   useMobileDetect()
   useReadMoreDelegate()
 
-  const storyMode = useStoryMode()
   const isMobile = useUIStore((s) => s.isMobile)
   const [searchParams] = useSearchParams()
 

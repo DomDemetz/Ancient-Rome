@@ -8,10 +8,11 @@
  * Usage: node e2e/journeys.mjs [baseUrl] [part of a journey's name]
  *   baseUrl defaults to http://localhost:5199; run it against a build
  *   (`npx vite preview`), the dev server is slow with the big data files.
+ * BROWSER=webkit walks them in the engine of Safari and of every iPhone.
  * Each journey has a fresh browser context, four run at a time. Exits 0 when
  * all of them pass.
  */
-import { chromium } from 'playwright'
+import * as browsers from 'playwright'
 
 const BASE = (process.argv[2] ?? 'http://localhost:5199').replace(/\/$/, '')
 const ONLY = process.argv[3] ?? ''
@@ -177,6 +178,68 @@ const journeys = {
     await h.page.waitForTimeout(1500)
     h.ok('plays', (await h.year()) > from, `${from} to ${await h.year()}`)
   },
+  'the back button': async (h) => {
+    const back = () => h.page.goBack({ waitUntil: 'commit' })
+    await h.goto('/')
+    await h.searchAndPick('Ephesus')
+    h.ok('a city opens', await h.waitForText(/temple of Artemis at Ephesus/))
+    await h.page.waitForTimeout(2500)
+    await h.page.getByRole('button', { name: /^Library of Celsus/ }).click()
+    h.ok('then a sight in it', await h.waitForText(/Aquila Polemaeanus/))
+    await h.page.waitForTimeout(2500)
+    await back()
+    h.ok('back: the city again', await h.waitForText(/temple of Artemis at Ephesus/))
+    await h.page.waitForTimeout(2500)
+    h.ok('as it was on the map', (await h.view()).z < 12, JSON.stringify(await h.view()))
+    await h.page.goForward({ waitUntil: 'commit' })
+    h.ok('forward: the sight', await h.waitForText(/Aquila Polemaeanus/))
+    await back()
+    await h.waitForText(/temple of Artemis at Ephesus/)
+    await back()
+    h.ok('back: the start page', await h.waitForText(/Twenty-two centuries of Rome/))
+    h.ok('with the bare address', !h.page.url().includes('?'), h.page.url())
+  },
+  'closing leaves nothing to go back to': async (h) => {
+    await h.goto('/')
+    await h.button('Explore the map').click()
+    await h.page.waitForTimeout(500)
+    const length = () => h.page.evaluate(() => window.history.length)
+    const before = await length()
+    for (const city of ['Carthage', 'Syracuse', 'Capua']) {
+      await h.clickCity(city)
+      h.ok(`${city} opens`, (await h.waitForText(/To see nearby|Facts/)) && !!(await h.heading()))
+      await h.button('Close panel').click()
+      await h.page.waitForTimeout(700)
+    }
+    h.ok('no pile of entries', (await length()) <= before + 1, `${before}, then ${await length()}`)
+    await h.page.goBack({ waitUntil: 'commit' })
+    h.ok('one step to the start page', await h.waitForText(/Twenty-two centuries of Rome/))
+  },
+  'back out of a story': async (h) => {
+    await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
+    const layers = new URL(h.page.url()).searchParams.get('layers')
+    await h.page.getByRole('button', { name: /to the start/ }).click()
+    await h.page.getByRole('button', { name: /^The Town Under/ }).click()
+    h.ok('begins', await h.waitForText(/A Wall Around Fields/))
+    await h.page.getByRole('button', { name: /^Next: / }).click()
+    await h.page.waitForTimeout(2500)
+    await h.page.goBack({ waitUntil: 'commit' })
+    h.ok('back: the start page', await h.waitForText(/Twenty-two centuries of Rome/))
+    await h.page.waitForTimeout(2500)
+    await h.page.goForward({ waitUntil: 'commit' })
+    h.ok('forward: the same step', await h.waitForText(/Rich Before the Romans/))
+    await h.button('Exit story').click()
+    await h.page.waitForTimeout(2500)
+    const now = new URL(h.page.url()).searchParams.get('layers')
+    h.ok('the layers are the old ones', now === layers, `${layers}, then ${now}`)
+  },
+  'a link to a story has no second entry': async (h) => {
+    await h.goto('/?story=pompeii')
+    h.ok('begins', await h.waitForText(/A Wall Around Fields/))
+    await h.page.waitForTimeout(1500)
+    const length = await h.page.evaluate(() => window.history.length)
+    h.ok('one step back leaves the atlas', length <= 2, String(length))
+  },
   // ── the stories ────────────────────────────────────────────────────
   'a story': async (h) => {
     await h.goto('/?year=117&lat=41.9&lng=12.5&z=5')
@@ -242,6 +305,15 @@ const journeys = {
     await h.button('Exit story').click()
     h.ok('ends', !/Next: /.test(await h.text()))
   },
+  'phone: back': async (h) => {
+    await h.goto('/')
+    await h.button('Layers').click()
+    h.ok('the layers open', await h.waitForText(/Single layers/))
+    await h.page.waitForTimeout(500)
+    await h.page.goBack({ waitUntil: 'commit' })
+    h.ok('back: the start page', await h.waitForText(/Twenty-two centuries of Rome/))
+    h.ok('without the layers', !/Single layers/.test(await h.text()))
+  },
   'phone: every page begins at its top': async (h) => {
     await h.goto('/')
     await h.page.getByRole('button', { name: /^All \d+ stories/ }).click()
@@ -260,7 +332,7 @@ const journeys = {
   },
 }
 
-const browser = await chromium.launch()
+const browser = await browsers[process.env.BROWSER ?? 'chromium'].launch()
 let failures = 0
 
 async function run(name, walk) {
@@ -284,7 +356,7 @@ async function run(name, walk) {
     goto: async (path) => {
       await page.goto(BASE + path, { waitUntil: 'load', timeout: 60000 })
       // the names of the cities come last; a link may leave them out
-      if (!path.includes('layers='))
+      if (!/layers=|story=/.test(path))
         await page.locator('.city-label').first().waitFor({ state: 'attached', timeout: 30000 })
       await page.waitForTimeout(1500)
     },
