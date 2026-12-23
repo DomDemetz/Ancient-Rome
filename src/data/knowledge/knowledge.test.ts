@@ -31,7 +31,7 @@ describe('knowledge/places.json', () => {
       places,
       'knowledge-places',
     )
-    expect(html).toContain('map-tooltip-extract')
+    expect(html).toContain('Tiber')
     expect(html).toContain('data-wiki-layer="knowledge-places"')
     expect(html).toContain('data-wiki-id="pl-423025"')
   })
@@ -46,6 +46,21 @@ describe('the side panel', () => {
       expect(ids.length).toBeGreaterThan(5000)
       expect(ids.filter((id) => detailStoreOf(id) !== `knowledge-${store}`)).toEqual([])
     }
+  })
+})
+
+describe('the texts of the cities', () => {
+  const texts = JSON.parse(
+    readFileSync(join(__dirname, '../wiki/city-texts.json'), 'utf8'),
+  ) as Record<string, string>
+
+  it('stand on the card, whole, and are short enough for it', () => {
+    for (const [id, text] of Object.entries(texts)) {
+      expect(places[id]?.description, id).toBe(text)
+      expect(places[id].descriptionSource, id).toBe('curated')
+      expect(text.length, id).toBeLessThan(330)
+    }
+    expect(appendWikiTooltip('', 'pl-79574', places, 'knowledge-places')).toContain('Boudica')
   })
 })
 

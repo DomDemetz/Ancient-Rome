@@ -49,11 +49,16 @@ export function appendWikiTooltip(
   }
 
   const extractSource = wiki.description ?? wiki.romanEraExtract ?? wiki.extract
-  const sentenceMatch = extractSource?.match(/^(.+?\.)\s+(?=[A-Z])/)
-  const firstSentence = sentenceMatch?.[1] ?? extractSource?.split(/\.\s/)[0]
-  if (firstSentence) {
-    const text = firstSentence.endsWith('.') ? firstSentence : firstSentence + '.'
-    wikiHtml += `<div class="map-tooltip-extract">${esc(text)}</div>`
+  if (wiki.descriptionSource === 'curated') {
+    // written for this card: short enough to stand whole
+    wikiHtml += `<div class="map-tooltip-text">${esc(extractSource)}</div>`
+  } else {
+    const sentenceMatch = extractSource?.match(/^(.+?\.)\s+(?=[A-Z])/)
+    const firstSentence = sentenceMatch?.[1] ?? extractSource?.split(/\.\s/)[0]
+    if (firstSentence) {
+      const text = firstSentence.endsWith('.') ? firstSentence : firstSentence + '.'
+      wikiHtml += `<div class="map-tooltip-extract">${esc(text)}</div>`
+    }
   }
 
   // One structured fact as a "hook" — prefer cross-reference (academic) over Wikidata.

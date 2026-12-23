@@ -22,6 +22,7 @@ Entry shape (superset of WikiEnrichment, plus provenance):
 Additive: legacy wiki/* files stay until UI adoption completes (board).
 """
 import json, os
+import re as _re
 from collections import defaultdict
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
@@ -71,6 +72,8 @@ for p in places:
         entry["qid"] = p["qid"]
     if entry and (entry.get("extract") or entry.get("crossRef")):
         k_places[p["id"]] = entry
+for pid, text in W("city-texts.json").items():
+    k_places.setdefault(pid, {"sources": []})
 
 # ---- features store (unified-entity-keyed) ----
 join = json.load(open(os.path.join(BASE, "registry", "unified-nodes.json")))
@@ -163,6 +166,15 @@ for name, store in [("places", k_places), ("features", k_feat)]:
         if merged:
             print(f"  {name}: merged {merged} fetched fields into rebuilt entries")
 
+# ---- the ancient town, not the modern one ----
+# "Rome is the capital city and most populated comune of Italy": an encyclopedia
+# opens with the city of today. The large cities have a text of their own
+# (city-texts.json, id -> text).
+for pid, text in W("city-texts.json").items():
+    e = k_places[pid]
+    e.pop("wrongArticle", None)
+    e.update(extract=text, romanEraExtract=text, description=text,
+             descriptionSource="curated", romanRelevance=1)
 # ---- two-tier places store ----
 # The popup path renders: extract/romanEraExtract, thumbnail, and a
 # handful of crossRef fields (FIRST SENTENCE of the descriptions only —
@@ -171,8 +183,6 @@ for name, store in [("places", k_places), ("features", k_feat)]:
 # the DEFAULT view. places.json is now the slim popup tier;
 # places-detail.json keeps full entries and loads only when the detail
 # panel opens (useWikiEnrichment 'knowledge-places-detail').
-import re as _re
-
 def first_sentence(t):
     if not t:
         return t

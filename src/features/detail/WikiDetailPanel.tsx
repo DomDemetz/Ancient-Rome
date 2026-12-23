@@ -629,7 +629,7 @@ function WikiDetailContent({
   const narrative =
     wiki.wrongArticle ||
     (wiki.romanRelevance != null && wiki.romanRelevance < 0.1) ||
-    (wiki.descriptionSource !== 'custom' && cr?.pleiadesDescription)
+    (!['custom', 'curated'].includes(wiki.descriptionSource ?? '') && cr?.pleiadesDescription)
       ? null
       : wiki.romanEraExtract || wiki.extract
   const hook = (() => {

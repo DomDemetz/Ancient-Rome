@@ -21,6 +21,8 @@ place it by family; when a one-shot patch has been applied and committed,
    `build-entity-search.py` → `build-knowledge.py` → `build-manifest.py`.
    The entity table/search manifest MUST rebuild after any upstream date or
    QID change — MonumentLabels and search read them.
+   The cards of the notable cities say what `src/data/wiki/city-texts.json` says
+   (id → text, written by hand); the encyclopedia's opening is about the city of today.
 
 `data-hygiene.sh` bundles the rerunnable cleanup passes.
 Validation: `npm run validate` (schemas) and `npm run validate:entities`
