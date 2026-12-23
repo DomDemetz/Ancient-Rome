@@ -5,11 +5,11 @@ Where Cliopatria's Roman borders say something no historian would.
 Each correction names what was wrong and what the ground for the change is. The
 shapes stay Cliopatria's, taken from another year where one is missing; only
 early Rome and the province in southern Gaul are drawn here. The result is
-tested against src/data/territories/history.txt. Works on territories.json and
-empires.json in place, and a second run changes nothing.
+tested against src/data/territories/history.txt. Works on territories.json in
+place, and a second run changes nothing.
 
 Run: python3 scripts/correct-territories.py      after build-territories-cliopatria.py
-     and extend-to-sea.py, before pack-shapes.ts (needs shapely)
+     and extend-to-sea.py, before correct-empires.py (needs shapely)
 """
 
 import json
@@ -55,6 +55,8 @@ NISIBIS = shapely.Polygon([(40.6, 36.2), (40.6, 37.45), (41.6, 37.7), (45, 38), 
 OSRHOENE = shapely.Polygon([(38, 36), (38, 37.6), (40, 37.9), (41.6, 37.7), (42.6, 37.2), (42.2, 36.2), (41, 35.1), (40, 35.2)])
 BARBARY = shapely.Polygon([(-2.3, 34.2), (-2.3, 36.4), (4, 37.6), (9, 38), (11.6, 37.6), (11.6, 33), (8, 33), (3, 34)])
 CYRENAICA = box(11.7, 27, 25.6, 33.4)
+PANNONIA = shapely.Polygon([(17.5, 45.0), (16.5, 45.5), (16.2, 46.4), (16.8, 47.2), (17.2, 48.3), (19.6, 48.3), (21, 45.4), (20.5, 44.65), (19.2, 44.85)])
+EAST_OF_THE_HALYS = box(33, 34.4, 42.5, 42)
 
 
 def fmt(y):
@@ -218,6 +220,8 @@ def empire(b):
     b.fill([402, 407, 410], 414, ITALY, "Alaric's army is not a border")
     b.fill([452, 455, 458], 451, ITALY, "a sack is not a border")
     b.fill([407], 410, box(-5, 42.4, 9, 52), "the Rhine is crossed, Gaul is not lost")
+    b.add(434, 426, shapely.difference(b.shape(426), PANNONIA), "Pannonia is handed to the Huns")
+    b.cut([439, 441, 443, 451, 452], PANNONIA, "Pannonia is handed to the Huns")
     b.fill([451], 452, box(-5, 45.9, 9, 52), "Attila's march through Gaul")
     b.fill([451, 452], 455, box(9, 45.9, 13.6, 49), "Attila's march through the Alps")
     b.fill([414], 410, box(-2, 42.4, 5.2, 47), "the Goths settle in Aquitaine in 418")
@@ -225,8 +229,9 @@ def empire(b):
 
 
 def byzantium(b, polities):
-    b.fill([396], 395, GREECE.union(CAPPADOCIA), "raids of 395 and 396")
+    b.fill([396, 397, 402], 395, GREECE.union(EAST_OF_THE_HALYS), "raids of Huns and Goths are not borders")
     b.cut([395, 396, 397, 402, 407], NISIBIS.intersection(box(41.1, 36, 46, 38)), "Nisibis is Persian since 363")
+    b.fill([441, 443], 439, THRACE, "Attila's raids")
     b.fill([540], 536, LEVANT, "Khosrow sacked Antioch and went home")
     b.fill([577], 569, CAPPADOCIA, "a raid of 576")
     b.move(617, 614, "Persia takes Syria and Palestine")
@@ -250,90 +255,8 @@ def byzantium(b, polities):
             b.add(y, 1202, shapely.from_geojson(json.dumps(e["geometry"])), "the empire at Nicaea", "Empire of Nicaea")
         b.drop(1260, "the same as the year before")
         b.move(1279, 1261, "Constantinople is Roman again")
+    b.add(1310, 1305, shapely.difference(b.shape(1305), box(26.8, 35.6, 28.6, 37)), "the Knights take Rhodes")
     b.fill([1344], 1352, box(22.6, 40.2, 24.4, 40.95), "the Serbs never had Thessalonica")
-
-
-def neighbours(polities, done):
-    """The other states, where their dates hang on the corrections above."""
-    def redo(name, what, years):
-        """years: {(from, to) as they are: (from, to) as they should be, or None}"""
-        for e in list(polities):
-            if e["name"] == name and (e["from"], e["to"]) in years:
-                new = years[(e["from"], e["to"])]
-                if new is None:
-                    polities.remove(e)
-                else:
-                    e["id"] = e["id"].replace(str(e["from"]), str(new[0]))
-                    e["from"], e["to"] = new
-                done.append(f"empires: {name} {what}")
-
-    redo("Kingdom of Numidia", "from 202 BC", {(-197, y): (-202, y) for y in range(-197, 0)})
-    redo("Palmyrene Empire", "270 to 272", {(261, 262): None, (263, 264): None, (265, 269): (270, 271)})
-    redo("Gallic Empire", "until 274", {(270, 282): (270, 273)})
-    for e in [e for e in polities if e["name"] == "Nicaean Empire"]:
-        polities.remove(e)
-        done.append("empires: Nicaea is the empire itself")
-    redo("Latin Empire", "1204 to 1261", {(1206, 1209): (1204, 1209), (1250, 1271): (1250, 1260), (1272, 1278): None})
-    for name in ("Despotate of Epirus", "Empire of Trebizond", "Kingdom of Thessalonica", "Principality of Achaea"):
-        redo(name, "from 1204", {(1206, y): (1204, y) for y in range(1206, 1300)})
-    # Alexander's conquests stand in the source under the name of the later
-    # kingdom in Egypt, beside a Macedonia of the same years: one empire
-    for e in [e for e in polities if e["name"] == "Ptolemaic Kingdom" and e["to"] <= -324]:
-        home = next(m for m in polities if m["name"] == "Macedonian Empire" and (m["from"], m["to"]) == (e["from"], e["to"]))
-        whole = shapely.union_all([shapely.make_valid(shapely.from_geojson(json.dumps(x["geometry"]))) for x in (e, home)])
-        home["geometry"] = json.loads(shapely.to_geojson(shapely.MultiPolygon([p for p in shapely.get_parts(whole) if p.geom_type == "Polygon"])))
-        home["area"] += e["area"]
-        home["label"] = e["label"]
-        polities.remove(e)
-        done.append(f"empires: Alexander's conquests, {fmt(e['from'])} to {fmt(e['to'])}, are Macedonian")
-
-
-# who does stand on Roman ground: joint rule, settled allies, the pope's own
-GUESTS = {"Cyprus Condominium", "Burgundian Kingdom", "Papal States"}
-
-
-def give_way(snaps, polities, done):
-    """No land belongs to Rome and to another state in the same year."""
-    spans = []
-    for who in ("rome", "eastern-empire"):
-        own = sorted((s for s in snaps if s["id"] == who), key=lambda s: s["year"])
-        for s, after in zip(own, own[1:] + [None]):
-            if s["status"] == "controlled":
-                spans.append((s["year"], (after["year"] if after else 1454) - 1, shape(s)))
-    for e in list(polities):
-        if e["to"] < spans[0][0] or e["from"] > 1453 or e["name"] in GUESTS:
-            continue
-        g = shapely.make_valid(shapely.from_geojson(json.dumps(e["geometry"])))
-        cuts = []
-        for lo, hi, rome in spans:
-            lo, hi = max(lo, e["from"]), min(hi, e["to"])
-            if lo <= hi and g.intersects(rome) and shapely.intersection(g, rome).area > 0.8:
-                cuts.append((lo, hi, rome))
-        if not cuts:
-            continue
-        # the state's years, in stretches with one set of Roman borders each
-        marks = sorted({e["from"], e["to"] + 1} | {c[0] for c in cuts} | {c[1] + 1 for c in cuts})
-        polities.remove(e)
-        for lo, end in zip(marks, marks[1:]):
-            new = json.loads(json.dumps(e))
-            new["from"], new["to"] = lo, end - 1
-            new["id"] = e["id"].replace(str(e["from"]), str(lo))
-            over = [c[2] for c in cuts if c[0] <= lo and end - 1 <= c[1]]
-            if over:
-                left = shapely.difference(g, shapely.union_all(over).buffer(0.02))
-                parts = [p for p in shapely.get_parts(shapely.get_parts(shapely.set_precision(left, 0.01))) if p.geom_type == "Polygon" and p.area > 0.05]
-                left = shapely.MultiPolygon(parts)
-                if left.area < 0.25 * g.area and left.area < 4:
-                    done.append(f"empires: {e['name']}, {fmt(lo)} to {fmt(end - 1)}, is Roman")
-                    continue
-                new["geometry"] = json.loads(shapely.to_geojson(left))
-                new["area"] = round(e["area"] * left.area / g.area)
-                big = max(parts, key=lambda p: p.area)
-                if not left.contains(shapely.Point(e["label"][1], e["label"][0])):
-                    q = shapely.maximum_inscribed_circle(big).coords[0]
-                    new["label"] = [round(q[1], 2), round(q[0], 2)]
-                done.append(f"empires: {e['name']}, {fmt(lo)} to {fmt(end - 1)}, without Rome's land")
-            polities.append(new)
 
 
 def main():
@@ -372,15 +295,11 @@ def main():
     republic(west)
     empire(west)
     byzantium(east, polities)
-    neighbours(polities, done)
     snaps.sort(key=lambda s: (s["year"], s["id"]))
-    give_way(snaps, polities, done)
 
     dump_atomic(snaps, path, ensure_ascii=False, separators=(",", ":"))
     with open(path, "a") as h:
         h.write("\n")
-    if any(d.startswith("empires") for d in done):
-        dump_atomic(polities, other, ensure_ascii=False, separators=(",", ":"))
     print("\n".join(done) or "nothing left to correct")
 
 

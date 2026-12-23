@@ -12,7 +12,7 @@ const SOURCES: Array<{ name: string; what: string; license: string; url: string 
   { name: 'Vici.org', what: 'archaeological sites', license: 'CC BY-SA', url: 'https://vici.org' },
   {
     name: 'Cliopatria (Seshat)',
-    what: 'every polity on earth, 3400 BC – present',
+    what: 'every other state on earth, corrected here where its borders or dates were wrong',
     license: 'CC BY 4.0',
     url: 'https://github.com/Seshat-Global-History-Databank/cliopatria',
   },

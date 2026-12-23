@@ -1,0 +1,165 @@
+# Who held what outside Rome, when: well documented dates against which the
+# world's states are tested (history.test.ts). city lon lat, then year:state;
+# a part of the name is enough, "/" separates readings that are both fair.
+Nineveh 43.15 36.36 -740:Neo-Assyrian -650:Neo-Assyrian -620:Neo-Assyrian -500:Achaemenid -325:Macedonian -250:Seleucid
+Babylon 44.42 32.54 -700:Neo-Assyrian -590:Neo-Babylonian -545:Neo-Babylonian -530:Achaemenid -400:Achaemenid -335:Achaemenid -325:Macedonian -290:Seleucid -200:Seleucid -100:Parthian 50:Parthian 200:Parthian 235:Sasanian 400:Sasanian 600:Sasanian
+Baghdad 44.37 33.31 645:Rashidun 670:Umayyad 740:Umayyad 760:Abbasid 850:Abbasid 920:Abbasid 960:Buyid 1040:Buyid 1060:Seljuk 1120:Seljuk/Abbasid 1200:Abbasid 1250:Abbasid 1265:Ilkhanate 1330:Ilkhanate 1370:Jalayirid 1420:Qara_Qoyunlu 1450:Qara_Qoyunlu
+Susa 48.25 32.19 -700:Elam -660:Elam -500:Achaemenid -325:Macedonian -200:Seleucid 100:Parthian/Elymais 300:Sasanian 700:Umayyad 800:Abbasid
+Ecbatana 48.51 34.80 -600:Median -560:Median -500:Achaemenid -325:Macedonian -250:Seleucid -100:Parthian 100:Parthian 300:Sasanian 620:Sasanian 670:Umayyad 800:Abbasid 1000:Buyid 1100:Seljuk 1300:Ilkhanate
+Persepolis 52.89 29.93 -500:Achaemenid -335:Achaemenid -325:Macedonian -250:Seleucid 300:Sasanian 630:Sasanian 670:Umayyad 800:Abbasid 1000:Buyid 1100:Seljuk 1300:Ilkhanate 1370:Muzaffarid 1400:Timurid
+Merv 62.19 37.66 -500:Achaemenid -325:Macedonian 100:Parthian 300:Sasanian 600:Sasanian 700:Umayyad 800:Abbasid 950:Samanid 1020:Ghaznavid 1100:Seljuk 1210:Khwarezm 1400:Timurid
+Samarkand 66.96 39.65 -500:Achaemenid -325:Macedonian -290:Seleucid -200:Bactrian 730:Umayyad/Türgesh 800:Abbasid 900:Samanid 980:Samanid 1100:Kara/Seljuk 1215:Khwarezm 1400:Timurid 1450:Timurid
+Bactra 66.90 36.76 -500:Achaemenid -325:Macedonian -280:Seleucid -200:Bactrian 150:Kushan 730:Umayyad 800:Abbasid 950:Samanid 1020:Ghaznavid 1100:Seljuk 1205:Ghurid/Khwarezmid 1215:Khwarezm 1400:Timurid
+Taxila 72.83 33.75 -325:Macedonian -280:Maurya -240:Maurya -100:Indo-Greek/Indo-Scythian 100:Kushan 200:Kushan
+Ghazni 68.42 33.55 990:Ghaznavid 1030:Ghaznavid 1140:Ghaznavid 1190:Ghurid 1218:Khwarezm 1400:Timurid
+Herat 62.20 34.35 950:Samanid 1020:Ghaznavid 1100:Seljuk 1190:Ghurid 1300:Ilkhanate/Kartid 1360:Kartid 1400:Timurid 1450:Timurid
+Nishapur 58.80 36.21 800:Abbasid 950:Samanid 1020:Ghaznavid 1060:Seljuk 1140:Seljuk 1210:Khwarezm 1300:Ilkhanate 1360:Sarbadar 1400:Timurid
+Isfahan 51.67 32.65 800:Abbasid 970:Buyid 1070:Seljuk 1180:Seljuk 1300:Ilkhanate 1370:Muzaffarid 1400:Timurid
+Tabriz 46.29 38.08 800:Abbasid 1100:Seljuk 1300:Ilkhanate 1350:Chobanid 1370:Jalayirid 1400:Timurid 1440:Qara_Qoyunlu
+Memphis 31.25 29.95 -700:Kush -690:Kush -600:Twenty-sixth -540:Twenty-sixth -500:Achaemenid -420:Achaemenid -370:Thirtieth -335:Achaemenid -325:Macedonian -300:Ptolemaic -200:Ptolemaic -50:Ptolemaic 650:Rashidun 700:Umayyad 800:Abbasid 890:Tulunid 920:Abbasid 1000:Fatimid 1100:Fatimid 1165:Fatimid 1180:Ayyubid 1230:Ayyubid 1260:Mamluk 1400:Mamluk 1450:Mamluk
+Thebes-Egypt 32.64 25.72 -700:Kush -600:Twenty-sixth -500:Achaemenid -300:Ptolemaic -150:Ptolemaic 700:Umayyad 1000:Fatimid 1200:Ayyubid
+Damascus 36.31 33.51 -720:Neo-Assyrian -650:Neo-Assyrian -590:Neo-Babylonian -500:Achaemenid -325:Macedonian -150:Seleucid 645:Rashidun 700:Umayyad 800:Abbasid 890:Tulunid 1000:Fatimid 1060:Fatimid 1100:Seljuk 1160:Zengid 1200:Ayyubid 1240:Ayyubid 1265:Mamluk 1450:Mamluk
+Aleppo 37.16 36.20 -250:Seleucid -100:Seleucid 645:Rashidun 700:Umayyad 800:Abbasid 960:Hamdanid 990:Hamdanid 1150:Zengid 1200:Ayyubid 1300:Mamluk
+Jerusalem 35.23 31.78 -740:Judah -650:Judah -600:Judah -560:Neo-Babylonian -500:Achaemenid -325:Macedonian -250:Ptolemaic -180:Seleucid -100:Judea 645:Rashidun 700:Umayyad 800:Abbasid 890:Tulunid 1000:Fatimid 1050:Fatimid 1120:Jerusalem 1180:Jerusalem 1200:Ayyubid 1300:Mamluk
+Antioch 36.16 36.20 -280:Seleucid -150:Seleucid -75:Armenia 700:Umayyad 1120:Antioch 1250:Antioch 1300:Mamluk
+Edessa 38.79 37.16 -200:Seleucid 50:Osroene 1120:Edessa 1160:Zengid 1200:Ayyubid
+Petra 35.44 30.33 -100:Nabataean 50:Nabataean 700:Umayyad
+Hatra 42.72 35.59 100:Parthian 200:Parthian 300:Sasanian/Rome
+Mecca 39.83 21.42 640:Rashidun 700:Umayyad 800:Abbasid
+Marib 45.33 15.43 -500:Saba -100:Saba 400:Himyar 500:Himyar
+Aksum 38.72 14.12 100:Axum 400:Axum 600:Axum
+Meroe 33.75 16.94 -600:Kush -200:Kush 100:Kush 250:Kush
+Dongola 30.75 18.22 700:Makuria 1000:Makuria 1200:Makuria
+Tunis 10.18 36.75 -600:Carthag -300:Carthag 450:Vandal 520:Vandal 720:Umayyad 850:Aghlabid 930:Fatimid 1180:Almohad 1220:Almohad/Hafsid 1300:Hafsid 1450:Hafsid
+Kairouan 10.10 35.68 720:Umayyad 780:Abbasid 850:Aghlabid 930:Fatimid 1000:Zirid/Fatimid 1180:Almohad 1300:Hafsid
+Fez -5.00 34.03 850:Idrisid 1100:Almoravid 1180:Almohad 1220:Almohad 1300:Marinid 1400:Marinid
+Marrakesh -7.99 31.63 1100:Almoravid 1200:Almohad 1240:Almohad 1300:Marinid
+Tlemcen -1.32 34.88 720:Umayyad 850:Idrisid 1100:Almoravid 1200:Almohad 1270:Zayyanid 1420:Zayyanid
+Cyrene 21.86 32.82 -200:Ptolemaic/Cyren 700:Umayyad 800:Abbasid 1000:Fatimid 1300:Mamluk
+Cordoba -4.78 37.89 580:Visigoth 700:Visigoth 730:Umayyad 800:Córdoba 900:Córdoba 960:Córdoba 1000:Córdoba 1100:Almoravid 1180:Almohad 1220:Almohad 1250:Castile 1400:Castile
+Seville -5.99 37.39 600:Visigoth 730:Umayyad 850:Córdoba 1060:Seville 1100:Almoravid 1200:Almohad 1260:Castile 1400:Castile
+Toledo -4.02 39.86 600:Visigoth 700:Visigoth 730:Umayyad 800:Córdoba 960:Córdoba 1050:Toledo 1100:Castile/León 1200:Castile 1400:Castile
+Granada -3.60 37.18 1050:Granada 1100:Almoravid 1200:Almohad 1300:Granada 1450:Granada
+Valencia -0.38 39.47 600:Visigoth 850:Córdoba 1050:Valencia 1110:Almoravid 1200:Almohad 1250:Aragon 1400:Aragon
+Zaragoza -0.88 41.65 600:Visigoth 730:Umayyad 850:Córdoba 960:Córdoba 1050:Zaragoza 1130:Aragon 1250:Aragon 1400:Aragon
+Barcelona 2.17 41.38 490:Visigoth 600:Visigoth 730:Umayyad 850:Frank 1000:Barcelona 1100:Barcelona 1200:Aragon 1400:Aragon
+Lisbon -9.14 38.71 600:Visigoth 730:Umayyad 850:Córdoba 960:Córdoba 1160:Portugal 1400:Portugal
+Braga -8.43 41.55 450:Suebi 550:Suebi 600:Visigoth 1200:Portugal
+Leon -5.57 42.60 600:Visigoth 850:Asturias 950:León 1160:León 1300:Castile
+Toulouse 1.44 43.60 450:Visigoth 490:Visigoth 550:Frank 800:Frank 870:Frank 1100:Toulouse 1300:France 1400:France
+Paris 2.35 48.85 500:Frank 600:Frank 750:Frank 800:Frank 870:Frank 950:Frank 1000:France 1200:France 1300:France 1400:France
+Rouen 1.10 49.44 600:Frank 1000:Normandy 1050:Normandy 1180:Angevin/England 1250:France 1425:England
+Bordeaux -0.58 44.84 450:Visigoth 600:Frank 1180:Angevin/England 1300:England 1400:England
+Rennes -1.68 48.11 900:Brittany 1000:Brittany 1400:Brittany
+Lyon 4.83 45.76 490:Burgund 520:Burgund 550:Frank 800:Frank 950:Burgund/Arles 1350:France
+Geneva 6.14 46.20 470:Burgund 520:Burgund 550:Frank 800:Frank 950:Burgund/Arles 1200:Roman_Empire/Arles
+Aachen 6.08 50.78 500:Frank 600:Frank 800:Frank 900:Frank 1000:Roman_Empire 1200:Roman_Empire
+Regensburg 12.10 49.02 600:Bavaria 700:Bavaria 800:Frank 900:Frank 1000:Roman_Empire 1200:Roman_Empire
+Magdeburg 11.63 52.13 700:Saxon 820:Frank 900:Frank 1000:Roman_Empire
+Milan 9.19 45.46 500:Ostrogoth 600:Lombard 750:Lombard 800:Frank 900:Italy/Burgundy 1000:Roman_Empire 1200:Roman_Empire 1420:Milan
+Rome 12.48 41.89 500:Ostrogoth 800:Papal/Frank 1000:Papal 1300:Papal 1400:Papal
+Naples 14.25 40.85 500:Ostrogoth 900:Naples 1050:Naples 1160:Sicily 1250:Sicily 1300:Naples/Sicily 1400:Naples
+Palermo 13.36 38.11 -300:Carthag 860:Aghlabid/Sicily 950:Fatimid/Sicily 1020:Sicily 1080:Norman/Sicily 1150:Sicily 1250:Sicily 1300:Sicily/Aragon 1420:Aragon/Sicily
+Benevento 14.78 41.13 600:Benevento/Lombard 800:Benevento 1000:Benevento
+Venice 12.34 45.44 900:Venice 1200:Venice 1400:Venice
+Genoa 8.93 44.41 1120:Genoa 1300:Genoa 1400:Genoa
+Florence 11.25 43.77 500:Ostrogoth 600:Lombard/Tuscia 800:Frank 1000:Roman_Empire/Italy 1400:Florence
+Vienna 16.37 48.21 700:Avar/Carantania 850:Frank 1050:Roman_Empire 1400:Habsburg/Roman_Empire
+Aquincum 19.05 47.50 440:Hun 600:Avar 700:Avar 930:Hungary 1050:Hungary 1200:Hungary 1300:Hungary 1400:Hungary
+Sirmium 19.61 44.97 440:Hun 520:Ostrogoth 545:Gepid 600:Avar 700:Avar
+Prague 14.42 50.09 950:Bohemia 1100:Bohemia/Roman_Empire 1300:Bohemia 1400:Bohemia/Roman_Empire
+Cracow 19.94 50.06 1010:Poland 1100:Poland 1350:Poland 1400:Poland
+Pliska 27.13 43.39 700:Bulgaria 800:Bulgaria 900:Bulgaria 1220:Bulgaria 1350:Bulgaria 1420:Ottoman
+Tarnovo 25.65 43.08 800:Bulgaria 1200:Bulgaria 1300:Bulgaria 1380:Bulgaria 1400:Ottoman 1450:Ottoman
+Skopje 21.43 42.00 900:Bulgaria 1340:Serbia 1360:Serbia 1400:Ottoman 1450:Ottoman
+Edirne 26.56 41.67 1380:Ottoman 1410:Ottoman 1450:Ottoman
+Thessaloniki 22.95 40.64 1215:Thessalonica 1235:Thessalonica/Epirus 1435:Ottoman 1450:Ottoman
+Athens 23.73 37.98 -480:Greek/Athen -350:Athen/Greek 1250:Athens 1320:Catalan 1440:Athens/Ottoman
+Pella 22.52 40.76 -400:Macedon -340:Macedon -325:Macedon -250:Macedon -180:Macedon
+Sardis 28.04 38.49 -650:Lydia -600:Lydia -550:Lydia -530:Achaemenid -400:Achaemenid -325:Macedonian -270:Seleucid -170:Pergamon
+Bursa 29.06 40.18 -500:Achaemenid -200:Bithynia -150:Bithynia 1340:Ottoman 1410:Ottoman 1450:Ottoman
+Ankara 32.85 39.93 -500:Achaemenid -200:Galatia 1200:Rum 1250:Rum 1400:Ottoman 1450:Ottoman
+Konya 32.49 37.87 1100:Rum 1200:Rum 1270:Rum/Ilkhanate 1350:Karaman 1390:Karaman/Ottoman 1450:Karaman
+Mazaca 35.49 38.72 -500:Achaemenid -200:Cappadocia -50:Cappadocia 1120:Danishmend 1200:Rum 1245:Rum
+Sinope 35.15 42.03 -150:Pontus -80:Pontus 1250:Rum 1400:Isfendiyar/Ottoman/Sinop
+Trebizond 39.72 41.00 -100:Pontus 1210:Trebizond 1300:Trebizond 1450:Trebizond
+Ani 43.57 40.51 -100:Armenia 100:Armenia 300:Armenia 970:Bagratid 1030:Bagratid 1100:Seljuk 1210:Georgia
+Artaxata 44.58 39.90 -150:Armenia 50:Armenia 200:Armenia 350:Armenia 500:Sasanian 700:Umayyad 800:Abbasid
+Tushpa 43.38 38.50 -740:Urartu -650:Urartu -500:Achaemenid 950:Vaspurakan 1000:Vaspurakan 1090:Seljuk
+Tbilisi 44.79 41.72 100:Iberia 400:Iberia 1150:Georgia 1300:Georgia/Ilkhanate 1420:Georgia
+Sis 35.81 37.45 1200:Cilicia 1300:Cilicia 1360:Cilicia 1400:Mamluk/Ramadan
+Kiev 30.52 50.45 950:Rus 1000:Rus 1100:Kiev 1200:Kiev 1300:Golden_Horde 1400:Lithuania 1450:Lithuania
+Novgorod 31.27 58.52 950:Rus 1000:Rus 1200:Novgorod 1400:Novgorod
+Moscow 37.62 55.75 1000:Rus 1350:Moscow 1400:Moscow
+Itil 47.90 46.10 700:Khazar 850:Khazar 950:Khazar 1300:Golden_Horde 1380:Golden_Horde/Blue_Horde 1430:Golden_Horde/Blue_Horde
+Panticapaeum 36.47 45.35 -400:Bosporus -200:Bosporus 100:Bosporus 300:Bosporus 800:Khazar
+London -0.12 51.51 600:Essex/Kent/Anglo-Saxon 800:Mercia 950:England 1000:England 1025:North_Sea 1100:England 1300:England 1400:England
+York -1.08 53.96 650:Northumbria 800:Northumbria 900:Danelaw/Northumbria/Jórvík 1000:England 1200:England
+Winchester -1.31 51.06 700:Wessex 850:Wessex 910:Wessex 1000:England
+Canterbury 1.08 51.28 600:Kent 700:Kent/Anglo-Saxon 850:Wessex
+Edinburgh -3.19 55.95 700:Northumbria 1100:Alba/Scotland 1250:Scotland/Alba 1400:Scotland
+Roskilde 12.08 55.64 1000:Denmark 1025:North_Sea 1200:Denmark 1420:Kalmar
+CarthagoNova -0.98 37.60 -220:Carthag 850:Córdoba
+Tarquinii 11.75 42.25 -600:Etruscan -450:Etruscan -350:Etruscan
+Mosul 43.13 36.35 -750:Assyrian -580:Babylonian/Median 700:Umayyad 850:Abbasid 960:Hamdanid 1040:Uqaylid 1100:Seljuk 1160:Zengid 1220:Zengid 1300:Ilkhanate 1360:Jalayirid
+Amida 40.23 37.92 -700:Assyrian -400:Achaemenid 700:Umayyad 850:Abbasid 1150:Zengid/Artuqid 1300:Ilkhanate 1360:Artuqid 1450:Aq_Qoyunlu
+Theodosiopolis 41.27 39.90 -700:Urartu -400:Achaemenid -100:Armenia 700:Umayyad 1150:Seljuk/Saltukid 1210:Rum 1300:Ilkhanate 1420:Qara_Qoyunlu
+Ganja 46.36 40.68 700:Umayyad 850:Abbasid 1000:Shaddadid 1100:Seljuk 1180:Eldiguzid 1300:Ilkhanate
+Smyrna 27.14 38.42 -700:Greek -650:Greek/Lydia -500:Achaemenid -200:Seleucid/Pergamon/Greek 1350:Saruhan/Aydin/Knights/Rome
+Rhodes 28.22 36.44 -600:Greek -430:Delian -350:Athenian/Greek/Achaemenid -200:Greek/Rhod 1230:Rhodes 1350:Hospitaller
+Acre 35.08 32.92 -750:Phoenicia/Israel -650:Assyrian -500:Achaemenid -250:Ptolemaic -150:Seleucid 700:Umayyad 1000:Fatimid 1150:Jerusalem 1250:Jerusalem 1300:Mamluk
+Tyre 35.20 33.27 -770:Phoenicia -500:Achaemenid -250:Ptolemaic -150:Seleucid 700:Umayyad 850:Abbasid 1000:Fatimid 1150:Jerusalem 1300:Mamluk
+Basra 47.80 30.50 700:Umayyad 685:Zubayrid 850:Abbasid 1000:Buyid 1100:Seljuk 1220:Abbasid 1300:Ilkhanate 1360:Jalayirid
+Medina 39.61 24.47 640:Rashidun 670:Umayyad 688:Zubayrid 850:Abbasid 1000:Fatimid 1200:Ayyubid 1300:Mamluk
+Rayy 51.44 35.58 -500:Achaemenid -200:Seleucid 0:Parthian 400:Sasanian 700:Umayyad 850:Abbasid 1000:Buyid 1100:Seljuk 1220:Khwarezmid 1300:Ilkhanate 1420:Timurid
+Kerman 57.08 30.28 -500:Achaemenid -250:Seleucid 100:Parthian 400:Sasanian 700:Umayyad 880:Saffarid 1000:Buyid 1100:Seljuk 1210:Khwarezmid 1300:Ilkhanate 1370:Muzaffarid 1420:Timurid
+Shiraz 52.54 29.61 -500:Achaemenid -250:Seleucid 100:Parthian 400:Sasanian 700:Umayyad 1000:Buyid 1100:Seljuk 1210:Khwarezmid 1300:Ilkhanate 1348:Injuid 1370:Muzaffarid 1420:Timurid
+Bukhara 64.42 39.77 -500:Achaemenid -200:Greco-Bactrian 740:Umayyad/Türgesh 850:Abbasid 950:Samanid 1020:Kara-Khanid 1215:Khwarezmid 1300:Chagatai 1400:Timurid
+Zabid 43.32 14.20 600:Sasanian 700:Umayyad 950:Ziyadid 1200:Ayyubid 1300:Rasulid
+Cologne 6.96 50.94 600:Frank 750:Frank 880:East_Frank 1000:Roman_Empire 1200:Roman_Empire
+Mainz 8.27 50.00 600:Frank 750:Frank 880:East_Frank 1000:Roman_Empire
+Strasbourg 7.75 48.58 600:Frank 750:Frank 865:Lotharingia/East_Frank 1000:Roman_Empire
+Marseille 5.40 43.32 -500:Greek -200:Greek 490:Visigoth/Burgund 600:Frank 750:Frank 1000:Arles
+Tours 0.69 47.39 490:Visigoth/Frank/Soissons 600:Frank 750:Frank 880:West_Frank 1180:Angevin 1250:France 1350:France
+Reims 4.03 49.26 490:Frank/Soissons 600:Frank 670:Frank 880:West_Frank 1250:Champagne/France 1350:France
+Dijon 5.04 47.32 500:Burgund 600:Frank 880:West_Frank 1050:Burgundy 1300:Burgundy 1400:Burgundy
+Poitiers 0.34 46.58 480:Visigoth 600:Frank 680:Aquitaine 880:West_Frank 1050:Aquitaine 1180:Angevin 1300:France
+Hamburg 9.99 53.55 700:Saxon 850:East_Frank/Frank 1000:Roman_Empire
+Lund 13.19 55.70 1000:Denmark 1200:Denmark 1300:Denmark 1420:Kalmar
+Uppsala 17.64 59.86 1100:Sweden 1250:Sweden 1350:Sweden 1420:Kalmar
+Dublin -6.26 53.35 900:Viking 1000:Viking 1200:Angevin/England 1300:England
+Edinburgh -3.20 55.95 700:Northumbria 1050:Alba/Scotland 1300:Scotland 1400:Scotland
+Winchester -1.31 51.06 600:Wessex/Anglo-Saxon 800:Wessex/Mercia 900:Wessex 1000:England 1100:England 1200:Angevin 1300:England
+Lisbon -9.14 38.72 460:Suebi/Rome 600:Visigoth 800:Emirate 980:Caliphate_of 1050:Badajoz 1100:Almoravid 1200:Portugal 1400:Portugal
+Pamplona -1.64 42.82 600:Visigoth 900:Pamplona 1030:Pamplona 1160:Navarre 1250:Navarre 1400:Navarre
+Burgos -3.70 42.34 950:León/Castile 1060:Castile 1160:Castile 1300:Castile 1400:Castile
+Santiago -8.54 42.88 450:Suebi 600:Visigoth 850:Asturias 950:León 1300:Castile
+Murcia -1.13 37.99 800:Emirate 1050:Valencia/Murcia/Almería/Sevill 1110:Almoravid 1160:Murcia 1200:Almohad 1300:Castile/Aragon
+Palma 2.65 39.57 460:Vandal 950:Córdoba 1060:Dénia 1300:Majorca/Aragon 1400:Aragon
+Cagliari 9.12 39.22 -400:Carthag 480:Vandal 1100:Cagliari 1350:Aragon
+Syracuse 15.29 37.07 -600:Greek -430:Greek -300:Greek/Syracuse 460:Vandal 500:Ostrogoth 950:Sicily/Fatimid 1100:Norman 1200:Sicily 1290:Aragon/Sicily
+Bari 16.87 41.12 500:Ostrogoth 1100:Norman 1200:Sicily 1300:Naples 1400:Naples
+Capua 14.21 41.11 500:Ostrogoth 700:Lombard/Benevento 1200:Sicily 1300:Naples 1400:Naples
+Ravenna 12.20 44.42 480:Odoacer 510:Ostrogoth 760:Papal/Lombard 1300:Papal 1400:Papal/Venice
+Pisa 10.40 43.72 480:Odoacer 510:Ostrogoth 700:Lombard/Tusc 800:Frank 900:Italy/Burgundy 1000:Roman_Empire 1300:Pisa 1430:Florence
+Zagreb 15.98 45.81 480:Odoacer/Ostrogoth 510:Ostrogoth 950:Croatia 1200:Hungary 1400:Hungary
+Salona 16.48 43.54 478:Nepos 485:Odoacer 510:Ostrogoth
+Ragusa 18.11 42.65 1300:Venice/Serbia 1400:Ragusa
+Belgrade 20.45 44.82 520:Gepid/Rome 850:Bulgaria 1300:Hungary/Syrmia/Serbia/Srem 1400:Hungary/Serbia/Despot
+Sofia 23.32 42.70 850:Bulgarian 950:Bulgarian 1300:Bulgarian 1360:Bulgarian 1420:Ottoman
+Tomis 28.65 44.17 -500:Greek -430:Greek -200:Greek 850:Bulgarian 1200:Bulgarian 1300:Bulgarian 1430:Ottoman
+Chersonesos 33.49 44.61 -400:Greek -200:Greek
+Tana 39.27 47.27 -400:Greek/Scythia/Bosporus -100:Bosporus/Sarmat 400:Hunnic 700:Khazar 900:Khazar 1150:Cuman/Kipchak 1300:Golden_Horde
+Smolensk 32.05 54.78 950:Kievan 1100:Smolensk/Kievan 1200:Smolensk 1420:Lithuania
+Polotsk 28.77 55.49 1000:Kievan/Polot 1100:Polot 1200:Polot/Smolensk 1350:Lithuania 1420:Lithuania
+Vilnius 25.28 54.69 1250:Lithuania 1350:Lithuania 1420:Lithuania 1450:Lithuania
+Halych 24.73 49.12 1000:Kievan 1220:Halych/Galicia 1280:Galicia 1300:Galicia 1360:Poland
+Riga 24.11 56.95 1220:Livonian 1250:Teutonic 1350:Teutonic
+Danzig 18.65 54.35 1000:Poland 1200:Pomerania/Denmark/Poland 1350:Teutonic 1420:Teutonic
+Wroclaw 17.03 51.11 1005:Poland 1100:Poland 1250:Silesia/Wroc 1350:Bohemia 1450:Bohemia
+Algiers 3.05 36.75 -400:Carthag -150:Numidia 1050:Hammadid 1200:Almohad 1300:Zayyanid
+Tripoli-Africa 13.20 32.87 -400:Carthag 480:Vandal 700:Umayyad 850:Abbasid/Aghlabid 1000:Fatimid 1300:Hafsid
+Lixus -6.11 35.20 -400:Carthag -100:Mauretania 850:Idrisid 1100:Almoravid 1200:Almohad 1300:Marinid
+Alexandria 29.90 31.18 -500:Achaemenid -200:Ptolemaic 625:Sasanian 700:Umayyad 880:Tulunid 1000:Fatimid 1200:Ayyubid 1300:Mamluk
+Syene 32.89 24.08 -700:Kush/Assyrian/Egypt -600:Egypt -390:Egypt -200:Ptolemaic 700:Umayyad 1000:Fatimid 1300:Mamluk
+Palmyra 38.27 34.55 -500:Achaemenid -200:Seleucid 700:Umayyad 850:Abbasid 1010:Fatimid 1100:Seljuk 1200:Ayyubid 1300:Mamluk

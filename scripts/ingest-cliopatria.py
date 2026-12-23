@@ -9,16 +9,19 @@ geographic filter and no time filter — the FULL Cliopatria span (3400 BC –
 fine-grained territory remains authoritative for Rome/Byzantium — and
 "(Alliance …)"/"(Allegiance …)" relationship meta-records are dropped.
 
-Source: github.com/Seshat-Global-History-Databank/cliopatria (v0.2.0)
+Source: github.com/Seshat-Global-History-Databank/cliopatria (v0.2.2)
 Output: src/data/empires/empires.json
+Then: clip-to-land.py, extend-to-sea.py, correct-territories.py, pack-shapes.ts
+
+Run: python3 scripts/ingest-cliopatria.py <cliopatria.geojson>
 """
-import json, os, re
+import json, os, re, sys
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
 
 
-SRC = "/private/tmp/cliopatria_polities_only.geojson"
+SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "data", "empires", "empires.json")
 # Full-timeline window (FULL_MIN/FULL_MAX in useTimelineStore) — covers the
 # entire Cliopatria span (3400 BC – 2024 AD), nothing dropped on time

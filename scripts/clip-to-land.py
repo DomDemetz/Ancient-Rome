@@ -7,7 +7,10 @@ wrong coastline. After this step, sea edges ARE the coastline.
 
 Applies to empires.json and territories.json (so Rome and its rivals
 agree). Runs inside build-data after their generators. Idempotent
-(clipping clipped shapes is a geometric no-op).
+(clipping clipped shapes is a geometric no-op), but not after extend-to-sea.py:
+that lets the shapes run out to sea on purpose.
+
+Run: python3 scripts/clip-to-land.py <ne_50m_land.json> [empires|territories]
 """
 import json, os, sys, time
 from shapely.geometry import shape, mapping
@@ -20,7 +23,8 @@ from atomic_json import dump_atomic
 
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "src", "data")
-LAND_SRC = "/private/tmp/ne_50m_land.json"
+LAND_SRC = sys.argv[1]
+ONLY = sys.argv[2] if len(sys.argv) > 2 else None
 
 t0 = time.time()
 land_fc = json.load(open(LAND_SRC))
@@ -46,34 +50,36 @@ def round2(c):
         return [round(c[0], 2), round(c[1], 2)]
     return [round2(x) for x in c]
 
-# --- empires.json ---
-p = os.path.join(BASE, "empires", "empires.json")
-empires = json.load(open(p))
-n = 0
-for e in empires:
-    g = shape(e["geometry"]).buffer(0)
-    c = clip(g)
-    if not c.equals(g):
-        e["geometry"] = json.loads(json.dumps(mapping(c.simplify(0.015))))
-        e["geometry"]["coordinates"] = round2(e["geometry"]["coordinates"])
-        n += 1
-dump_atomic(empires, p, ensure_ascii=False, separators=(",", ":"))
-open(p, "a").write("\n")
-print(f"empires.json: {n}/{len(empires)} shapes coast-clipped ({os.path.getsize(p)//1024//1024} MB) in {time.time()-t0:.0f}s")
+if ONLY != "territories":
+    # --- empires.json ---
+    p = os.path.join(BASE, "empires", "empires.json")
+    empires = json.load(open(p))
+    n = 0
+    for e in empires:
+        g = shape(e["geometry"]).buffer(0)
+        c = clip(g)
+        if not c.equals(g):
+            e["geometry"] = json.loads(json.dumps(mapping(c.simplify(0.015))))
+            e["geometry"]["coordinates"] = round2(e["geometry"]["coordinates"])
+            n += 1
+    dump_atomic(empires, p, ensure_ascii=False, separators=(",", ":"))
+    open(p, "a").write("\n")
+    print(f"empires.json: {n}/{len(empires)} shapes coast-clipped ({os.path.getsize(p)//1024//1024} MB) in {time.time()-t0:.0f}s")
 
-# --- territories.json ---
-p = os.path.join(BASE, "territories", "territories.json")
-terr = json.load(open(p))
-n = 0
-for t in terr:
-    g = shape(t["boundaries"]["geometry"]).buffer(0)
-    c = clip(g)
-    if not c.equals(g):
-        gm = mapping(c.simplify(0.012))
-        gm = json.loads(json.dumps(gm))
-        gm["coordinates"] = round2(gm["coordinates"])
-        t["boundaries"]["geometry"] = gm
-        n += 1
-dump_atomic(terr, p, ensure_ascii=False, separators=(",", ":"))
-open(p, "a").write("\n")
-print(f"territories.json: {n}/{len(terr)} snapshots coast-clipped ({os.path.getsize(p)//1024//1024} MB) in {time.time()-t0:.0f}s")
+if ONLY != "empires":
+    # --- territories.json ---
+    p = os.path.join(BASE, "territories", "territories.json")
+    terr = json.load(open(p))
+    n = 0
+    for t in terr:
+        g = shape(t["boundaries"]["geometry"]).buffer(0)
+        c = clip(g)
+        if not c.equals(g):
+            gm = mapping(c.simplify(0.012))
+            gm = json.loads(json.dumps(gm))
+            gm["coordinates"] = round2(gm["coordinates"])
+            t["boundaries"]["geometry"] = gm
+            n += 1
+    dump_atomic(terr, p, ensure_ascii=False, separators=(",", ":"))
+    open(p, "a").write("\n")
+    print(f"territories.json: {n}/{len(terr)} snapshots coast-clipped ({os.path.getsize(p)//1024//1024} MB) in {time.time()-t0:.0f}s")

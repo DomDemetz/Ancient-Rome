@@ -6,7 +6,7 @@
 
 export const BASE_SOURCES = {
   empires:
-    'Empires: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria/Seshat</a> (CC BY 4.0)',
+    'Empires: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria/Seshat</a> (CC BY 4.0, corrected)',
   dare: 'DARE data &copy; Johan &Aring;hlfeldt, CC BY-SA 3.0',
   itinere:
     'Roads: <a href="https://itiner-e.org">Itiner-e</a> &copy; de Soto, Pa&zcaron;out, Brughmans et al. (CC BY-NC 4.0)',

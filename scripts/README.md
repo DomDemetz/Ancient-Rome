@@ -41,8 +41,14 @@ from a tile service. Rebuild only when a source or the look changes:
    out under the sea.
    Rerun after `clip-to-land.py` or any change to `territories.json`, then
    `python3 scripts/correct-territories.py` (where the source's borders are wrong; needs shapely;
-   the facts it must meet are in `src/data/territories/history.txt`) and
-   `npx tsx scripts/pack-shapes.ts`
+   the facts it must meet are in `src/data/territories/history.txt`),
+   `python3 scripts/correct-empires.py` (the same for the other states, with their own
+   `history.txt`; runs once on freshly extended shapes) and `npx tsx scripts/pack-shapes.ts`
+
+A new Cliopatria release: `ingest-cliopatria.py <cliopatria.geojson>` → `clip-to-land.py
+<ne_50m_land.json> empires` → `extend-to-sea.py <dir>/water empires` → `correct-empires.py` →
+`pack-shapes.ts` → `build-runtime-registry.py`, `build-entity-search.py`, `build-manifest.py`.
+`npx vitest run src/data/empires` then says which facts the new release breaks.
 
 `build-roads.py <roads.geojson>` packs Itiner-e's network for the browser and dates both road
 networks by the year their land became Roman; rerun it after a change to `territories.json`.
