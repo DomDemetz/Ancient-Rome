@@ -235,22 +235,17 @@
         "content": "By February 44 BC Caesar was dictator for life. Some sixty senators were in on the plan. On 15 March they met him in the hall behind Pompey's theater, where the senate was sitting that day, and stabbed him twenty-three times. He fell at the foot of a statue of Pompey. Only one of the wounds, his doctor found, would have killed him.\n\nBrutus and Cassius had a plan for the murder and none for the day after. Caesar's heir was eighteen years old, and few took him seriously. Within three years the leading murderers were dead and there were new lists of names in the Forum. Cicero was on the first of them.",
         "entityIds": ["assassination-of-caesar", "marcus-brutus", "julius-caesar", "cicero"],
         "year": -44,
-        "layers": [
-          "showDataset:theater",
-          "showDataset:temple",
-          "showDataset:building",
-          "showDataset:forum"
-        ],
+        "layers": ["showRoads"],
         "mapCenter": [41.8953, 12.4745],
         "mapZoom": 15,
         "marks": [
           {
-            "name": "Pompey's theater",
+            "name": "Theater of Pompey",
             "at": [41.8953, 12.4739],
             "side": "left"
           },
           {
-            "name": "Forum",
+            "name": "Roman Forum",
             "at": [41.8925, 12.4853]
           }
         ]
@@ -646,6 +641,129 @@
     ]
   },
   {
+    "id": "one-city",
+    "title": "One City, Street by Street",
+    "description": "Rome itself, from huts on a hill to cardinals locked in a ruin: the same streets at nine moments.",
+    "tags": ["rome", "buildings", "daily life"],
+    "steps": [
+      {
+        "id": "city-huts",
+        "title": "Huts and a Swamp",
+        "content": "You are looking at about two kilometers of the Tiber. The hills were dry and easy to defend, so people lived up there: on the Palatine, the Quirinal, the Esquiline. The valley between them was a marsh where they buried their dead.\n\nAround 600 BC, under the kings, someone did the first great piece of Roman engineering. A canal drained the marsh, the ground was raised with thousands of tons of earth, and a square was laid on top. Everything called a forum since is named after this one.",
+        "entityIds": ["romulus", "rome"],
+        "year": -600,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8905, 12.4865],
+        "mapZoom": 15
+      },
+      {
+        "id": "city-wall",
+        "title": "Eleven Kilometers of Stone",
+        "content": "The Gauls had walked in around 390 BC and plundered the place. A few years later the Romans began a wall, eleven kilometers long and in places ten meters high. Much of the stone came from the quarries of Veii, a rival they had just destroyed. When Hannibal rode up to look at it in 211 BC, he turned around.\n\nIn 312 BC the censor Appius Claudius started two things at once: the first aqueduct and the Via Appia, which leaves the city through the gate at the bottom of the map.",
+        "entityIds": ["sack-by-gauls", "via-appia"],
+        "year": -300,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8915, 12.4885],
+        "mapZoom": 14,
+        "marks": [
+          {
+            "name": "Porta Capena",
+            "at": [41.88394, 12.4905]
+          }
+        ]
+      },
+      {
+        "id": "city-marble",
+        "title": "Building for Votes",
+        "content": "A city of brick, wood and rented rooms, and in the middle of it two men trying to outbuild each other. In 55 BC Pompey opened the first stone theater in Rome. Permanent theaters were frowned upon, so he put a temple of Venus at the top of the seats and called the seats its steps.\n\nCaesar answered with a new forum. The houses he had to buy for it are said to have cost a hundred million sesterces, before a single stone was laid. The money came from Gaul.",
+        "entityIds": ["pompey", "julius-caesar"],
+        "year": -46,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8945, 12.48],
+        "mapZoom": 15
+      },
+      {
+        "id": "city-augustus",
+        "title": "Brick into Marble",
+        "content": "Augustus claimed that he had found a city of brick and left one of marble. In a single year, he writes, he repaired eighty-two temples. The plain in the river bend, where the army used to train, filled up with buildings: a voting hall, a Pantheon, the first great public baths, a theater named after his dead nephew.\n\nThe baths needed water, and his friend Agrippa built an aqueduct for them in 19 BC. It is the only one that never quite stopped. The Trevi Fountain still runs on it. At the top stands the tomb Augustus had begun in his thirties, a round hill of stone almost ninety meters across.",
+        "entityIds": ["augustus", "res-gestae-divi-augusti"],
+        "year": 14,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8995, 12.4775],
+        "mapZoom": 14
+      },
+      {
+        "id": "city-nero",
+        "title": "The Fire and the Lake",
+        "content": "In July 64 a fire broke out in the shops by the Circus Maximus and burned for nine days. Of the city's fourteen districts, Tacitus writes, three were razed and only four were untouched.\n\nNero took part of the burned land for himself. He built a palace with an artificial lake, vineyards and a bronze statue some thirty meters high at the door. A rhyme went around: Rome is turning into one house, move to Veii, citizens, unless the house gets to Veii too. He had four years to enjoy it.",
+        "entityIds": ["nero", "great-fire-of-rome"],
+        "year": 66,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8895, 12.4915],
+        "mapZoom": 15
+      },
+      {
+        "id": "city-peak",
+        "title": "A Million People",
+        "content": "Where the lake was, there is now the Colosseum. On top of Nero's palace stand the baths of Trajan. For Trajan's Forum they cut away the slope of a hill, and his column, by its inscription, shows how high the ground had been.\n\nAbout a million people lived here. No city in Europe was that large again until London around 1800. Most of them had a room or two in a block of flats, with a shop at street level, no kitchen, and the bath around the corner. The state handed out free grain to some two hundred thousand of them.",
+        "entityIds": ["hadrian", "trajan", "colosseum", "vespasian"],
+        "year": 130,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8925, 12.4865],
+        "mapZoom": 15
+      },
+      {
+        "id": "city-walls-again",
+        "title": "Walls Again",
+        "content": "For centuries Rome had needed no wall. In 271, with Germanic raiders in Italy, the emperor Aurelian began one: nineteen kilometers, in such a hurry that a pyramid, an aqueduct and a barracks were simply built into it.\n\nBehind it the city went on building. The baths of Diocletian were the largest of all. But the emperors now lived closer to the borders, and in 330 Constantine gave the empire a second capital on the Bosporus. What he left in Rome were churches, one of them out by the Vatican, over a cemetery where people said Saint Peter was buried.",
+        "entityIds": ["diocletian", "constantine"],
+        "year": 335,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8935, 12.487],
+        "mapZoom": 14,
+        "marks": [
+          {
+            "name": "Pyramid of Cestius",
+            "at": [41.8764, 12.4809],
+            "side": "bottom"
+          }
+        ]
+      },
+      {
+        "id": "city-empty",
+        "title": "Too Big for Its People",
+        "content": "In 537 the Goths besieged Rome and cut its aqueducts. The baths went cold and never opened again. Nine years later another Gothic army drove everyone out, and a chronicle says that for forty days only animals lived in the city.\n\nPeople came back, some tens of thousands inside walls made for a million. They moved down to the river, because that was where the water was. The hills turned into vineyards and fields. In 609 the emperor in Constantinople gave the pope an old temple to use as a church. That is why the Pantheon still has its roof.",
+        "entityIds": [],
+        "year": 610,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8935, 12.4835],
+        "mapZoom": 14,
+        "marks": [
+          {
+            "name": "Pantheon",
+            "at": [41.8986, 12.4769]
+          }
+        ]
+      },
+      {
+        "id": "city-towers",
+        "title": "Living in the Ruins",
+        "content": "By the Middle Ages the ruins had new tenants. The Frangipane family turned the Colosseum into a castle. Others lived in the theater of Marcellus. There were towers everywhere, hundreds of them, and the families in them shot at each other. In 1257 a city governor had about 140 pulled down.\n\nIn 1241 the cardinals could not agree on a pope, so the senator of Rome locked them into the Septizodium, once the emperors' showpiece fountain. The roof leaked, the guards used it as a toilet, and one cardinal died. After about a month they chose Celestine IV, who died sixteen days later.",
+        "entityIds": [],
+        "year": 1241,
+        "layers": ["showRoads"],
+        "mapCenter": [41.8925, 12.484],
+        "mapZoom": 15,
+        "marks": [
+          {
+            "name": "Septizodium",
+            "at": [41.88565, 12.48872]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "engineering-a-civilization",
     "title": "Engineering a Civilization",
     "description": "Water, roads and concrete: what Roman builders could do, and why some of it still stands.",
@@ -684,14 +802,7 @@
         "content": "Nero had an artificial lake here. The emperors after him drained it and gave the place to the public. In AD 80 it opened with a hundred days of games. It is still the largest amphitheater ever built: 48 meters high, with room for about fifty thousand and eighty arches at street level. All but four of them were numbered, and the number was on your ticket.\n\nThe cellars came a few years later: two floors of corridors and cages, with some two dozen lifts that brought animals and scenery up through the floor of the arena.",
         "entityIds": ["colosseum", "vespasian", "titus", "nero"],
         "year": 80,
-        "layers": [
-          "showDataset:amphitheater",
-          "showDataset:temple",
-          "showDataset:building",
-          "showDataset:forum",
-          "showDataset:bath",
-          "showDataset:theater"
-        ],
+        "layers": ["showRoads"],
         "mapCenter": [41.8902, 12.4922],
         "mapZoom": 15,
         "marks": [
@@ -723,14 +834,7 @@
         "content": "The Pantheon's dome is 43 meters across. Nobody built a wider one for 1,300 years, and none of plain concrete without steel is wider even now. Its builders mixed heavy stone into the concrete at the bottom and light pumice at the top. The hole in the middle is almost nine meters wide and open. When it rains, it rains in.\n\nThe secret was volcanic ash from the Bay of Naples. Mixed with lime it sets hard even under water, and in harbor piers the sea has made it stronger ever since. The name on the front is Agrippa's, who had built an earlier temple on the spot. Hadrian, who finished this one, left his own name off.",
         "entityIds": ["hadrian", "augustus"],
         "year": 126,
-        "layers": [
-          "showDataset:temple",
-          "showDataset:building",
-          "showDataset:theater",
-          "showDataset:bath",
-          "showDataset:forum",
-          "showDataset:circus"
-        ],
+        "layers": ["showRoads"],
         "mapCenter": [41.8986, 12.4769],
         "mapZoom": 15,
         "marks": [

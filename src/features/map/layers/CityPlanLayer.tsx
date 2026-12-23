@@ -6,6 +6,8 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { formatYear } from '@/lib/geo'
 import { buildPopup, esc } from '@/lib/wiki-popup'
 import { useTimelineStore } from '@/stores/useTimelineStore'
+import { useUIStore } from '@/stores/useUIStore'
+import type { StoryMark } from '@/types'
 import { GROUND } from '../ground/palette'
 import { labelProjector } from './labelCollision'
 import { anchorOf, distanceToPath, inArea, shift } from './planGeometry'
@@ -118,12 +120,17 @@ function namesFor(
   year: number,
   zoom: number,
   bounds: L.LatLngBounds,
+  marks: StoryMark[],
 ): Name[] {
   const { x, y, pxPerDegX } = labelProjector(zoom)
   const taken: Array<[number, number, number, number]> = []
   const out: Name[] = []
   const view = bounds.pad(0.05)
+  // what a story points at has its name already
+  const told = new Set(marks.map((m) => m.name))
+  for (const m of marks) taken.push([x(m.at[1]), y(m.at[0]), 12, 12])
   const put = (name: Name, half: number, tall = 8) => {
+    if (told.has(name.text)) return
     if (!view.contains([name.at[1], name.at[0]])) return
     const turn = (Math.abs(name.angle) * Math.PI) / 180
     const [w, h] = [
@@ -192,6 +199,7 @@ export function CityPlanLayer() {
   const plan = useCityPlan()
   const { zoom, bounds } = useMapViewport()
   const year = useTimelineStore((s) => s.currentYear)
+  const marks = useUIStore((s) => s.storyMarks)
 
   // one canvas of its own, under the roads and every dot
   const canvas = useMemo(() => {
@@ -315,8 +323,8 @@ export function CityPlanLayer() {
   }, [map])
 
   const names = useMemo(
-    () => (plan ? namesFor(plan, shown, year, zoom, bounds) : []),
-    [plan, shown, year, zoom, bounds],
+    () => (plan ? namesFor(plan, shown, year, zoom, bounds, marks) : []),
+    [plan, shown, year, zoom, bounds, marks],
   )
 
   return (
