@@ -17,6 +17,7 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { baseTooltipHtml, displayName } from './placeTooltip'
 import empiresSearchJson from '@/data/registry/empires-search.json'
 import { approximateStyle } from './approximate'
+import { keepOnTop, raiseCities } from './lineOrder'
 import { imperialAnchors } from './imperialAnchors'
 import { labelProjector } from './labelCollision'
 
@@ -408,20 +409,26 @@ export function PlacesLayer({
         marker.addTo(map)
         entries.set(p.id, { marker, tooltipKey: effectiveKey })
       }
+      keepOnTop(entries.get(p.id)!.marker, isCity)
     }
 
     for (const [id, entry] of entries) {
       if (!nextIds.has(id)) {
+        keepOnTop(entry.marker, false)
         entry.marker.remove()
         entries.delete(id)
       }
     }
+    raiseCities()
   }, [visible, minorLabelIds, cityLabelIds, currentYear, showCities, zoom, map])
 
   useEffect(() => {
     const entries = markersRef.current
     return () => {
-      for (const entry of entries.values()) entry.marker.remove()
+      for (const entry of entries.values()) {
+        keepOnTop(entry.marker, false)
+        entry.marker.remove()
+      }
       entries.clear()
     }
   }, [])

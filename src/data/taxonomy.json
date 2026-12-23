@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "THE taxonomy (2026-07-11, categories = the app's original seven (Dominik 2026-07-11: no invented names); designed with Dominik against docs/taxonomy-profile.md). One controlled kind list; category derived; every source vocabulary maps here and dies at ingest. Kinds mapping to null are dropped from the atlas (they stay in the entity table). UI panel/legend/colors read categories; popups/search read kind labels. Category colors here are THE palette — map dots, search chips, legend all derive from them.",
+  "comment": "THE taxonomy (2026-07-11, categories = the app's original seven (Dominik 2026-07-11: no invented names); designed with Dominik against docs/taxonomy-profile.md). One controlled kind list; category derived; every source vocabulary maps here and dies at ingest. Kinds mapping to null are dropped from the atlas (they stay in the entity table). UI panel/legend/colors read categories; popups/search read kind labels. Category colors here are THE palette — map dots, search chips, legend all derive from them. A kind may carry its own 'fill': the family's hue in another shade, so that a legend can tell mines from wrecks (2026-12-23).",
   "categories": {
     "settlement": {
       "label": "Settlements",
@@ -50,35 +50,43 @@
     },
     "forum": {
       "category": "cities",
-      "label": "Forum"
+      "label": "Forum",
+      "fill": "#fff6e0"
     },
     "basilica": {
       "category": "cities",
-      "label": "Basilica"
+      "label": "Basilica",
+      "fill": "#d8cc9c"
     },
     "palace": {
       "category": "cities",
-      "label": "Palace"
+      "label": "Palace",
+      "fill": "#f6d5b5"
     },
     "theater": {
       "category": "cities",
-      "label": "Theater"
+      "label": "Theater",
+      "fill": "#efc894"
     },
     "amphitheater": {
       "category": "cities",
-      "label": "Amphitheater"
+      "label": "Amphitheater",
+      "fill": "#e6ac84"
     },
     "circus": {
       "category": "cities",
-      "label": "Circus"
+      "label": "Circus",
+      "fill": "#dcc0a0"
     },
     "wall": {
       "category": "cities",
-      "label": "City Wall"
+      "label": "City Wall",
+      "fill": "#b7ac97"
     },
     "gate": {
       "category": "cities",
-      "label": "Gate"
+      "label": "Gate",
+      "fill": "#cdb896"
     },
     "building": {
       "category": "cities",
@@ -90,11 +98,13 @@
     },
     "townhouse": {
       "category": "rural",
-      "label": "Townhouse"
+      "label": "Townhouse",
+      "fill": "#57ab80"
     },
     "farm": {
       "category": "rural",
-      "label": "Farm"
+      "label": "Farm",
+      "fill": "#b9d877"
     },
     "fort": {
       "category": "military",
@@ -102,15 +112,18 @@
     },
     "watchtower": {
       "category": "military",
-      "label": "Watchtower"
+      "label": "Watchtower",
+      "fill": "#f7a58d"
     },
     "camp": {
       "category": "military",
-      "label": "Camp"
+      "label": "Camp",
+      "fill": "#c8443c"
     },
     "fortification": {
       "category": "military",
-      "label": "Fortification"
+      "label": "Fortification",
+      "fill": "#ff8a5c"
     },
     "temple": {
       "category": "religious",
@@ -118,27 +131,33 @@
     },
     "sanctuary": {
       "category": "religious",
-      "label": "Sanctuary"
+      "label": "Sanctuary",
+      "fill": "#f8e08e"
     },
     "church": {
       "category": "religious",
-      "label": "Church"
+      "label": "Church",
+      "fill": "#dd9a30"
     },
     "monastery": {
       "category": "religious",
-      "label": "Monastery"
+      "label": "Monastery",
+      "fill": "#c2a84e"
     },
     "tomb": {
       "category": "funerary",
-      "label": "Tomb"
+      "label": "Tomb",
+      "fill": "#8e63bd"
     },
     "tumulus": {
       "category": "funerary",
-      "label": "Tumulus"
+      "label": "Tumulus",
+      "fill": "#9a90dc"
     },
     "pyramid": {
       "category": "funerary",
-      "label": "Pyramid"
+      "label": "Pyramid",
+      "fill": "#c994b8"
     },
     "cemetery": {
       "category": "funerary",
@@ -146,11 +165,13 @@
     },
     "mausoleum": {
       "category": "funerary",
-      "label": "Mausoleum"
+      "label": "Mausoleum",
+      "fill": "#d6abe6"
     },
     "monument": {
       "category": "funerary",
-      "label": "Monument"
+      "label": "Monument",
+      "fill": "#e3b3d6"
     },
     "mine": {
       "category": "production",
@@ -158,15 +179,18 @@
     },
     "press": {
       "category": "production",
-      "label": "Press"
+      "label": "Press",
+      "fill": "#b3a83f"
     },
     "workshop": {
       "category": "production",
-      "label": "Workshop"
+      "label": "Workshop",
+      "fill": "#dcb98f"
     },
     "shipwreck": {
       "category": "production",
-      "label": "Shipwreck"
+      "label": "Shipwreck",
+      "fill": "#f2a98a"
     },
     "port": {
       "category": "infrastructure",
@@ -174,39 +198,48 @@
     },
     "road": {
       "category": "infrastructure",
-      "label": "Road"
+      "label": "Road",
+      "fill": "#a3b9d1"
     },
     "road-station": {
       "category": "infrastructure",
-      "label": "Road Station"
+      "label": "Road Station",
+      "fill": "#8fa4e6"
     },
     "bridge": {
       "category": "infrastructure",
-      "label": "Bridge"
+      "label": "Bridge",
+      "fill": "#5ba3ad"
     },
     "bath": {
       "category": "infrastructure",
-      "label": "Bath"
+      "label": "Bath",
+      "fill": "#6590dc"
     },
     "aqueduct": {
       "category": "infrastructure",
-      "label": "Aqueduct"
+      "label": "Aqueduct",
+      "fill": "#93d9ea"
     },
     "dam": {
       "category": "infrastructure",
-      "label": "Dam / Reservoir"
+      "label": "Dam / Reservoir",
+      "fill": "#4d82ad"
     },
     "cistern": {
       "category": "infrastructure",
-      "label": "Cistern"
+      "label": "Cistern",
+      "fill": "#7fc0c4"
     },
     "lighthouse": {
       "category": "infrastructure",
-      "label": "Lighthouse"
+      "label": "Lighthouse",
+      "fill": "#c4e0f5"
     },
     "pass": {
       "category": "infrastructure",
-      "label": "Mountain Pass"
+      "label": "Mountain Pass",
+      "fill": "#adc6cc"
     }
   },
   "synonyms": {

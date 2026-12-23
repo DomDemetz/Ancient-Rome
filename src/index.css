@@ -1,8 +1,13 @@
-@import 'tailwindcss';
+/* Class names live in the code. Left to itself Tailwind also reads the 100 MB of
+   data, takes place names for utilities and ships 0.9 MB of rules for them. */
+@import 'tailwindcss' source('.');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/playfair-display';
+
+@source not './data/**/*.json';
+@source '../index.html';
 
 @custom-variant dark (&:is(.dark *));
 

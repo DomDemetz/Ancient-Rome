@@ -69,6 +69,9 @@ antiquity and dates five periods (archaic to 490 BC, classical to 330, hellenist
 - **Pella and Oiniadai**: open water until 330 BC (AWMC's classical shape), land after.
 - **Utica**: the hellenistic shape until 30 BC, then the late one, since the Bagradas
   had silted the bay by the empire. AWMC has no roman shape there.
+- **Tiber**: today's course from OpenStreetMap (`scripts/rivers-close.json`). AWMC's line, drawn
+  for 1:500,000, ran up to a kilometer west of the city; today's passes under every known
+  bridge. The loop at Ostia that a flood cut off in 1557 is missing.
 - **Head of the Persian Gulf**: AWMC's late shape for all of antiquity. It surely lay
   further north in earlier centuries; how far is disputed.
 - **After AD 640** the undated base coast is shown.

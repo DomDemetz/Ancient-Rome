@@ -39,6 +39,9 @@ crimson family is exclusive to the territory layer.
   (EmpiresLayer) — ochre/moss/terracotta family, hashed stably by polity name.
   Vassals wear their suzerain's hue with a ±lightness member shade.
   Borders are each polity's own color at ~58% brightness.
+- **Site dots**: the family gives the hue (`taxonomy.json` categories), a kind may take its own
+  shade of it (`kinds.*.fill`), so that a legend can tell mines from wrecks from presses.
+- **What lies on what**: water, lines, small dots, great cities (`layers/lineOrder.ts`).
 - **Muted status colors**: errors `bg-red-950/90 text-red-200`; success is
   parchment, NOT green (the SOURCES chip precedent).
 

@@ -10,6 +10,7 @@ Sources (see DATA-SOURCES.md):
     `openwater_base` = the same idea at 1:1M for the rest of Afro-Eurasia.
     `<period>_open_water` = water that existed in that period only.
     `inland-water-osm`, `awmc-osm-rivers` = lakes and ranked rivers.
+  - rivers-close.json: the Tiber as it runs today (OpenStreetMap, ODbL).
   - DARE water (already in the repo): the great rivers, for the overview.
   - Natural Earth (public domain) beyond all of them.
 
@@ -293,6 +294,18 @@ def finer(great, rivers):
     return out + [(0, p) for p in left]
 
 
+def close(rivers):
+    """rivers-close.json takes the place of the lines that run along it."""
+    with open(os.path.join(HERE, "rivers-close.json")) as f:
+        new = [merc(shapely.from_geojson(json.dumps(x["geometry"]))) for x in json.load(f)["features"]]
+    km = 1 / 40075 / math.cos(math.radians(42))
+    along = shapely.union_all([g.buffer(4 * km, quad_segs=2) for g in new])
+    old = [i for i, (rank, g) in enumerate(rivers) if g.intersects(along) and g.length > 15 * km
+           and shapely.intersection(g, along).length > 0.7 * g.length and shapely.intersection(g, along).length > 15 * km]
+    print(f"close rivers: {len(new)}, in place of {len(old)} lines")
+    return [r for i, r in enumerate(rivers) if i not in set(old)] + [(0, g) for g in new]
+
+
 def inland(src):
     """Lakes and rivers per level: ([geometry], [(rank, geometry)])."""
     a = pyogrio.read_dataframe(os.path.join(src, "inland-water-osm.shp"))
@@ -303,7 +316,7 @@ def inland(src):
     with open(os.path.join(HERE, "..", "src", "data", "dare", "water.json")) as f:
         dare = json.load(f)["features"]
     great = [merc(shapely.from_geojson(json.dumps(f["geometry"]))) for f in dare if f["properties"]["kind"] == "river" and f["properties"].get("name") != "Amnis Traianus"]
-    rivers7 = finer(great, rivers7)
+    rivers7 = close(finer(great, rivers7))
     x0, y0, x1, y1 = a.total_bounds
     far = lambda g: not hit(g.bounds, (x0, y0, x1, y1))
     nl = pyogrio.read_dataframe(os.path.join(src, "ne_10m_lakes.json"))

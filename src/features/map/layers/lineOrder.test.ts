@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import L from 'leaflet'
-import { TO_BACK, underDots } from './lineOrder'
+import { keepOnTop, raiseCities, TO_BACK, underDots } from './lineOrder'
 
 const line = (color: string, n = 1) => {
   const g = L.geoJSON(
@@ -37,5 +37,22 @@ describe('lines lie under dots', () => {
     L.polyline([[0, 0], [1, 1]], { className: 'lane' }).on(TO_BACK).addTo(map) // prettier-ignore
     expect(painted(map)).toEqual(['lane', 'back0', 'later0', 'rome'])
     dot.remove()
+  })
+  it('and a great city over the dots that came after it', () => {
+    const map = L.map(document.createElement('div'), {
+      center: [0, 0],
+      zoom: 2,
+      renderer: L.svg(),
+    })
+    const dot = (className: string) => L.circleMarker([0, 0], { className }).addTo(map)
+    const rome = dot('rome')
+    keepOnTop(rome, true)
+    dot('port')
+    raiseCities()
+    expect(painted(map)).toEqual(['port', 'rome'])
+    keepOnTop(rome, false)
+    dot('villa')
+    raiseCities()
+    expect(painted(map)).toEqual(['port', 'rome', 'villa'])
   })
 })

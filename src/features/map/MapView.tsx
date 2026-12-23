@@ -475,7 +475,11 @@ export function MapView() {
             {showRoads && roadsData && <RoadLayer data={roadsData} />}
             {showItinereRoads && itinereRoadsData && <ItinereRoadLayer data={itinereRoadsData} />}
             {showTradeNetwork && tradeNetworkData && (
-              <TradeNetworkLayer data={tradeNetworkData} placesOn={showSettlements || showCities} />
+              <TradeNetworkLayer
+                data={tradeNetworkData}
+                placesOn={showSettlements || showCities}
+                roadsOn={showRoads}
+              />
             )}
 
             {/* THE canonical place layer — one node per real place, merged from

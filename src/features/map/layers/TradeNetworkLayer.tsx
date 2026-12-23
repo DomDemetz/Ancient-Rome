@@ -15,7 +15,12 @@ interface TradeNetworkLayerProps {
    * topology junctions (capes, river mouths) that aren't places.
    */
   placesOn: boolean
+  /** Roads visible: the network's own road links would lie on them as chords. */
+  roadsOn: boolean
 }
+
+// up close a river link is a stray line beside the river it stands for
+const RIVER_LINKS_MAX_ZOOM = 9
 
 // muted family — sea routes in a hushed slate-teal instead of loud cyan,
 // so the network reads as currents under the empires, not a cage over them
@@ -70,7 +75,7 @@ function sitePopupHtml(site: TradeNode): string {
   })
 }
 
-export function TradeNetworkLayer({ data, placesOn }: TradeNetworkLayerProps) {
+export function TradeNetworkLayer({ data, placesOn, roadsOn }: TradeNetworkLayerProps) {
   const { zoom, bounds } = useMapViewport()
   const currentYear = useTimelineStore((s) => s.currentYear)
 
@@ -88,6 +93,8 @@ export function TradeNetworkLayer({ data, placesOn }: TradeNetworkLayerProps) {
     if (zoom < 4) return []
     return data.routes.filter((r) => {
       if (!r.coordinates || r.coordinates.length < 2) return false
+      if (r.transportType === 'road' && roadsOn) return false
+      if (r.transportType === 'river' && zoom > RIVER_LINKS_MAX_ZOOM) return false
       // Temporal filtering
       if (!shouldShowTemporal(r.territoryYear, r.declineYear, currentYear)) return false
       if (zoom >= 7) {
@@ -101,7 +108,7 @@ export function TradeNetworkLayer({ data, placesOn }: TradeNetworkLayerProps) {
       }
       return true
     })
-  }, [data.routes, zoom, bounds, currentYear])
+  }, [data.routes, zoom, bounds, currentYear, roadsOn])
 
   // Filter visible sites
   const visibleSites = useMemo(() => {

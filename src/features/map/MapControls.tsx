@@ -404,7 +404,7 @@ function ShareButton({ isMobile }: { isMobile: boolean }) {
         'group flex items-center justify-center rounded-xl backdrop-blur-md border transition-all duration-200',
         isMobile
           ? 'size-10 shadow-[0_2px_12px_rgba(0,0,0,0.5)]'
-          : 'gap-2 px-3 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.5)]',
+          : 'px-3 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.5)]',
         copied
           ? 'bg-amber-500/15 border-amber-500/25 text-amber-400'
           : 'bg-[#0a0a0c]/85 border-white/[0.08] text-slate-400 hover:text-white hover:border-white/[0.12] active:text-amber-400',
@@ -421,8 +421,8 @@ function ShareButton({ isMobile }: { isMobile: boolean }) {
           className={cn(
             'text-[10px] font-bold uppercase tracking-[0.1em] transition-all duration-200',
             copied
-              ? 'opacity-100'
-              : 'opacity-0 w-0 overflow-hidden group-hover:opacity-100 group-hover:w-auto',
+              ? 'ml-2 opacity-100'
+              : 'w-0 overflow-hidden opacity-0 group-hover:ml-2 group-hover:w-auto group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-auto group-focus-visible:opacity-100',
           )}
         >
           {copied ? 'Copied' : 'Share'}

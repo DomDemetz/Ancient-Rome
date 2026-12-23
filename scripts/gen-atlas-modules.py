@@ -41,7 +41,8 @@ ACTIVE = {"cities": "bg-amber-900/80 border-amber-600 text-amber-100 hover:bg-am
 PLURAL = {"Mine / Quarry": "Mines & Quarries", "Dam / Reservoir": "Dams & Reservoirs",
           "City Wall": "City Walls", "Mountain Pass": "Mountain Passes",
           "Church": "Churches", "Circus": "Circuses", "Monastery": "Monasteries",
-          "Cemetery": "Cemeteries", "Sanctuary": "Sanctuaries", "Press": "Presses"}
+          "Cemetery": "Cemeteries", "Sanctuary": "Sanctuaries", "Press": "Presses",
+          "Tumulus": "Tumuli"}
 
 
 def plural(label):
@@ -61,7 +62,7 @@ def main():
     group: '{KIND_GROUP.get(kind, GROUP[v["category"]])}',
     file: '{kind}',
     color: '{cat["color"]}',
-    fillColor: '{cat["fill"]}',
+    fillColor: '{v.get("fill", cat["fill"])}',
     minZoom: 5,
     temporalFilter: true,
     activeClass: '{ACTIVE[v["category"]]}',

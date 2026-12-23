@@ -9,6 +9,7 @@ import { appendCrossRefTooltip, appendWikiTooltip, buildPopup, esc } from '@/lib
 import { useEntityKnowledge } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
 import { approximateNote, approximateStyle } from './approximate'
+import { raiseCities } from './lineOrder'
 import { inWindow } from './temporal'
 import { sampleSites } from './siteSampling'
 
@@ -140,19 +141,30 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
     if (e && popupRef.current?.isOpen()) openPopup(e)
   }, [openPopup])
 
-  const markersRef = useRef<L.CircleMarker[]>([])
+  // Diffed against what is on the map: a pan or a year keeps most dots, and
+  // tearing down five hundred to put four hundred and ninety back made it stutter
+  const markersRef = useRef(new Map<string, L.CircleMarker>())
+  const lookRef = useRef('')
 
   useEffect(() => {
-    for (const m of markersRef.current) m.remove()
-    markersRef.current = []
-
+    const markers = markersRef.current
     // grow with zoom: a 2px dot is a ~4px hit target (the Pompeii lesson)
     const baseRadius = zoom >= 14 ? 5 : zoom >= 11 ? 4 : zoom >= 8 ? 3.5 : zoom >= 6 ? 3 : 2
+    const look = `${baseRadius} ${config.color} ${config.fillColor}`
+    const wanted = new Set(visible.map((e) => e.i))
+    for (const [id, m] of markers) {
+      if (look === lookRef.current && wanted.has(id)) continue
+      m.remove()
+      markers.delete(id)
+    }
+    lookRef.current = look
 
     for (const e of visible) {
+      if (markers.has(e.i)) continue
+      // texture dots recede; knowledge dots read as clickable
+      const radius = e.t === 3 ? baseRadius - 1 : baseRadius
       const marker = L.circleMarker([e.la, e.lo], {
-        // texture dots recede; knowledge dots read as clickable
-        radius: e.t === 3 ? baseRadius - 1 : baseRadius,
+        radius,
         color: e.t === 1 ? config.color : 'transparent',
         weight: e.t === 1 ? 1 : 0,
         fillColor: config.fillColor,
@@ -168,20 +180,22 @@ export function AtlasLayer({ data, config }: AtlasLayerProps) {
         })
       }
       marker.on('mouseover', () => marker.setRadius(baseRadius + 2))
-      marker.on('mouseout', () => marker.setRadius(e.t === 3 ? baseRadius - 1 : baseRadius))
+      marker.on('mouseout', () => marker.setRadius(radius))
       marker.on('click', () => {
         setWantKnowledge(true)
         openPopupRef.current(e)
       })
       marker.addTo(map)
-      markersRef.current.push(marker)
+      markers.set(e.i, marker)
     }
+    raiseCities()
   }, [visible, zoom, map, config.color, config.fillColor])
 
   useEffect(() => {
+    const markers = markersRef.current
     return () => {
-      for (const m of markersRef.current) m.remove()
-      markersRef.current = []
+      for (const m of markers.values()) m.remove()
+      markers.clear()
     }
   }, [])
 
