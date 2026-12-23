@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { GeoJSON, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import type { EmpireShape } from '@/data/empires'
+import { parseFamily, tintOf } from '@/data/empires/tints'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapLayerStore } from '@/stores/useMapLayerStore'
 import { buildPopup, esc } from '@/lib/wiki-popup'
@@ -14,73 +15,9 @@ interface EmpiresLayerProps {
   data: EmpireShape[]
 }
 
-/**
- * Curated cartographic palette — muted earth-and-mineral tints that belong
- * to the atlas's amber-on-dark identity (a hashed hue wheel read like a
- * board game). Rome's imperial red band stays exclusive to the territory
- * layer: a terracotta made Britons and Satavahanas look Roman. Assignment is stable per polity name across years and sessions.
- */
-const POLITY_PALETTE = [
-  '#b8966a', // ochre
-  '#96a46b', // moss
-  '#a9a25c', // mustard
-  '#7c98aa', // slate blue
-  '#a488b8', // dusty violet
-  '#6fa89a', // verdigris
-  '#b8a16a', // sand
-  '#8a9679', // olive drab
-  '#af8c79', // clay
-  '#6b96a4', // petrol
-  '#9a87a8', // heather
-  '#7caa85', // sage
-  '#9db0a0', // celadon
-  '#87a4b8', // haze blue
-  '#a8966f', // bronze
-  '#79969a', // pewter
-]
-
-function hashStr(s: string): number {
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0
-  return h
-}
-
-/** Cliopatria's memberOf is a semicolon list of parenthesized umbrellas,
- *  outermost first — "(Merovingian Empire);(Kingdom of the Franks)". The
- *  family is the outermost one; rendering the raw string leaks ");(". */
-function parseFamily(memberOf?: string): string | undefined {
-  if (!memberOf) return undefined
-  const first = memberOf.split(';')[0]?.replace(/[()]/g, '').trim()
-  return first && first.length > 2 ? first : undefined
-}
-
-/** Vassals wear their suzerain's hue with a per-member shade — feudal
- *  fragmentation reads as texture WITHIN a realm (France's duchies, the
- *  HRE minors, the taifas), not as unrelated confetti beside it. */
-function polityColor(name: string, memberOf?: string): string {
-  const family = parseFamily(memberOf) ?? name
-  const base = POLITY_PALETTE[hashStr(family) % POLITY_PALETTE.length]
-  if (family === name) return base
-  // member shade: nudge lightness by a stable ±12% step
-  const n = parseInt(base.slice(1), 16)
-  const step = (hashStr(name) % 5) - 2 // -2..2
-  const f = (v: number) => {
-    const adj = v + step * 0.06 * (step > 0 ? 255 - v : v)
-    return Math.max(0, Math.min(255, Math.round(adj)))
-  }
-  return `#${f(n >> 16)
-    .toString(16)
-    .padStart(2, '0')}${f((n >> 8) & 255)
-    .toString(16)
-    .padStart(2, '0')}${f(n & 255)
-    .toString(16)
-    .padStart(2, '0')}`
-}
-
-/** Border ink: the polity's own color darkened ~40% — the paper-atlas
+/** Border ink: the state's own color darkened ~40% — the paper-atlas
  *  convention (crisp state edges, no added hue noise). */
-function polityBorder(name: string, memberOf?: string): string {
-  const hex = polityColor(name, memberOf)
+function borderInk(hex: string): string {
   const n = parseInt(hex.slice(1), 16)
   const d = (v: number) => Math.round(v * 0.58)
   return `rgb(${d(n >> 16)}, ${d((n >> 8) & 255)}, ${d(n & 255)})`
@@ -320,14 +257,14 @@ export function EmpiresLayer({ data }: EmpiresLayerProps) {
   return (
     <>
       {visible.map((e) => {
-        const color = polityColor(e.name, e.memberOf)
+        const color = tintOf(e.tint, e.shade)
         return (
           <GeoJSON
             key={e.id}
             data={e.geometry as GeoJSON.GeometryObject}
             pane="empiresFill"
             style={{
-              color: polityBorder(e.name, e.memberOf),
+              color: borderInk(color),
               weight: 1.6,
               opacity: 0.65,
               fillColor: color,

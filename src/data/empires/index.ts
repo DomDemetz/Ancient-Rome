@@ -14,6 +14,9 @@ export interface EmpireShape {
   /** Wikipedia article title */
   wp?: string
   memberOf?: string
+  /** place in TINTS and step of brightness: neighbors differ (scripts/lib/tint-states.ts) */
+  tint: number
+  shade: number
   /** km² (Cliopatria's own figure) */
   area: number
   /** label anchor [lat, lng] — centroid of the largest polygon */

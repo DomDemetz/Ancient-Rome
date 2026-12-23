@@ -4,6 +4,7 @@
  *   empires/empires.json         -> empires/era-<n>.topo.json, one per era:
  *     a 117 AD view needs the shapes of 0-500, not five thousand years. A
  *     shape that spans a boundary is in both (the loader drops doubles).
+ *     Each state gets its color here, so that no two neighbors share one.
  * The plain GeoJSON files stay the source every other script reads.
  *
  * Run: npx tsx scripts/pack-shapes.ts [territories|empires]   (default: both)
@@ -14,6 +15,7 @@ import { gzipSync } from 'node:zlib'
 import { topology } from 'topojson-server'
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { EMPIRE_ERAS } from '../src/data/empires/eras'
+import { tintStates, type State } from './lib/tint-states'
 
 /** Grid of the stored points: 0.001 degree is about 100 m. */
 const STEP = 0.001
@@ -62,11 +64,6 @@ function pack(shapes: Shape[], out: string) {
 interface Snapshot {
   boundaries: { properties: object; geometry: Shape['geometry'] }
 }
-interface Empire {
-  from: number
-  to: number
-  geometry: Shape['geometry']
-}
 
 const only = process.argv[2]
 if (only !== 'empires') {
@@ -80,7 +77,17 @@ if (only !== 'empires') {
   )
 }
 if (only !== 'territories') {
-  const empires = read<Empire[]>('empires/empires.json')
+  const rome = read<Array<Snapshot & { year: number; status: string; controlledBy?: string }>>(
+    'territories/territories.json',
+  ).filter((s) => s.status !== 'lost')
+  const empires = tintStates(
+    read<State[]>('empires/empires.json'),
+    rome.map((s) => ({
+      year: s.year,
+      east: s.controlledBy === 'constantinople',
+      geometry: s.boundaries.geometry,
+    })),
+  )
   EMPIRE_ERAS.forEach(([lo, hi], i) =>
     pack(
       empires
