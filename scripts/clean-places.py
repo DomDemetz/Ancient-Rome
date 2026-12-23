@@ -38,8 +38,8 @@ MAX_GAP = 400  # mirror of populationCurve.ts: no line is drawn over a longer ga
 # with 36,000. The populations of that column; no Modelski figure is among them.
 WRONG_SIGN = {90000, 75000, 62000, 50000, 44000, 36000, 35000, 34000, 30000}
 # and the founding dates it had pulled along (London, Lyon, Byzantium); Baghdad's
-# was that of an older village
-STARTS = {"pl-79574": 47, "pl-167717": -43, "pl-520998": -657, "pl-893952": 762}
+# was that of an older village; and Rome, with the year this timeline begins
+STARTS = {"pl-423025": -753, "pl-79574": 47, "pl-167717": -43, "pl-520998": -657, "pl-893952": 762}
 # names of the merged pairs, where the surviving record carries another site's name
 NAMES = {
     "pl-912797": "Umma",

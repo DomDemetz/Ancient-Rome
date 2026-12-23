@@ -18,12 +18,12 @@ interface EmpiresLayerProps {
  * Curated cartographic palette — muted earth-and-mineral tints that belong
  * to the atlas's amber-on-dark identity (a hashed hue wheel read like a
  * board game). Rome's imperial red band stays exclusive to the territory
- * layer. Assignment is stable per polity name across years and sessions.
+ * layer: a terracotta made Britons and Satavahanas look Roman. Assignment is stable per polity name across years and sessions.
  */
 const POLITY_PALETTE = [
   '#b8966a', // ochre
   '#96a46b', // moss
-  '#aa756e', // terracotta
+  '#a9a25c', // mustard
   '#7c98aa', // slate blue
   '#a488b8', // dusty violet
   '#6fa89a', // verdigris
@@ -33,7 +33,7 @@ const POLITY_PALETTE = [
   '#6b96a4', // petrol
   '#9a87a8', // heather
   '#7caa85', // sage
-  '#bc968d', // rosewood
+  '#9db0a0', // celadon
   '#87a4b8', // haze blue
   '#a8966f', // bronze
   '#79969a', // pewter

@@ -8,23 +8,30 @@
  *  behind it silently erased OTTOMAN EMPIRE from the 1453 plate.
  *
  *  Rome's by era: over the Tyrrhenian Sea while it is an Italian power
- *  (on the mainland the name ran straight through Capua), and in Gaul, the
- *  widest land without a city label, once that is Rome's (Caesar, 50 BC).
+ *  (on the mainland the name ran straight through Capua), close by the city
+ *  while that is all there is; and in Gaul, the widest land without a city
+ *  label, while that is Rome's (Caesar, 50 BC, to the Goths, but for the
+ *  Gallic emperors of 261 to 274).
  *
- *  Eastern anchor by era: Anatolia while the empire's heart is there
- *  (including the Nicaean exile, 1204–1261 — the Thracian anchor sat on
- *  Latin-held land and collided with Constantinople's city label);
+ *  Eastern anchor by era: Anatolia while the empire's heart is there; its
+ *  Aegean side from the exile at Nicaea on (1204), the rest is the Sultan's;
  *  Thrace west of the city for the late Palaiologan rump.
  */
 export function imperialNameAnchors(year: number): {
   rome?: [number, number]
   'eastern-empire'?: [number, number]
 } {
+  const gaul = year >= -50 && year < 455 && !(year >= 261 && year < 274)
+  const rome: [number, number] = gaul ? [46.5, 2.9] : year < -337 ? [41.2, 11.3] : [39.15, 13.4]
   return {
-    ...(year < 476 && { rome: (year < -50 ? [39.15, 13.4] : [46.5, 2.9]) as [number, number] }),
+    ...(year < 476 && { rome }),
     ...(year >= 395 &&
       year < 1453 && {
-        'eastern-empire': (year < 1330 ? [39.2, 31.5] : [41.9, 25.4]) as [number, number],
+        'eastern-empire': (year < 1204
+          ? [39.2, 31.5]
+          : year < 1330
+            ? [38.8, 28.9]
+            : [41.9, 25.4]) as [number, number],
       }),
   }
 }

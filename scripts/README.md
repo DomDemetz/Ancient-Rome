@@ -40,7 +40,8 @@ from a tile service. Rebuild only when a source or the look changes:
 5. `extend-to-sea.py <dir>/water territories`, then `... empires` — lets the borders run
    out under the sea.
    Rerun after `clip-to-land.py` or any change to `territories.json`, then
-   `python3 scripts/correct-territories.py` (Numidia, 31 BC, the Antonine Wall) and
+   `python3 scripts/correct-territories.py` (where the source's borders are wrong; needs shapely;
+   the facts it must meet are in `src/data/territories/history.txt`) and
    `npx tsx scripts/pack-shapes.ts`
 
 `build-roads.py <roads.geojson>` packs Itiner-e's network for the browser and dates both road
