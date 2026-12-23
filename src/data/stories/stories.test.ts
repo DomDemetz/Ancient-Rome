@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import stories from './stories.json'
 import { ALL_LAYER_KEYS } from '@/stores/useMapLayerStore'
+import { StorySchema } from '@/data/schemas'
 
 const entities = import.meta.glob<{ default: Array<{ id: string }> }>('/src/data/entities/*.json', {
   eager: true,
@@ -13,6 +14,11 @@ const known = new Set(
 const steps = stories.flatMap((s) => s.steps.map((step) => ({ ...step, story: s.id })))
 
 describe('stories', () => {
+  // the app checks this when it starts, and one bad step keeps the whole map away
+  it('have the shape the app accepts', () => {
+    for (const s of stories) expect(StorySchema.safeParse(s).error?.issues ?? [], s.id).toEqual([])
+  })
+
   it('open records that exist, each once', () => {
     for (const s of steps) {
       expect(

@@ -24,14 +24,14 @@ export function TopBar({ storyMode }: TopBarProps) {
   if (isMobile) {
     return (
       <header
-        className="flex items-center gap-2 px-3 h-11 shrink-0 backdrop-blur-2xl bg-black/40 border-b border-amber-500/15"
+        className="flex items-center pl-3 pr-1 h-11 shrink-0 backdrop-blur-2xl bg-black/40 border-b border-amber-500/15"
         style={{ zIndex: 1000, paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         {/* Logo mark */}
-        <div className="bg-gradient-to-br from-amber-500 to-orange-700 p-1 rounded-md">
+        <div className="bg-gradient-to-br from-amber-500 to-orange-700 p-1 mr-2 rounded-md">
           <Shield className="size-3.5 text-white" />
         </div>
-        <span className="font-serif italic text-amber-500/70 text-xs tracking-wide">
+        <span className="font-serif italic text-amber-500/70 text-xs truncate">
           Atlas of Ancient Rome
         </span>
 

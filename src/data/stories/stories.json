@@ -881,6 +881,157 @@
     ]
   },
   {
+    "id": "ostia",
+    "title": "The Harbor the Sea Left",
+    "description": "Ostia, the port of Rome, from a fort at the mouth of the Tiber to a quarry for cathedrals: one town at nine moments.",
+    "tags": ["ostia", "trade", "daily life"],
+    "steps": [
+      {
+        "id": "ostia-fort",
+        "title": "Three Hundred Settlers",
+        "content": "The Tiber reaches the sea here. Whoever holds this spot can keep salt and ships from Rome, so the Romans built a fort on it: a wall, four gates and two streets that cross. About three hundred families were sent to live inside.\n\nLater Romans liked to tell that one of their kings, Ancus Marcius, had founded the town centuries earlier. Nobody has found anything that old. But the fort never quite went away. Its crossing became the forum, and pieces of its wall still stand at the back of later shops.",
+        "entityIds": [],
+        "year": -280,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7543, 12.2868],
+        "mapZoom": 16,
+        "phoneZoom": 15
+      },
+      {
+        "id": "ostia-pirates",
+        "title": "Fire in the Port",
+        "content": "In 87 BC the general Marius, at war with his own city, captured Ostia and plundered it. In 68 BC it was pirates. They sailed in, burned the consul's war fleet where it lay, and carried off two senators.\n\nIf that could happen a day's walk from Rome, it could happen anywhere. Pompey was given the whole sea to clean up, with more power than any general before him. Ostia got a wall. Cicero began it as consul, and Clodius, who hated him, finished it five years later.",
+        "entityIds": ["gaius-marius", "pompey", "cicero"],
+        "year": -57,
+        "layers": ["showRoads"],
+        "mapCenter": [41.754, 12.2895],
+        "mapZoom": 16,
+        "phoneZoom": 15
+      },
+      {
+        "id": "ostia-claudius",
+        "title": "The Emperor and the Whale",
+        "content": "The big grain ships could not get into the river. They anchored off the beach and unloaded into boats, in any weather. In 42 AD Claudius began to dig a harbor of his own, four kilometers up the coast. The giant ship that had brought an obelisk from Egypt was sunk to carry the lighthouse.\n\nDuring the work a killer whale swam into the new basin and got stuck. Claudius had nets drawn across the entrance and attacked it with his guards, from boats, in front of the crowd. Pliny was there, and saw one of the boats go down.\n\nIt was in Ostia, too, that Claudius heard in 48 that his wife had just married another man.",
+        "entityIds": [],
+        "year": 48,
+        "layers": ["showRoads"],
+        "mapCenter": [41.766, 12.276],
+        "mapZoom": 14,
+        "phoneZoom": 13,
+        "marks": [
+          {
+            "name": "The new harbor",
+            "at": [41.78, 12.259]
+          },
+          {
+            "name": "Unloading at sea",
+            "at": [41.752, 12.264],
+            "side": "left"
+          }
+        ]
+      },
+      {
+        "id": "ostia-brick",
+        "title": "A Town in Brick",
+        "content": "Under Hadrian and the emperor after him most of the old town was torn down. The ground was raised by a meter against the floods, and on top went a new town of brick, with houses of three and four floors. Some fifty thousand people live here now.\n\nIn the House of Diana the shops are on the street, the better flats above them, and the small rooms at the top. Around the corner is a bar with a marble counter, a picture on the wall of what there is to eat, and a little yard to sit in. The great baths and the temple on the forum are brand new.",
+        "entityIds": ["hadrian"],
+        "year": 150,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7546, 12.2885],
+        "mapZoom": 18,
+        "phoneZoom": 16
+      },
+      {
+        "id": "ostia-trade",
+        "title": "The Elephant of Sabratha",
+        "content": "Behind the theater lies a garden with sixty-one small offices around it. The floor in front of each one says who works there, in black and white mosaic: shippers from Carthage and from Alexandria, from Sardinia and from the south of France, dealers in wood, in rope and in grain. The traders from Sabratha in Africa chose an elephant.\n\nWhat they bring in goes to the warehouses along the river, is measured, and is towed up to Rome in barges. A few hundred firemen from the capital live next door to the baths. A fire in the grain would leave a million people hungry.",
+        "entityIds": ["septimius-severus"],
+        "year": 200,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7561, 12.2912],
+        "mapZoom": 18,
+        "phoneZoom": 16
+      },
+      {
+        "id": "ostia-gods",
+        "title": "A God for Everyone",
+        "content": "Ships bring gods as well. Serapis came with the grain from Alexandria and has a temple by the river road. The Great Mother came from Asia Minor, and her priests, who had castrated themselves, have a field by the south gate. The synagogue stands on the beach.\n\nAnd there is Mithras. More than fifteen small dark rooms have been found where men met to eat in his honor, in cellars, behind baths, in the back of a warehouse. In one of them the floor is a ladder with seven steps, a picture on each for the rank a man had reached.",
+        "entityIds": ["cult-of-mithras"],
+        "year": 260,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7528, 12.2874],
+        "mapZoom": 16,
+        "phoneZoom": 15,
+        "marks": [
+          {
+            "name": "Serapis",
+            "at": [41.7533, 12.2838],
+            "side": "left"
+          },
+          {
+            "name": "The Great Mother",
+            "at": [41.7525, 12.2908]
+          },
+          {
+            "name": "Synagogue",
+            "at": [41.7489, 12.2886],
+            "side": "bottom"
+          },
+          {
+            "name": "Mithras",
+            "at": [41.75433, 12.29164]
+          }
+        ]
+      },
+      {
+        "id": "ostia-window",
+        "title": "The Window",
+        "content": "Portus, the harbor up the coast, is a town of its own now, and the business has gone there. Half of Ostia is falling down. In the other half rich people have large quiet houses with marble floors and fountains.\n\nIn 387 a teacher from Africa waits here with his mother for a ship home. One day the two of them lean in a window over the garden of the house and talk about the life to come. Five days later she has a fever, and on the ninth day she dies, fifty-five years old. \"Lay this body anywhere,\" she had told him. The teacher was Augustine, and he wrote it all down.\n\nIn 1945 two boys were digging a hole for a football post beside the church of Saint Aurea. They hit a piece of her gravestone.",
+        "entityIds": [],
+        "year": 387,
+        "layers": ["showRoads"],
+        "mapCenter": [41.756, 12.2935],
+        "mapZoom": 15,
+        "phoneZoom": 14,
+        "marks": [
+          {
+            "name": "Monica's gravestone",
+            "at": [41.7594, 12.3018],
+            "side": "bottom"
+          }
+        ]
+      },
+      {
+        "id": "ostia-storm",
+        "title": "A Storm on the Right Day",
+        "content": "The last people have moved to a small village with a wall, a short way up the river. Pope Gregory IV had it built, and it carries his name. The town by the sea is empty and falling in.\n\nIn 849 a Muslim fleet comes for Rome. Ships from Naples, Amalfi and Gaeta have joined those of the pope and wait at the mouth of the river. In the middle of the battle a storm breaks loose and scatters the attackers. The survivors were put to work on the new wall around the Vatican. Raphael's workshop painted the scene for a later pope.",
+        "entityIds": [],
+        "year": 849,
+        "layers": ["showRoads"],
+        "mapCenter": [41.7555, 12.293],
+        "mapZoom": 15,
+        "phoneZoom": 14,
+        "marks": [
+          {
+            "name": "Gregoriopolis",
+            "at": [41.7596, 12.3018]
+          }
+        ]
+      },
+      {
+        "id": "ostia-quarry",
+        "title": "Marble for Other Cathedrals",
+        "content": "For three hundred years people came to Ostia for its stone. Columns and marble from here are built into the cathedrals of Pisa, Florence, Amalfi and Orvieto.\n\nThen the river left as well. In 1557 a flood broke through the neck of its loop, and the Tiber has kept to the short way ever since. The sea went out too. The baths that stood on the beach are three kilometers inland.\n\nThat is why the town is still there: nobody had a reason to build on top of it. Between 1938 and 1942 whole quarters were dug out in a hurry, to be shown at a world's fair in Rome. The war came instead of the fair.",
+        "entityIds": [],
+        "year": 1300,
+        "layers": ["showRoads"],
+        "mapCenter": [41.756, 12.29],
+        "mapZoom": 15,
+        "phoneZoom": 14
+      }
+    ]
+  },
+  {
     "id": "engineering-a-civilization",
     "title": "Engineering a Civilization",
     "description": "Water, roads and concrete: what Roman builders could do, and why some of it still stands.",

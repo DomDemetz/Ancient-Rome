@@ -105,6 +105,14 @@ export const CITY_PLANS: Array<{
     load: () => import('./constantinople.json?raw'),
   },
   {
+    id: 'ostia',
+    box: [41.744, 12.268, 41.766, 12.308],
+    view: [41.7539, 12.2875, 16],
+    years: [-400, 1453],
+    nodes: ['pl-900029'],
+    load: () => import('./ostia.json?raw'),
+  },
+  {
     id: 'pompeii',
     box: [40.744, 14.475, 40.757, 14.502],
     view: [40.7505, 14.4872, 16],

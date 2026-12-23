@@ -33,6 +33,14 @@ const FACTS: Record<string, Array<[year: number, there: string[], not: string[]]
     [1100, ['Palace of Blachernae', 'Holy Apostles', 'Harbor chain'], ['Galata Tower']],
     [1400, ['Hagia Sophia', 'Galata Tower', 'Theodosian Walls'], ['Hippodrome', 'Great Palace']],
   ],
+  ostia: [
+    [-250, ['The first fort', 'River harbor'], ['City wall', 'Theater']],
+    [-40, ['City wall', 'Porta Romana', 'Four small temples'], ['The first fort', 'Theater']],
+    [60, ['Theater', 'Great warehouses'], ['River harbor', 'Baths of Neptune']],
+    [150, ['Capitolium', 'Baths of Neptune', 'House of Diana', 'Synagogue'], ['Round Temple']],
+    [350, ['Basilica of Constantine', 'House of Cupid and Psyche'], ['Garden Houses', 'Bakery']],
+    [900, ['Gregoriopolis', 'Saint Aurea'], ['Forum', 'Theater', 'Synagogue']],
+  ],
   pompeii: [
     [-500, ['City wall', 'Doric Temple', 'Temple of Apollo'], ['Forum Baths']],
     [-120, ['Basilica', 'Stabian Baths', 'Large Theater'], ['Amphitheater', 'Small Theater']],
