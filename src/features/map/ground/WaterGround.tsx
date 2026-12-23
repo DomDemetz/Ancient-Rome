@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
+import { useMapLayerStore } from '@/stores/useMapLayerStore'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import {
   loadWaterIndex,
@@ -76,10 +77,11 @@ function lakesFrom(l: number[][], min: number): number[][] {
   return l.filter((_, i) => sizes[i] >= min)
 }
 
-/** River widths in px: great, regional, minor. 0 = not at this zoom. */
-function riverWidths(z: number): [number, number, number] {
-  const great = Math.min(2.6, 0.7 + Math.max(0, z - 4) * 0.28)
-  return [great, z >= 8 ? great * 0.55 : 0, z >= 10 ? great * 0.4 : 0]
+/** River widths in px: great, regional, minor. 0 = not at this zoom.
+ *  `lit`: the Rivers & Lakes layer is on and they are the subject. */
+function riverWidths(z: number, lit: boolean): [number, number, number] {
+  const great = Math.min(2.6, 0.7 + Math.max(0, z - 4) * 0.28) * (lit ? 1.5 : 1)
+  return [great, z >= (lit ? 7 : 8) ? great * 0.55 : 0, z >= (lit ? 9 : 10) ? great * 0.4 : 0]
 }
 
 function drawSea(
@@ -117,7 +119,7 @@ function drawSea(
   ctx.stroke(path)
 }
 
-function paint(canvas: HTMLCanvasElement, d: Drawn, year: number) {
+function paint(canvas: HTMLCanvasElement, d: Drawn, year: number, lit: boolean) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const size = canvas.width
@@ -136,10 +138,10 @@ function paint(canvas: HTMLCanvasElement, d: Drawn, year: number) {
   // rivers first: where the coast lay further inland, the sea covers the
   // course the river has only taken since
   if (w) {
-    const widths = riverWidths(d.z)
+    const widths = riverWidths(d.z, lit)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = GROUND.river
+    ctx.strokeStyle = lit ? GROUND.riverLit : GROUND.river
     riversOf(w).forEach((lines, rank) => {
       if (!lines.length || !widths[rank]) return
       ctx.lineWidth = widths[rank] * px
@@ -180,6 +182,7 @@ function paint(canvas: HTMLCanvasElement, d: Drawn, year: number) {
 const WaterGridLayer = L.GridLayer.extend({
   options: { pane: 'water', updateWhenIdle: false, updateInterval: 80, keepBuffer: 4 },
   _drawn: null as unknown as WeakMap<HTMLElement, Drawn>,
+  _lit: false,
 
   initialize(
     this: L.GridLayer & { _drawn: WeakMap<HTMLElement, Drawn> },
@@ -190,7 +193,7 @@ const WaterGridLayer = L.GridLayer.extend({
   },
 
   createTile(
-    this: L.GridLayer & { _drawn: WeakMap<HTMLElement, Drawn> },
+    this: L.GridLayer & { _drawn: WeakMap<HTMLElement, Drawn>; _lit: boolean },
     { x, y, z }: L.Coords,
     done: L.DoneCallback,
   ) {
@@ -213,7 +216,7 @@ const WaterGridLayer = L.GridLayer.extend({
           key: periodKey(tile, useTimelineStore.getState().currentYear),
         }
         this._drawn.set(canvas, drawn)
-        paint(canvas, drawn, useTimelineStore.getState().currentYear)
+        paint(canvas, drawn, useTimelineStore.getState().currentYear, this._lit)
         done(undefined, canvas)
       })
       .catch((e: Error) => done(e, canvas))
@@ -225,6 +228,7 @@ const WaterGridLayer = L.GridLayer.extend({
     this: L.GridLayer & {
       _drawn: WeakMap<HTMLElement, Drawn>
       _tiles: Record<string, { el: HTMLCanvasElement }>
+      _lit: boolean
     },
     year: number,
   ) {
@@ -234,10 +238,28 @@ const WaterGridLayer = L.GridLayer.extend({
       const key = periodKey(d.tile, year)
       if (key === d.key) continue
       d.key = key
-      paint(el, d, year)
+      paint(el, d, year, this._lit)
     }
   },
-}) as unknown as new (options?: L.GridLayerOptions) => L.GridLayer & { setYear(year: number): void }
+
+  setLit(
+    this: L.GridLayer & {
+      _drawn: WeakMap<HTMLElement, Drawn>
+      _tiles: Record<string, { el: HTMLCanvasElement }>
+      _lit: boolean
+    },
+    lit: boolean,
+  ) {
+    if (lit === this._lit) return
+    this._lit = lit
+    for (const { el } of Object.values(this._tiles ?? {})) {
+      const d = this._drawn.get(el)
+      if (d?.tile.w) paint(el, d, useTimelineStore.getState().currentYear, lit)
+    }
+  },
+}) as unknown as new (
+  options?: L.GridLayerOptions,
+) => L.GridLayer & { setYear(year: number): void; setLit(lit: boolean): void }
 
 /**
  * Sea, lakes and rivers of antiquity, above the political fills: whatever a
@@ -252,12 +274,15 @@ export function WaterGround() {
       pane.style.pointerEvents = 'none'
     }
     const layer = new WaterGridLayer()
+    layer.setLit(useMapLayerStore.getState().showWater)
     layer.addTo(map)
+    const stopLit = useMapLayerStore.subscribe((s) => layer.setLit(s.showWater))
     const stop = useTimelineStore.subscribe((s, prev) => {
       if (s.currentYear !== prev.currentYear) layer.setYear(s.currentYear)
     })
     return () => {
       stop()
+      stopLit()
       layer.remove()
     }
   }, [map])

@@ -23,14 +23,10 @@ interface WaterLayerProps {
 
 function getWaterStyle(feature: Feature | undefined): PathOptions {
   const isLake = feature?.properties?.kind === 'lake'
-  // the ground already draws the lake, with its ancient shore; this modern
-  // outline is only there to be clicked
+  // the ground draws rivers and lakes, brighter while this layer is on
+  // (WaterGround); these coarser outlines are only there to be clicked
   if (isLake) return { stroke: false, fillOpacity: 0 }
-  return {
-    color: '#3498db',
-    weight: 1.5,
-    opacity: 0.6,
-  }
+  return { weight: 10, opacity: 0 }
 }
 
 function onEachWater(feature: Feature, layer: L.Layer) {

@@ -10,4 +10,6 @@ export const GROUND = {
   coast: 'rgba(16, 20, 22, 0.75)',
   coastWidth: 0.9,
   river: '#54768a',
+  /** with the Rivers & Lakes layer on */
+  riverLit: '#6aa9cf',
 } as const
