@@ -24,6 +24,7 @@ Row format (compact, ships to the client per-category):
 """
 
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys as _sys, os as _os
@@ -90,10 +91,19 @@ def node_id_of(source_key):
 
 # provenance: source-key prefix -> one-letter code (popup expands to labels;
 # a string of codes costs ~4 bytes/row vs ~25 for labels x 92k rows)
+# lists written for this atlas by hand, with a position to the nearest kilometer or
+# so: they once carried the name of a database they are not in
+BY_HAND = ("shipwreck:sw-", "mine:mine-", "mine:quarry-", "religion:rel-")
+
+
 def source_codes(sources):
     codes = set()
     for k in sources:
-        if k.startswith("vici:"):
+        if k.startswith(BY_HAND):
+            codes.add("h")
+        elif re.fullmatch(r"(mine|religion):\d+", k):
+            codes.add("p")
+        elif k.startswith("vici:"):
             codes.add("v")
         elif k.startswith(("pleiades:", "building:", "place:pl-")):
             codes.add("p")

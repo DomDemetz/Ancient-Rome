@@ -47,6 +47,7 @@ const SOURCE_LABELS: Record<string, string> = {
   o: 'DARMC/OxREP',
   m: 'OxREP',
   r: 'Amphitheatre DB',
+  h: 'our own list, place approximate',
   u: 'curated',
 }
 
