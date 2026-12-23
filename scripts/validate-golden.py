@@ -80,10 +80,20 @@ if share50 > cap:
 
 # --- sites are what their source says, and stand where it says ---
 table = json.load(open(DATA / "entities" / "entity-table.json"))
-kind_of = {e["id"]: e["kind"] for e in table}
+kind_of = {k: e["kind"] for e in table for k in e["sources"]}
 for g in golden["kinds"]:
     if kind_of.get(g["id"]) != g["kind"]:
         failures.append(f"{g['id']} is '{kind_of.get(g['id'])}', not '{g['kind']}' ({g['why']})")
+# one Pleiades place is one site, whatever silos it comes from
+owner = {}
+twice = []
+for e in table:
+    for k in e["sources"]:
+        m = re.fullmatch(r"(?:pleiades|building|mine|religion):(\d+)", k)
+        if m and owner.setdefault(m[1], e["id"]) != e["id"]:
+            twice.append(k)
+if twice:
+    failures.append(f"{len(twice)} Pleiades places are drawn twice: {twice[:5]}")
 # the middle of a map square is not a place (scripts/place-grid-squares.py)
 posing = [e["id"] for e in table if "within" not in e and e["kind"] != "battle"
           and re.fullmatch(r"(pleiades|building|mine|religion):\d+", e["provenance"]["coords"])

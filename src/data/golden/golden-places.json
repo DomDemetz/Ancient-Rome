@@ -193,6 +193,21 @@
       "id": "mine:mine-las-medulas",
       "kind": "mine",
       "why": "Las Médulas is a mine"
+    },
+    {
+      "id": "place:dare-21769",
+      "kind": "settlement",
+      "why": "Volubilis is a town, not the temple in it"
+    },
+    {
+      "id": "aqueduct:aq-perge",
+      "kind": "aqueduct",
+      "why": "Perge's aqueduct is not Perge"
+    },
+    {
+      "id": "building:62651370",
+      "kind": "building",
+      "why": "the theater of Sagalassos, once hidden inside the town"
     }
   ]
 }

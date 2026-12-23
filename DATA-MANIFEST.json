@@ -105,8 +105,8 @@
     {
       "file": "src/data/places/places.json",
       "records": 33175,
-      "bytes": 6600725,
-      "sha256_12": "f4b61026eadf",
+      "bytes": 6600035,
+      "sha256_12": "2fe9d020912a",
       "source": "DARE + Chandler/Reba + Pleiades + Wikidata + Vici (merged)",
       "license": "CC-BY / CC-BY-SA / CC0 mix — see DATA-SOURCES.md",
       "version": "built from sources below",
@@ -235,8 +235,8 @@
     {
       "file": "src/data/unified/aqueduct.json",
       "records": 526,
-      "bytes": 258873,
-      "sha256_12": "4eda5e338673",
+      "bytes": 258851,
+      "sha256_12": "9c4587ca3d5c",
       "source": "unified migration of per-layer sources",
       "license": "see DATA-SOURCES.md",
       "version": "build-time",
@@ -255,8 +255,8 @@
     {
       "file": "src/data/unified/building.json",
       "records": 5859,
-      "bytes": 2336131,
-      "sha256_12": "63db64a700f7",
+      "bytes": 2336128,
+      "sha256_12": "31a5f5b9a386",
       "source": "unified migration of per-layer sources",
       "license": "see DATA-SOURCES.md",
       "version": "build-time",
@@ -265,8 +265,8 @@
     {
       "file": "src/data/unified/discovery-bridge.json",
       "records": 689,
-      "bytes": 293769,
-      "sha256_12": "792d802e1b9d",
+      "bytes": 293725,
+      "sha256_12": "4d6c0f8c5fc7",
       "source": "unified migration of per-layer sources",
       "license": "see DATA-SOURCES.md",
       "version": "build-time",

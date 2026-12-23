@@ -1,80 +1,80 @@
 {
  "amphitheater": {
   "file": "amphitheater.json",
-  "count": 313,
+  "count": 288,
   "tiers": {
-   "1": 283,
-   "2": 30
+   "1": 262,
+   "2": 26
   },
-  "kb": 40
+  "kb": 39
  },
  "aqueduct": {
   "file": "aqueduct.json",
-  "count": 1775,
+  "count": 1839,
   "tiers": {
-   "1": 145,
-   "2": 1591,
-   "3": 39
+   "1": 174,
+   "2": 1623,
+   "3": 42
   },
-  "kb": 204
+  "kb": 212
  },
  "basilica": {
   "file": "basilica.json",
-  "count": 540,
+  "count": 551,
   "tiers": {
-   "1": 258,
-   "2": 260,
+   "1": 265,
+   "2": 264,
    "3": 22
   },
-  "kb": 64
+  "kb": 66
  },
  "bath": {
   "file": "bath.json",
-  "count": 1628,
+  "count": 1668,
   "tiers": {
    "1": 152,
-   "2": 1474,
+   "2": 1514,
    "3": 2
   },
-  "kb": 174
+  "kb": 179
  },
  "bridge": {
   "file": "bridge.json",
-  "count": 3315,
+  "count": 3329,
   "tiers": {
-   "1": 128,
-   "2": 3102,
-   "3": 85
+   "1": 139,
+   "2": 3106,
+   "3": 84
   },
-  "kb": 358
+  "kb": 360
  },
  "building": {
   "file": "building.json",
-  "count": 1536,
+  "count": 1554,
   "tiers": {
-   "1": 9,
-   "2": 1522,
+   "1": 10,
+   "2": 1539,
    "3": 5
   },
-  "kb": 165
+  "kb": 167
  },
  "camp": {
   "file": "camp.json",
-  "count": 785,
+  "count": 853,
   "tiers": {
-   "2": 785
+   "2": 853
   },
-  "kb": 82
+  "kb": 90
  },
  "cemetery": {
   "file": "cemetery.json",
-  "count": 7934,
+  "count": 7991,
   "tiers": {
-   "1": 156,
-   "2": 7750,
+   "1": 163,
+   "2": 7800,
    "3": 28
   },
-  "kb": 881
+  "kb": 887
  },
  "church": {
   "file": "church.json",
@@ -113,21 +113,21 @@
  },
  "farm": {
   "file": "farm.json",
-  "count": 433,
+  "count": 434,
   "tiers": {
-   "2": 433
+   "2": 434
   },
   "kb": 43
  },
  "fort": {
   "file": "fort.json",
-  "count": 9493,
+  "count": 9656,
   "tiers": {
    "1": 89,
-   "2": 9354,
+   "2": 9517,
    "3": 50
   },
-  "kb": 993
+  "kb": 1008
  },
  "fortification": {
   "file": "fortification.json",
@@ -140,29 +140,29 @@
  },
  "forum": {
   "file": "forum.json",
-  "count": 224,
+  "count": 233,
   "tiers": {
-   "1": 97,
-   "2": 127
+   "1": 98,
+   "2": 135
   },
-  "kb": 23
+  "kb": 24
  },
  "gate": {
   "file": "gate.json",
-  "count": 386,
+  "count": 390,
   "tiers": {
-   "2": 386
+   "2": 390
   },
   "kb": 40
  },
  "lighthouse": {
   "file": "lighthouse.json",
-  "count": 167,
+  "count": 181,
   "tiers": {
-   "1": 9,
-   "2": 158
+   "1": 13,
+   "2": 168
   },
-  "kb": 20
+  "kb": 22
  },
  "mausoleum": {
   "file": "mausoleum.json",
@@ -175,13 +175,13 @@
  },
  "mine": {
   "file": "mine.json",
-  "count": 2170,
+  "count": 2040,
   "tiers": {
-   "1": 150,
-   "2": 1848,
-   "3": 172
+   "1": 147,
+   "2": 1759,
+   "3": 134
   },
-  "kb": 241
+  "kb": 230
  },
  "monastery": {
   "file": "monastery.json",
@@ -194,22 +194,22 @@
  },
  "monument": {
   "file": "monument.json",
-  "count": 689,
+  "count": 695,
   "tiers": {
-   "1": 169,
-   "2": 518,
+   "1": 170,
+   "2": 523,
    "3": 2
   },
-  "kb": 81
+  "kb": 82
  },
  "palace": {
   "file": "palace.json",
-  "count": 198,
+  "count": 205,
   "tiers": {
    "1": 67,
-   "2": 131
+   "2": 138
   },
-  "kb": 21
+  "kb": 22
  },
  "pass": {
   "file": "pass.json",
@@ -222,19 +222,19 @@
  },
  "port": {
   "file": "port.json",
-  "count": 5703,
+  "count": 5926,
   "tiers": {
-   "1": 404,
-   "2": 5297,
+   "1": 547,
+   "2": 5377,
    "3": 2
   },
-  "kb": 718
+  "kb": 745
  },
  "press": {
   "file": "press.json",
-  "count": 62,
+  "count": 64,
   "tiers": {
-   "2": 62
+   "2": 64
   },
   "kb": 6
  },
@@ -249,12 +249,12 @@
  },
  "road": {
   "file": "road.json",
-  "count": 6714,
+  "count": 6724,
   "tiers": {
    "1": 9,
-   "2": 6705
+   "2": 6715
   },
-  "kb": 738
+  "kb": 739
  },
  "road-station": {
   "file": "road-station.json",
@@ -267,19 +267,19 @@
  },
  "sanctuary": {
   "file": "sanctuary.json",
-  "count": 1749,
+  "count": 1163,
   "tiers": {
-   "1": 410,
-   "2": 1301,
-   "3": 38
+   "1": 331,
+   "2": 830,
+   "3": 2
   },
-  "kb": 220
+  "kb": 149
  },
  "settlement": {
   "file": "settlement.json",
-  "count": 18188,
+  "count": 18180,
   "tiers": {
-   "2": 18146,
+   "2": 18138,
    "3": 42
   },
   "kb": 2019
@@ -295,41 +295,41 @@
  },
  "temple": {
   "file": "temple.json",
-  "count": 6308,
+  "count": 6474,
   "tiers": {
-   "1": 435,
-   "2": 5864,
+   "1": 481,
+   "2": 5984,
    "3": 9
   },
-  "kb": 724
+  "kb": 744
  },
  "theater": {
   "file": "theater.json",
-  "count": 1071,
+  "count": 1124,
   "tiers": {
-   "1": 384,
-   "2": 687
+   "1": 395,
+   "2": 729
   },
-  "kb": 118
+  "kb": 123
  },
  "tomb": {
   "file": "tomb.json",
-  "count": 310,
+  "count": 322,
   "tiers": {
-   "1": 181,
-   "2": 125,
+   "1": 189,
+   "2": 129,
    "3": 4
   },
-  "kb": 37
+  "kb": 38
  },
  "townhouse": {
   "file": "townhouse.json",
-  "count": 336,
+  "count": 341,
   "tiers": {
-   "1": 94,
-   "2": 242
+   "1": 97,
+   "2": 244
   },
-  "kb": 39
+  "kb": 40
  },
  "tumulus": {
   "file": "tumulus.json",
@@ -343,39 +343,39 @@
  },
  "villa": {
   "file": "villa.json",
-  "count": 9332,
+  "count": 9362,
   "tiers": {
-   "1": 660,
-   "2": 8364,
-   "3": 308
+   "1": 669,
+   "2": 8384,
+   "3": 309
   },
-  "kb": 1035
+  "kb": 1038
  },
  "wall": {
   "file": "wall.json",
-  "count": 372,
+  "count": 374,
   "tiers": {
-   "2": 372
+   "2": 374
   },
   "kb": 40
  },
  "watchtower": {
   "file": "watchtower.json",
-  "count": 8570,
+  "count": 8583,
   "tiers": {
    "1": 70,
-   "2": 8500
+   "2": 8513
   },
-  "kb": 1005
+  "kb": 1006
  },
  "workshop": {
   "file": "workshop.json",
-  "count": 669,
+  "count": 686,
   "tiers": {
-   "1": 5,
-   "2": 663,
+   "1": 6,
+   "2": 679,
    "3": 1
   },
-  "kb": 79
+  "kb": 81
  }
 }

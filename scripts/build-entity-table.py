@@ -50,6 +50,128 @@ class UnionFind:
             self.parent[rb] = ra
 
 
+# DARE's types for places people lived in (taxonomy: sources.dare)
+TOWN_TYPES = {int(t) for t, k in json.load(open(DATA / "taxonomy.json"))["sources"]["dare"].items()
+              if k == "settlement"}
+
+
+def is_town(key, s):
+    if not key.startswith("place:"):
+        return False
+    t = (s["rec"].get("dare") or {}).get("type")
+    return t is None or t in TOWN_TYPES
+
+
+def part_towns_from_monuments(groups, sources, mined):
+    """A town is not its theater.
+
+    DARE and Vici.org file a town's harbor, theater and aqueduct under the
+    town's own id, so the joins above run them all into one entity: Volubilis
+    became a temple, and the harbors of Portus were in no layer because the
+    town owned the dot. Where a group holds a real town, the town keeps the
+    records that speak of a settlement; what is left falls apart into its
+    monuments, records of one monument staying together.
+    """
+    out, towns, monuments = [], 0, 0
+    for keys in groups.values():
+        rest = [k for k in keys if sources[k]["kind"] not in ("settlement", "other")
+                or mined.get(k[len("vici:"):], "settlement") != "settlement"]
+        if not rest or not any(is_town(k, sources[k]) for k in keys):
+            out.append(keys)
+            continue
+        pids = {sources[k]["rec"].get("pid") for k in keys if k.startswith("place:")}
+        names = {norm_name(sources[k]["rec"].get("name")) for k in keys if sources[k]["kind"] == "settlement"}
+        # Pleiades types a town "temple" too when it had one: under the town's
+        # own id or name that record is the town, not a temple. A mine is a mine.
+        rest = [k for k in rest if k.startswith("vici:") or sources[k]["kind"] == "mine" or not k.split(":", 1)[1].isdigit() or
+                (k.split(":", 1)[1] not in pids and norm_name(sources[k]["rec"].get("name")) not in names)]
+        if not rest:
+            out.append(keys)
+            continue
+        parts = {k: [k] for k in rest}
+        pairs = [(away(a, b, sources), a, b) for i, a in enumerate(rest) for b in rest[:i] if same_monument(a, b, sources)]
+        for _, a, b in sorted(pairs):  # nearest first, and never two Pleiades places in one
+            pa, pb = parts[a], parts[b]
+            ids = {k.split(":", 1)[1] for k in pa + pb if k.split(":", 1)[1].isdigit()}
+            if pa is not pb and len(ids) < 2:
+                pa.extend(pb)
+                for k in pb:
+                    parts[k] = pa
+        parts = {id(v): v for v in parts.values()}
+        out.append([k for k in keys if k not in rest])
+        out.extend(parts.values())
+        towns += 1
+        monuments += len(parts)
+    print(f"towns parted from their monuments: {towns} towns, {monuments} monuments")
+    return out
+
+
+def part_distant_twins(groups, sources):
+    """Chains of joins ran Ponte Salario and Ponte Nomentano into one bridge.
+
+    Pleiades places more than 300 m apart are different buildings; every other
+    record of the group goes with the nearest of them.
+    """
+    out = []
+    for keys in groups:
+        seeds = {}
+        for k in keys:
+            m = re.fullmatch(r"(?:building|pleiades):(\d+)", k)
+            r = sources[k]["rec"]
+            if m and r.get("lat") is not None:
+                seeds.setdefault(m[1], (r["lat"], r["lng"]))
+        apart = lambda p, q: abs(p[0] - q[0]) > 0.0027 or abs(p[1] - q[1]) > 0.0036
+        if len(seeds) < 2 or any(is_town(k, sources[k]) for k in keys) or \
+                not any(apart(p, q) for p in seeds.values() for q in seeds.values()):
+            out.append(keys)
+            continue
+        homes = []  # seeds that stand together share a home
+        for i, p in seeds.items():
+            home = next((h for h in homes if not apart(p, h[1])), None)
+            if home:
+                home[0].add(i)
+            else:
+                homes.append(({i}, p, []))
+        for k in keys:
+            r, i = sources[k]["rec"], k.split(":", 1)[1]
+            near = lambda h: abs(h[1][0] - r["lat"]) + abs(h[1][1] - r["lng"]) if r.get("lat") is not None else 0
+            next((h for h in homes if i in h[0]), min(homes, key=near))[2].append(k)
+        out.extend(h[2] for h in homes)
+    print(f"distant twins parted: {len(out) - len(groups)}")
+    return out
+
+
+def away(a, b, sources):
+    p, q = sources[a]["rec"], sources[b]["rec"]
+    if p.get("lat") is None or q.get("lat") is None:
+        return 1.0
+    return abs(p["lat"] - q["lat"]) + abs(p["lng"] - q["lng"])
+
+
+def same_monument(a, b, sources):
+    ida, idb = a.split(":", 1)[1], b.split(":", 1)[1]
+    if ida == idb and ida.isdigit():  # one Pleiades place in two silos
+        return True
+    if ida.isdigit() and idb.isdigit():  # two Pleiades places
+        return False
+    ra, rb = sources[a]["rec"], sources[b]["rec"]
+    if a.startswith("vici:") and b.startswith("vici:"):
+        return False
+    na, nb = norm_name(ra.get("name")), norm_name(rb.get("name"))
+    if na and na == nb and not na.startswith(("unnamed", "untitled")):
+        return True
+    kinds = [r.get("buildingType") or r.get("siteType") or sources[k]["kind"] for k, r in ((a, ra), (b, rb))]
+    # Vici.org files amphitheaters under theaters
+    kinds = ["theater" if k == "amphitheater" else k for k in kinds]
+    if kinds[0] != kinds[1]:  # a shared QID proves nothing here: it is often the town's
+        return False
+    if ra.get("qid") and ra["qid"] == rb.get("qid"):
+        return True
+    if ra.get("lat") is None or rb.get("lat") is None:
+        return False
+    return abs(ra["lat"] - rb["lat"]) < 0.003 and abs(ra["lng"] - rb["lng"]) < 0.004
+
+
 def main():
     uf = UnionFind()
     sources = {}  # source key -> raw record + kind
@@ -89,7 +211,8 @@ def main():
             sources[key] = {"kind": x.get("type", f.stem), "rec": x}
             # rows carrying a Pleiades id in their key are the same Pleiades
             # place as any buildings.json row with that id — share the anchor
-            m = re.search(r"pleiades[:-](\d+)$", key)
+            # (religion.json and mines.json use the bare id)
+            m = re.search(r"pleiades[:-](\d+)$", key) or re.fullmatch(r"(?:religion|mine):(\d+)", key)
             if m:
                 uf.union(key, f"pleiades#{m.group(1)}")
             if x.get("qid"):
@@ -229,6 +352,20 @@ def main():
             vici_name_joins += 1
     print(f"vici name+proximity joins: {vici_name_joins}")
 
+    # The amphitheater list has no Pleiades ids, and names a building after its
+    # town; one standing on a Pleiades amphitheater is that amphitheater.
+    halls = [k for k, x in sources.items() if x["rec"].get("lat") is not None and
+             (x["rec"].get("buildingType") or x["kind"]) == "amphitheater"]
+    listed = [k for k in halls if k.startswith("amphitheater:")]
+    halls = [k for k in halls if k.startswith(("building:", "pleiades:"))]
+    for k in listed:
+        r = sources[k]["rec"]
+        for o in halls:
+            q = sources[o]["rec"]
+            if abs(q["lat"] - r["lat"]) < 0.0015 and abs(q["lng"] - r["lng"]) < 0.002:
+                uf.union(o, k)
+                break
+
     # --- adjudicated structure-identity joins (attach-nodes-to-unified) ---
     # rel=same means the place node IS the unified entity (villa node ↔
     # villa record, verified type+name+distance); union unconditionally.
@@ -304,8 +441,10 @@ def main():
                 1 if k.startswith("place:") else
                 2 if k.startswith("dare:") else 3)
 
+    groups = part_distant_twins(part_towns_from_monuments(groups, sources, mined), sources)
+
     entities = []
-    for root, keys in groups.items():
+    for keys in groups:
         keys.sort(key=source_rank)
         primary = sources[keys[0]]
         rec = primary["rec"]
@@ -327,12 +466,15 @@ def main():
         # structure all along (DARE typed it villa/temple; places ingest
         # flattened everything to settlement) — the specific kind wins
         kinds = [sources[k]["kind"] for k in keys]
-        kind = (next((kk for kk in kinds if kk not in ("settlement", "other")), None)
-                or next((kk for kk in kinds if kk != "other"), kinds[0]))
+        if any(is_town(k, sources[k]) for k in keys):
+            kind = "settlement"
+        else:
+            kind = (next((kk for kk in kinds if kk not in ("settlement", "other")), None)
+                    or next((kk for kk in kinds if kk != "other"), kinds[0]))
         # where vici alone vouches for the kind, vici's own category is finer
         said = [k for k in keys if sources[k]["kind"] == kind]
         category = None
-        if all(k.startswith("vici:") for k in said) and said[0][5:] not in mined:
+        if said and all(k.startswith("vici:") for k in said) and said[0][5:] not in mined:
             category = (kind, vici_cat.get(said[0][5:]))
             kind = FINER.get(category, kind)
         ent = {

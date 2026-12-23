@@ -13,6 +13,10 @@ km the true spot may be away. The map draws it as a hollow ring and the popup
 says so. A site whose square holds no land at all has a wrong coordinate, not a
 rough one: `within` is 0 and map and search leave it out.
 
+Other sites stand at the middle of all they link to (ingest-pleiades-extent.py).
+They stay where they are, but as rings; where that extent is wider than any map
+square the point says nothing and is left out too.
+
 Run: python3 scripts/place-grid-squares.py places      after build-entities.py
      python3 scripts/place-grid-squares.py entities    after build-entity-table.py
 (both wired into build-data.sh; a second run changes nothing; needs shapely)
@@ -54,6 +58,22 @@ def is_rough(e, from_pleiades):
     if e.get("lat") is None or "within" in e or not from_pleiades:
         return False
     return square(e["lat"]) is not None and square(e["lng"]) is not None
+
+
+with open(os.path.join(DATA, "registry", "pleiades-extent.json")) as _h:
+    EXTENT = json.load(_h)
+
+
+def ring_extents(rows):
+    """rows: [(Pleiades id, record)]: sites at the middle of an extent, not at a place."""
+    n = 0
+    for pid, e in rows:
+        km = EXTENT.get(pid)
+        if km is not None and "within" not in e and e.get("lat") is not None:
+            e["within"] = max(5, 5 * round(km / 5)) if km <= 75 else 0
+            e.pop("near", None)
+            n += 1
+    print(f"  {n} at the middle of an extent")
 
 
 def km_between(a, b):
@@ -119,6 +139,8 @@ def places():
     for f, p in files.items():
         with open(p) as h:
             data[f] = json.load(h)
+    for d in data.values():
+        ring_extents([(e["id"][3:], e) for e in d if e["id"].startswith("pl-")])
     rows = [(e["id"], e) for e in data["places.json"] if is_rough(e, e["id"].startswith(("pl-", "wd-")))]
     print("places: {} sites in {} squares, {} without land".format(*settle(rows)))
     moved = {i: e for i, e in rows}
@@ -128,6 +150,7 @@ def places():
                 m = moved[e["id"]]
                 e["lat"], e["lng"], e["within"] = m["lat"], m["lng"], m["within"]
                 e.pop("near", None)
+        data[f] = [e for e in data[f] if e.get("within") != 0]  # what the browser gets
     for f, p in files.items():
         dump_atomic(data[f], p, ensure_ascii=False, separators=(",", ":"))
         with open(p, "a") as h:
@@ -139,6 +162,9 @@ def entities():
     with open(p) as h:
         table = json.load(h)
     from_pleiades = lambda k: k.startswith(("pleiades:", "building:", "place:pl-", "religion:")) or (k.startswith("mine:") and k[5:].isdigit())
+    own = [((e.get("provenance") or {}).get("coords") or "").split(":") for e in table]
+    ring_extents([(k[1], e) for k, e in zip(own, table)
+                  if len(k) == 2 and k[0] in ("pleiades", "building", "mine", "religion") and e["kind"] != "battle"])
     rows = [(e["id"], e) for e in table if e["kind"] != "battle" and is_rough(e, from_pleiades((e.get("provenance") or {}).get("coords") or ""))]
     with open(os.path.join(DATA, "places", "places.json")) as h:
         settled = [e for e in json.load(h) if e.get("within")]
