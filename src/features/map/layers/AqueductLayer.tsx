@@ -6,6 +6,9 @@ import L from 'leaflet'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { buildPopup } from '@/lib/wiki-popup'
 import { filterWithSignature } from '@/lib/feature-signature'
+import { underDots } from './lineOrder'
+
+const IN_PLACE = underDots('aqueducts')
 
 /**
  * Aqueduct LINES (AWMC channel geometry). Aqueduct point entities render
@@ -55,6 +58,7 @@ export function AqueductLayer({ lines }: AqueductLayerProps) {
           data={filteredLines}
           style={LINE_STYLE}
           onEachFeature={onEachAqueductLine}
+          eventHandlers={IN_PLACE}
         />
       )}
     </>

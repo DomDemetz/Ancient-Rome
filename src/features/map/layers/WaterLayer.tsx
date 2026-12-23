@@ -6,6 +6,9 @@ import L from 'leaflet'
 import { buildPopup, esc } from '@/lib/wiki-popup'
 import { useMapViewport } from '@/hooks/useMapViewport'
 import waterEnrichmentRaw from '@/data/registry/water-enrichment.json?raw'
+import { underDots } from './lineOrder'
+
+const IN_PLACE = underDots('water')
 
 // research-swarm enrichment: {name -> {desc?, qid?, wiki?}} — descriptions
 // are one attested sentence; identity verified against P31 + coordinates
@@ -20,15 +23,9 @@ interface WaterLayerProps {
 
 function getWaterStyle(feature: Feature | undefined): PathOptions {
   const isLake = feature?.properties?.kind === 'lake'
-  if (isLake) {
-    return {
-      color: '#2980b9',
-      weight: 1,
-      opacity: 0.6,
-      fillColor: '#2980b9',
-      fillOpacity: 0.25,
-    }
-  }
+  // the ground already draws the lake, with its ancient shore; this modern
+  // outline is only there to be clicked
+  if (isLake) return { stroke: false, fillOpacity: 0 }
   return {
     color: '#3498db',
     weight: 1.5,
@@ -157,6 +154,7 @@ export function WaterLayer({ data }: WaterLayerProps) {
         data={data}
         style={getWaterStyle}
         onEachFeature={onEachWater}
+        eventHandlers={IN_PLACE}
       />
       {visibleLabels.map((l) => (
         <Marker

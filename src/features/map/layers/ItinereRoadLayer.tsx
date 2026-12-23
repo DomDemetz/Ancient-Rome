@@ -8,6 +8,9 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { useMemo, useCallback } from 'react'
 import { shouldShowRoad, getRoadOpacity, getDeclineDash, ITINERE_MIN_ZOOM } from '@/lib/road-style'
 import { filterWithSignature } from '@/lib/feature-signature'
+import { underDots } from './lineOrder'
+
+const IN_PLACE = underDots('itinere')
 
 interface ItinereRoadLayerProps {
   data: FeatureCollection
@@ -71,6 +74,7 @@ export function ItinereRoadLayer({ data }: ItinereRoadLayerProps) {
       data={filtered}
       style={getStyle}
       onEachFeature={onEachRoad}
+      eventHandlers={IN_PLACE}
       pane="overlayPane"
     />
   )

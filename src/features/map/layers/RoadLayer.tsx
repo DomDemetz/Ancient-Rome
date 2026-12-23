@@ -8,6 +8,9 @@ import { useMapViewport } from '@/hooks/useMapViewport'
 import { useMemo, useCallback } from 'react'
 import { shouldShowRoad, getRoadOpacity, getDeclineDash, roadMinZoom } from '@/lib/road-style'
 import { filterWithSignature } from '@/lib/feature-signature'
+import { underDots } from './lineOrder'
+
+const IN_PLACE = underDots('roads')
 
 interface RoadLayerProps {
   data: FeatureCollection
@@ -77,6 +80,7 @@ export function RoadLayer({ data }: RoadLayerProps) {
       data={filtered}
       style={getStyle}
       onEachFeature={onEachRoad}
+      eventHandlers={IN_PLACE}
       pane="overlayPane"
     />
   )

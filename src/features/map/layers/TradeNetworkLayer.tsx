@@ -5,6 +5,7 @@ import { useTimelineStore } from '@/stores/useTimelineStore'
 import { useMapViewport } from '@/hooks/useMapViewport'
 import { buildPopup } from '@/lib/wiki-popup'
 import { TRADE_ROLE_LABELS } from './placeTooltip'
+import { TO_BACK } from './lineOrder'
 
 interface TradeNetworkLayerProps {
   data: TradeNetwork
@@ -142,6 +143,7 @@ export function TradeNetworkLayer({ data, placesOn }: TradeNetworkLayerProps) {
           <Polyline
             key={route.id}
             positions={positions}
+            eventHandlers={TO_BACK}
             pathOptions={{
               color,
               weight: routeWeight,
@@ -155,7 +157,7 @@ export function TradeNetworkLayer({ data, placesOn }: TradeNetworkLayerProps) {
             }}
           >
             <Popup closeButton={false}>
-              {`${siteLookup.get(route.from)?.name || route.from} \u2192 ${siteLookup.get(route.to)?.name || route.to} (${route.transportType}, ${route.distanceKm}km)`}
+              {`${siteLookup.get(route.from)?.name || route.from} \u2192 ${siteLookup.get(route.to)?.name || route.to} (${route.transportType}${route.distanceKm ? `, ${route.distanceKm} km` : ''})`}
             </Popup>
           </Polyline>
         )

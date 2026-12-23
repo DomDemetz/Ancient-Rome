@@ -17,7 +17,7 @@ export interface TradeRoute {
   from: string
   to: string
   transportType: 'road' | 'sea' | 'river'
-  distanceKm: number
+  distanceKm: number | null
   coordinates: [number, number][]
   territoryYear?: number | null
   declineYear?: number | null

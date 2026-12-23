@@ -7,6 +7,9 @@ import { filterWithSignature } from '@/lib/feature-signature'
 import { useTimelineStore } from '@/stores/useTimelineStore'
 import { inWindow } from './temporal'
 import { useMemo } from 'react'
+import { underDots } from './lineOrder'
+
+const IN_PLACE = underDots('limes')
 
 interface LimesLayerProps {
   data: FeatureCollection
@@ -41,6 +44,12 @@ export function LimesLayer({ data }: LimesLayerProps) {
   }, [data, currentYear])
 
   return (
-    <GeoJSON key={`limes-${sig}`} data={filtered} style={limesStyle} onEachFeature={onEachLimes} />
+    <GeoJSON
+      key={`limes-${sig}`}
+      data={filtered}
+      style={limesStyle}
+      onEachFeature={onEachLimes}
+      eventHandlers={IN_PLACE}
+    />
   )
 }
