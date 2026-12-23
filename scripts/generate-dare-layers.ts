@@ -5,6 +5,7 @@
  * Usage: npx tsx scripts/generate-dare-layers.ts
  */
 
+import { execFileSync } from 'node:child_process'
 import { writeFile, readFile } from 'fs/promises'
 import { fileURLToPath } from 'url'
 
@@ -387,6 +388,10 @@ async function processWater(): Promise<string> {
   console.log(
     `  ✓ Water: ${riverFeatures.length} rivers + ${lakeFeatures.length} lakes, ${(json.length / 1024).toFixed(0)} KB`,
   )
+  // DARE's reservoirs, modern canals and broken letters: one rule file, one script
+  execFileSync('python3', [fileURLToPath(new URL('./fix-water.py', import.meta.url))], {
+    stdio: 'inherit',
+  })
   return outPath
 }
 

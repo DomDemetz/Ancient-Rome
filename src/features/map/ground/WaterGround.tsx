@@ -23,6 +23,8 @@ interface Drawn {
   key: string
 }
 
+const LAKE_MIN_PX = 5
+
 const paths = new WeakMap<object, Path2D>()
 /** Decoding is the slow part and the same at every zoom, so it happens once. */
 function pathOf(rings: number[][], skip = 0, close = true): Path2D {
@@ -50,13 +52,43 @@ function riversOf(w: number[][]): number[][][] {
   return r
 }
 
+const lakeSizes = new WeakMap<number[][], number[]>()
+/** Lakes at least `min` source units across: a two-pixel lake is only its
+ *  dark outline, and Finland has thousands. */
+function lakesFrom(l: number[][], min: number): number[][] {
+  let sizes = lakeSizes.get(l)
+  if (!sizes) {
+    sizes = l.map((r) => {
+      let [x, y] = r
+      let [x0, y0, x1, y1] = [x, y, x, y]
+      for (let i = 2; i < r.length; i += 2) {
+        x += r[i]
+        y += r[i + 1]
+        x0 = Math.min(x0, x)
+        x1 = Math.max(x1, x)
+        y0 = Math.min(y0, y)
+        y1 = Math.max(y1, y)
+      }
+      return Math.max(x1 - x0, y1 - y0)
+    })
+    lakeSizes.set(l, sizes)
+  }
+  return l.filter((_, i) => sizes[i] >= min)
+}
+
 /** River widths in px: great, regional, minor. 0 = not at this zoom. */
 function riverWidths(z: number): [number, number, number] {
   const great = Math.min(2.6, 0.7 + Math.max(0, z - 4) * 0.28)
   return [great, z >= 8 ? great * 0.55 : 0, z >= 10 ? great * 0.4 : 0]
 }
 
-function drawSea(ctx: CanvasRenderingContext2D, rings: number[][] | 1, px: number, size: number) {
+function drawSea(
+  ctx: CanvasRenderingContext2D,
+  rings: number[][] | 1,
+  px: number,
+  size: number,
+  z: number,
+) {
   if (rings === 1) {
     ctx.save()
     ctx.resetTransform()
@@ -72,8 +104,10 @@ function drawSea(ctx: CanvasRenderingContext2D, rings: number[][] | 1, px: numbe
   ctx.save()
   ctx.clip(path, 'evenodd')
   ctx.lineJoin = 'round'
+  // narrower on the wide view, where a full band turned small islands to glow
+  const reach = Math.min(1, 0.4 + Math.max(0, z - 4) * 0.2)
   for (const [w, color] of GROUND.shallows) {
-    ctx.lineWidth = w * px
+    ctx.lineWidth = w * reach * px
     ctx.strokeStyle = color
     ctx.stroke(path)
   }
@@ -99,25 +133,8 @@ function paint(canvas: HTMLCanvasElement, d: Drawn, year: number) {
     const rings = variantAt(place, year)
     return rings ? [{ box: place.box, rings }] : []
   })
-  if (s) {
-    ctx.save()
-    if (moved.length) {
-      const outside = new Path2D()
-      outside.rect(-1e5, -1e5, 3e5, 3e5)
-      for (const { box: b } of moved) outside.rect(b[0], b[1], b[2] - b[0], b[3] - b[1])
-      ctx.clip(outside, 'evenodd')
-    }
-    drawSea(ctx, s, px, size)
-    ctx.restore()
-  }
-  for (const { box: b, rings } of moved) {
-    ctx.save()
-    const inside = new Path2D()
-    inside.rect(b[0], b[1], b[2] - b[0], b[3] - b[1])
-    ctx.clip(inside)
-    drawSea(ctx, rings, px, size)
-    ctx.restore()
-  }
+  // rivers first: where the coast lay further inland, the sea covers the
+  // course the river has only taken since
   if (w) {
     const widths = riverWidths(d.z)
     ctx.lineCap = 'round'
@@ -129,11 +146,32 @@ function paint(canvas: HTMLCanvasElement, d: Drawn, year: number) {
       ctx.stroke(pathOf(lines, 1, false))
     })
   }
+  if (s) {
+    ctx.save()
+    if (moved.length) {
+      const outside = new Path2D()
+      outside.rect(-1e5, -1e5, 3e5, 3e5)
+      // one pixel of overlap: two antialiased edges side by side let the ground through
+      for (const { box: b } of moved)
+        outside.rect(b[0] + px, b[1] + px, b[2] - b[0] - 2 * px, b[3] - b[1] - 2 * px)
+      ctx.clip(outside, 'evenodd')
+    }
+    drawSea(ctx, s, px, size, d.z)
+    ctx.restore()
+  }
+  for (const { box: b, rings } of moved) {
+    ctx.save()
+    const inside = new Path2D()
+    inside.rect(b[0], b[1], b[2] - b[0], b[3] - b[1])
+    ctx.clip(inside)
+    drawSea(ctx, rings, px, size, d.z)
+    ctx.restore()
+  }
   if (l) {
-    const lakes = pathOf(l)
+    const lakes = pathOf(lakesFrom(l, LAKE_MIN_PX * px))
     ctx.fillStyle = GROUND.sea
     ctx.fill(lakes, 'evenodd')
-    ctx.lineWidth = GROUND.coastWidth * px
+    ctx.lineWidth = GROUND.coastWidth * 0.6 * px
     ctx.strokeStyle = GROUND.coast
     ctx.stroke(lakes)
   }

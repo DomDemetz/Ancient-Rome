@@ -7,6 +7,10 @@
   "qid": "Q14369",
   "wiki": "Inn (river)"
  },
+ "Amnis Traianus": {
+  "desc": "The canal from the Nile to the Red Sea, begun under Necho II, finished under Darius I and reopened by Trajan. The modern Ismailia Canal follows its course.",
+  "wiki": "Canal of the Pharaohs"
+ },
  "Anas": {
   "desc": "Formed part of the Roman administrative boundary between the provinces of Baetica and Lusitania in Hispania.",
   "qid": "Q14305",
@@ -24,10 +28,6 @@
   "desc": "Gave its name to the Astures tribe and to Asturica Augusta, a region Pliny the Elder describes as rich in gold mining.",
   "qid": "Q14764",
   "wiki": "Esla (river)"
- },
- "Ataturk Barajt": {
-  "qid": "Q34876740",
-  "wiki": "Atatürk Reservoir"
  },
  "Athesis": {
   "desc": "Major river of Roman Cisalpine Gaul, flowing past Verona and Tridentum (Trento) to the Adriatic.",
@@ -60,11 +60,11 @@
  "Bousiritikos?": {
   "qid": "Q9201098"
  },
- "Bratul Sfintu Gheorghe": {
+ "Brațul Sfântu Gheorghe": {
   "qid": "Q1668781",
   "wiki": "Sfântu Gheorghe branch"
  },
- "Bratul Sulina": {
+ "Brațul Sulina": {
   "qid": "Q1369180",
   "wiki": "Sulina branch"
  },
@@ -112,17 +112,14 @@
   "qid": "Q14299",
   "wiki": "Douro"
  },
- "Egridir": {
-  "qid": "Q1334148",
-  "wiki": "Lake Egirdir"
- },
- "Embalse de Orellana": {
-  "qid": "Q128435881"
- },
  "Euphrates": {
   "desc": "Long marked the contested eastern frontier between Rome and Parthia, near where Crassus's legions were destroyed at Carrhae in 53 BC.",
   "qid": "Q34589",
   "wiki": "Euphrates"
+ },
+ "Eğirdir": {
+  "qid": "Q1334148",
+  "wiki": "Lake Egirdir"
  },
  "Flevum": {
   "desc": "Named Lacus Flevo by Roman writers; Drusus dug a canal linking it to the Rhine for naval campaigns against Germanic tribes.",
@@ -173,10 +170,6 @@
   "qid": "Q40059",
   "wiki": "Jordan River"
  },
- "Ismailiya Canal": {
-  "qid": "Q7655573",
-  "wiki": "Ismailia Canal"
- },
  "Jordan": {
   "desc": "According to Christian tradition, Jesus was baptized in its waters by John the Baptist.",
   "qid": "Q40059",
@@ -194,10 +187,6 @@
   "desc": "Named for the Illyrian Labeates tribe near Scodra, capital of King Gentius, defeated by Rome in the Third Illyrian War of 168 BC.",
   "qid": "Q203811",
   "wiki": "Lake Skadar"
- },
- "Lago di Bracciano": {
-  "desc": "As the ancient Lacus Sabatinus, it supplied Rome via the Aqua Traiana, the aqueduct Trajan completed in 109 AD.",
-  "qid": "Q61867447"
  },
  "Lek": {
   "qid": "Q1143852",
@@ -349,13 +338,13 @@
   "qid": "Q584",
   "wiki": "Rhine"
  },
- "Rhne": {
-  "desc": "At Geneva, Caesar had the bridge over the river cut in 58 BC to block the Helvetii's migration, opening his Gallic War.",
+ "Rhodanus": {
+  "desc": "Major navigable river of Roman Gaul, reaching the Mediterranean near Arelate (Arles) and serving as a key trade artery to the interior.",
   "qid": "Q602",
   "wiki": "Rhône"
  },
- "Rhodanus": {
-  "desc": "Major navigable river of Roman Gaul, reaching the Mediterranean near Arelate (Arles) and serving as a key trade artery to the interior.",
+ "Rhône": {
+  "desc": "At Geneva, Caesar had the bridge over the river cut in 58 BC to block the Helvetii's migration, opening his Gallic War.",
   "qid": "Q602",
   "wiki": "Rhône"
  },
@@ -400,11 +389,6 @@
  "Sububus": {
   "qid": "Q1129810",
   "wiki": "Sebou River"
- },
- "Suez Canal": {
-  "desc": "Roughly follows the route of the ancient canal linking the Nile to the Red Sea, restored by Trajan as the Amnis Traianus.",
-  "qid": "Q899",
-  "wiki": "Suez Canal"
  },
  "Tagus": {
   "desc": "Celebrated in antiquity, notably by Pliny the Elder, for the gold-bearing sands carried down from its headwaters.",
@@ -472,6 +456,10 @@
  "Vingenna": {
   "qid": "Q659546",
   "wiki": "Vienne (river)"
+ },
+ "Volsiniensis Lacus": {
+  "desc": "Crater lake below the Etruscan city of Volsinii, refounded on its shore after Rome destroyed the old one in 264 BC.",
+  "wiki": "Lake Bolsena"
  },
  "Waal": {
   "desc": "Known to the Romans as the Vacalus, this Rhine distributary bounded the island of the Batavians, a tribe prized for auxiliary cavalry.",

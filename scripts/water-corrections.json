@@ -1,0 +1,122 @@
+{
+  "_": "DARE's water shapes are modern ones: reservoirs and canals dug since are dropped here, letters lost in its encoding are put back. Read by generate-dare-layers.ts (rebuild) and fix-water.py (the file as it stands).",
+  "drop": [
+    {
+      "modern": "Embalse de Buendra"
+    },
+    {
+      "modern": "Embalse de  C"
+    },
+    {
+      "modern": "Embalse de Orellana"
+    },
+    {
+      "modern": "Embalse de Garcia  de Sola"
+    },
+    {
+      "modern": "Embalse de Entrepemas"
+    },
+    {
+      "modern": "Buhayrat al Asad"
+    },
+    {
+      "modern": "Lake Nasser"
+    },
+    {
+      "modern": "Ataturk Barajt"
+    },
+    {
+      "modern": "Saksak Dagi"
+    },
+    {
+      "near": [-5.6, 39.84],
+      "why": "Embalse de Valdecañas, 1964"
+    },
+    {
+      "near": [39.25, 38.83],
+      "why": "Keban reservoir, 1974"
+    },
+    {
+      "modern": "Suez Canal"
+    },
+    {
+      "modern": "Ferenc Csatorna"
+    }
+  ],
+  "rename": {
+    "Lago di Bracciano": {
+      "name": "Volsiniensis Lacus",
+      "modern": "Lago di Bolsena"
+    },
+    "Ismailiya Canal": {
+      "name": "Amnis Traianus",
+      "modern": "along the Ismailia Canal"
+    },
+    "Sane": {
+      "modern": "Saône"
+    },
+    "Rhne": {
+      "modern": "Rhône"
+    },
+    "Mio": {
+      "modern": "Miño"
+    },
+    "Kiz?lirmak": {
+      "modern": "Kızılırmak"
+    },
+    "Byk Menderes": {
+      "modern": "Büyük Menderes"
+    },
+    "Zncara": {
+      "modern": "Záncara"
+    },
+    "Schelde (Steldt)": {
+      "modern": "Schelde (Scheldt)"
+    },
+    "Strymnas (Truma)": {
+      "modern": "Strymonas (Struma)"
+    },
+    "Lake Geneva (Lac Lnman)": {
+      "modern": "Lake Geneva (Lac Léman)"
+    },
+    "Bratul Chillia": {
+      "modern": "Brațul Chilia"
+    },
+    "Bratul Sfintu Gheorghe": {
+      "modern": "Brațul Sfântu Gheorghe"
+    },
+    "Bratul Sulina": {
+      "modern": "Brațul Sulina"
+    },
+    "Mures": {
+      "modern": "Mureș"
+    },
+    "Beysehir": {
+      "modern": "Beyşehir"
+    },
+    "Egridir": {
+      "modern": "Eğirdir"
+    }
+  },
+  "nameUnnamed": [
+    {
+      "near": [20.73, 41.04],
+      "name": "Lychnitis",
+      "modern": "Lake Ohrid"
+    },
+    {
+      "near": [21.01, 40.89],
+      "modern": "Lake Prespa"
+    }
+  ],
+  "describe": {
+    "Volsiniensis Lacus": {
+      "desc": "Crater lake below the Etruscan city of Volsinii, refounded on its shore after Rome destroyed the old one in 264 BC.",
+      "wiki": "Lake Bolsena"
+    },
+    "Amnis Traianus": {
+      "desc": "The canal from the Nile to the Red Sea, begun under Necho II, finished under Darius I and reopened by Trajan. The modern Ismailia Canal follows its course.",
+      "wiki": "Canal of the Pharaohs"
+    }
+  }
+}

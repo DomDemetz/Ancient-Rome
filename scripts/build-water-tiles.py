@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "public", "ground", "water")
 WINDOW = (-15.0, 10.0, 65.0, 63.0)  # lon/lat: where the detailed level exists
 LEVELS = {2: (4096, 5), 4: (4096, 2), 7: (8192, 1.5)}  # level: (extent, tolerance in units)
+WORKERS = int(os.environ.get("WORKERS", "6"))
 BUFFER = 1 / 32  # of a tile: room for shoreline strokes that must not show the tile edge
 
 # AWMC period bounds: archaic to 490 BC, classical to 330, hellenistic to 30,
@@ -252,7 +253,7 @@ def prepare(src):
     if os.path.exists(cache):
         with open(cache, "rb") as f:
             return pickle.load(f)
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(WORKERS) as ex:
         base = ex.submit(read, os.path.join(src, "base.fgb"))
         land = ex.submit(read, os.path.join(src, "ne_10m_land.json"))
         land50 = ex.submit(read, os.path.join(src, "ne_50m_land.json"))
@@ -271,6 +272,27 @@ def prepare(src):
     return d
 
 
+def finer(great, rivers):
+    """
+    The great rivers, close up: DARE says which they are, AWMC draws three to
+    five times finer. AWMC's line of the same river becomes the great one, and
+    DARE's stays only where AWMC has a gap; both at once is a river drawn twice.
+    """
+    km = 1 / 40075 / math.cos(math.radians(43))
+    near = shapely.union_all([g.buffer(5 * km, quad_segs=2) for g in great])
+    out, main = [], []
+    for rank, g in rivers:
+        long = g.length
+        same = rank == 1 and long > 60 * km and shapely.intersection(g, near).length > 0.7 * long
+        out.append((0 if same else rank, g))
+        if same:
+            main.append(g.buffer(7 * km, quad_segs=2))
+    main = shapely.union_all(main)
+    left = [p for g in great for p in shapely.get_parts(shapely.line_merge(shapely.difference(g, main))) if p.length > 20 * km]
+    print(f"great rivers: {len(great)} coarse lines, {sum(r == 0 for r, _ in out)} finer ones take over, {len(left)} gaps keep the coarse one")
+    return out + [(0, p) for p in left]
+
+
 def inland(src):
     """Lakes and rivers per level: ([geometry], [(rank, geometry)])."""
     a = pyogrio.read_dataframe(os.path.join(src, "inland-water-osm.shp"))
@@ -280,8 +302,8 @@ def inland(src):
     rivers7 = [(1 if k < 10 else 2, merc(g)) for k, g in zip(r["rank"].fillna(10), r.geometry) if g is not None]
     with open(os.path.join(HERE, "..", "src", "data", "dare", "water.json")) as f:
         dare = json.load(f)["features"]
-    great = [merc(shapely.from_geojson(json.dumps(f["geometry"]))) for f in dare if f["properties"]["kind"] == "river"]
-    rivers7 += [(0, g) for g in great]
+    great = [merc(shapely.from_geojson(json.dumps(f["geometry"]))) for f in dare if f["properties"]["kind"] == "river" and f["properties"].get("name") != "Amnis Traianus"]
+    rivers7 = finer(great, rivers7)
     x0, y0, x1, y1 = a.total_bounds
     far = lambda g: not hit(g.bounds, (x0, y0, x1, y1))
     nl = pyogrio.read_dataframe(os.path.join(src, "ne_10m_lakes.json"))
@@ -334,10 +356,14 @@ def main(src):
             inner = [k for k in kids if x * 8 <= k[0] < x * 8 + 8 and y * 8 <= k[1] < y * 8 + 8]
             if all(k in sea[7] for k in inner):
                 sea[4][(x, y)] = cut([g for k in kids for g in sea[7].get(k, [])], b)
-            elif b[0] >= bw[0] and b[2] <= bw[2] and b[1] >= bw[1] and b[3] <= bw[3]:
-                sea[4][(x, y)] = d["base4"].get((x, y), [])
             else:
-                sea[4][(x, y)] = polys(box(*b).difference(union_all(d["land4"].get((x, y), []))))
+                today = polys(box(*b).difference(union_all(d["land4"].get((x, y), []))))
+                old = d["base4"].get((x, y), [])
+                inside = b[0] >= bw[0] and b[2] <= bw[2] and b[1] >= bw[1] and b[3] <= bw[3]
+                # the base file ends in mid-ocean north of Iceland: a coast
+                # moves by a sliver, so much less water means missing water
+                whole = sum(g.area for g in old) > 0.9 * sum(g.area for g in today)
+                sea[4][(x, y)] = old if inside and whole else today
     for x in range(4):
         for y in range(4):
             sea[2][(x, y)] = polys(box(*tbox(2, x, y, BUFFER)).difference(union_all(d["land2"].get((x, y), []))))
@@ -351,7 +377,7 @@ def main(src):
     say(len(jobs), "tiles to write")
     index = {str(z): {"sea": [], "file": []} for z in LEVELS}
     size = {z: [0, 0] for z in LEVELS}
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(WORKERS) as ex:
         for z, x, y, kind, n in ex.map(tile, jobs, chunksize=2):
             if kind != "land":
                 index[str(z)][kind].append(f"{x}_{y}")
