@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 
-const BASE = process.env.BASE || 'http://localhost:5173'
+// with or without the slash at the end: only one of the two is the page
+const BASE = (process.env.BASE || 'http://localhost:5173').replace(/\/$/, '')
 const OUT = process.env.OUT || '.'
 const results = []
 const check = (name, ok, detail = '') => {
@@ -16,7 +17,7 @@ const errs = []
 page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)))
 
 // 1. landing
-await page.goto(BASE, { waitUntil: 'load' })
+await page.goto(BASE + '/', { waitUntil: 'load' })
 await page.waitForTimeout(3500)
 const landing = await page.evaluate(() => document.body.innerText)
 check('landing loads', landing.length > 200)
@@ -51,8 +52,10 @@ check('search finds Cannae', /Cannae/.test(s3))
 const s4 = await searchAndCount('Julius Caesar')
 // several Romans legitimately carry 'Julius Caesar' (Augustus, Caligula,
 // Nero Julius Caesar) — assert the dictator's PERSON row appears exactly once
-check('search finds Caesar the person once',
-  (s4.match(/PERSON\nJulius Caesar/g) || []).length === 1)
+check(
+  'search finds Caesar the person once',
+  (s4.match(/PERSON\nJulius Caesar/g) || []).length === 1,
+)
 
 // 4. open the Gier detail panel
 await searchAndCount('Aqueduct of the Gier')
@@ -87,9 +90,12 @@ check('timeline year -200 renders', /200 BC/.test(t1))
 check('republic era shown', /republic|punic/i.test(t1))
 
 // 6. story mode
-await page.goto(BASE, { waitUntil: 'load' })
+await page.goto(BASE + '/', { waitUntil: 'load' })
 await page.waitForTimeout(2000)
-const stories = page.locator('button, a').filter({ hasText: /stories/i }).first()
+const stories = page
+  .locator('button, a')
+  .filter({ hasText: /stories/i })
+  .first()
 if (await stories.count()) {
   await stories.click()
   await page.waitForTimeout(5000)
