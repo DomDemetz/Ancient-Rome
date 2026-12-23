@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Shield, AlertTriangle } from 'lucide-react'
-import { useFeatureDetailStore } from '@/stores/useFeatureDetailStore'
+import { useFeatureDetailStore, type FeatureFallback } from '@/stores/useFeatureDetailStore'
 import { RecordSourceLinks } from './RecordSourceLinks'
 import { useUIStore } from '@/stores/useUIStore'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/ui/drawer'
 import { useWikiEnrichment, useCrossRef } from '@/hooks/useWikiEnrichment'
+import { NODE_KEY, detailStoreOf } from '@/hooks/useEntityKnowledge'
 import { formatYear } from '@/lib/geo'
 import { DetailShell, DetailLink, type DetailFact } from './DetailShell'
 
@@ -71,23 +72,31 @@ function CrossRefDetailContent({
   entityId?: string | null
   onClose: () => void
 }) {
+  const clicked = useFeatureDetailStore((s) => s.featureFallback)
+  // the name on the map, so that the panel is about what was clicked
+  const title =
+    clicked?.title ?? cr.ancientName ?? cr.modernName ?? cr.name ?? cr.label ?? 'Unnamed site'
   const isDiscovery = crKey.startsWith('discovery-')
   const bareId = crKey.includes(':') ? crKey.split(':')[1] : null
   const hasPleiadesSrc = cr.sources?.includes('Pleiades')
   const pid = crKey.startsWith('pleiades:')
     ? bareId
-    : isDiscovery
-      ? bareId
-      : hasPleiadesSrc && bareId && /^\d+$/.test(bareId)
+    : crKey.startsWith('pl-')
+      ? crKey.slice(3)
+      : isDiscovery
         ? bareId
-        : null
-  const dareId = crKey.startsWith('settlement:') ? crKey.replace('settlement:', '') : null
+        : hasPleiadesSrc && bareId && /^\d+$/.test(bareId)
+          ? bareId
+          : null
+  const dareId = crKey.match(/^(?:settlement:|dare-)(\d+)$/)?.[1] ?? null
 
-  const isSettlement = crKey.startsWith('settlement:') || crKey.startsWith('pleiades:')
+  const isSettlement =
+    NODE_KEY.test(crKey) || crKey.startsWith('settlement:') || crKey.startsWith('pleiades:')
   const primarySrc = isSettlement ? 'DARE' : cr.sources?.[0]
 
   const facts: DetailFact[] = []
-  if (cr.ancientName && cr.ancientName !== 'Untitled') {
+  // in the gazetteers a nameless site is called by its number on the map sheet
+  if (cr.ancientName && cr.ancientName !== 'Untitled' && !/^\d+$/.test(cr.ancientName)) {
     const nameLabel = isSettlement ? 'Ancient name' : 'Name'
     facts.push({ label: nameLabel, value: cr.ancientName, source: primarySrc })
   }
@@ -95,14 +104,16 @@ function CrossRefDetailContent({
   if (cr.modernName) facts.push({ label: 'Modern', value: cr.modernName, source: primarySrc })
   if (cr.province)
     facts.push({ label: 'Province', value: cr.province, source: cr.provinceSrc ?? 'ORBIS' })
+  // the map's dates: a gazetteer's "Roman" opens in 30 BC, also on Hadrian's Wall
+  if (clicked?.dates) facts.push({ label: 'Dates', value: clicked.dates })
   // DARE sentinel: startYear 0 means unknown, not 1 BC
-  if (cr.startYear != null && cr.startYear !== 0) {
+  else if (cr.startYear != null && cr.startYear !== 0) {
     // Pleiades/DARE years are attestation ranges (when the place is known to
     // have existed), NOT construction/founding dates — label them honestly
     const yearLabel = crKey.startsWith('battle:') ? 'Date' : 'Attested'
     facts.push({ label: yearLabel, value: formatYear(cr.startYear), source: primarySrc })
   }
-  if (cr.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
+  if (!clicked?.dates && cr.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
     facts.push({ label: 'Until', value: formatYear(cr.endYear), source: primarySrc })
   if (cr.tradeRole && cr.tradeRole !== 'city')
     facts.push({ label: 'Trade role', value: cr.tradeRole, source: 'ORBIS' })
@@ -190,10 +201,8 @@ function CrossRefDetailContent({
           ? { url: cr.imageUrl, alt: cr.ancientName ?? cr.modernName ?? cr.name ?? crKey }
           : null
       }
-      title={cr.ancientName ?? cr.modernName ?? cr.name ?? cr.label ?? crKey}
-      subtitle={
-        cr.ancientName && cr.modernName && cr.ancientName !== cr.modernName ? cr.modernName : null
-      }
+      title={title}
+      subtitle={cr.modernName && cr.modernName !== title ? cr.modernName : null}
       subtitle2={cr.greekName ?? null}
       body={body}
       facts={facts}
@@ -427,21 +436,16 @@ function WikiDetailContent({
   featureEntityId: string | null
 }) {
   const closeFeature = useFeatureDetailStore((s) => s.closeFeature)
+  const fb = useFeatureDetailStore((s) => s.featureFallback)
   const wikiLayer =
-    featureLayer === 'crossref' || featureLayer === 'empires' || featureLayer === 'people'
+    featureLayer === 'empires' || featureLayer === 'people'
       ? null
-      : featureLayer === 'cities'
-        ? 'settlements'
-        : featureLayer
-  // places knowledge is two-tier: the popup store is slim, the panel
-  // wants every crossRef field — swap to the detail tier here
-  const lookup = useWikiEnrichment(
-    wikiLayer === 'knowledge-places'
-      ? 'knowledge-places-detail'
-      : wikiLayer === 'knowledge-features'
-        ? 'knowledge-features-detail'
-        : wikiLayer,
-  )
+      : featureLayer === 'crossref' || featureLayer.startsWith('knowledge-')
+        ? detailStoreOf(featureId)
+        : featureLayer === 'cities'
+          ? 'settlements'
+          : featureLayer
+  const lookup = useWikiEnrichment(wikiLayer)
   const crossRef = useCrossRef()
 
   if (featureLayer === 'empires') {
@@ -485,8 +489,8 @@ function WikiDetailContent({
     )
   }
 
-  if (!wiki) {
-    const crOnly = crossRef?.[featureId] ?? null
+  if (!wiki?.extract) {
+    const crOnly = wiki?.crossRef ?? crossRef?.[featureId] ?? null
     if (crOnly) {
       return (
         <CrossRefDetailContent
@@ -502,7 +506,7 @@ function WikiDetailContent({
     // re-renders until the load completes — so the flag path flashed
     // "No record found." for the whole load (load failure resolves the
     // cache to {}, so this can't skeleton forever)
-    if ((featureLayer === 'crossref' || featureLayer === 'knowledge-features') && !crossRef) {
+    if (wikiLayer?.startsWith('knowledge-') && !crossRef) {
       return (
         <div className="space-y-4 p-6">
           <div className="h-48 rounded-lg bg-white/[0.04] animate-pulse" />
@@ -516,7 +520,6 @@ function WikiDetailContent({
     }
     // no knowledge entry — every dot still deserves a panel: render the
     // minimal record the popup carried (title/kind/dates) + provenance links
-    const fb = useFeatureDetailStore.getState().featureFallback
     if (fb?.title) {
       return (
         <DetailShell
@@ -537,6 +540,8 @@ function WikiDetailContent({
 
   const s = wiki.structured
   const cr = wiki.crossRef
+  const title = fb?.title ?? cr?.ancientName ?? wiki.wikiTitle ?? 'Unnamed site'
+  const wikipediaUrl = wiki.wikipediaUrl ?? cr?.wikiUrl
   const heroImage =
     wiki.images?.[0] ??
     (wiki.thumbnail ? { url: wiki.thumbnail.url, caption: wiki.wikiTitle, license: '' } : null)
@@ -548,14 +553,15 @@ function WikiDetailContent({
   if (cr?.ancientName) facts.push({ label: 'Ancient name', value: cr.ancientName, source: 'DARE' })
   if (cr?.greekName) facts.push({ label: 'Greek', value: cr.greekName, source: 'DARE' })
   if (cr?.province) facts.push({ label: 'Province', value: cr.province, source: 'ORBIS' })
-  if (cr?.startYear != null && cr.startYear !== 0)
+  if (fb?.dates) facts.push({ label: 'Dates', value: fb.dates })
+  else if (cr?.startYear != null && cr.startYear !== 0)
     facts.push({
       // DARE years are attestation-range estimates, not founding dates
       label: cr.combatants ? 'Year' : 'Attested',
       value: formatYear(cr.startYear),
       source: 'DARE',
     })
-  if (cr?.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
+  if (!fb?.dates && cr?.endYear != null && cr.endYear !== 0 && cr.endYear < 700)
     facts.push({ label: 'Until', value: formatYear(cr.endYear), source: 'DARE' })
   if (cr?.capacity) facts.push({ label: 'Capacity', value: cr.capacity.toLocaleString() })
   if (cr?.dimensions) facts.push({ label: 'Dimensions', value: cr.dimensions })
@@ -760,34 +766,32 @@ function WikiDetailContent({
         heroImage
           ? {
               url: heroImage.url,
-              alt: heroImage.caption || wiki.wikiTitle,
+              alt: heroImage.caption || title,
               license: heroImage.license || undefined,
             }
           : null
       }
-      title={cr?.ancientName ?? wiki.wikiTitle}
+      title={title}
       subtitle={
-        cr?.ancientName && cr.ancientName !== wiki.wikiTitle
-          ? `${wiki.wikiTitle}${cr.modernName && cr.modernName !== wiki.wikiTitle ? ` · ${cr.modernName}` : ''}`
-          : null
+        [...new Set([wiki.wikiTitle, cr?.modernName])]
+          .filter((n) => n && n !== title)
+          .join(' · ') || null
       }
       subtitle2={cr?.greekName ?? null}
       kind={
         cr?.buildingType ??
         (featureLayer === 'cities'
           ? 'city'
-          : featureLayer === 'knowledge-places'
-            ? 'place'
-            : featureLayer === 'knowledge-features'
-              ? (useFeatureDetailStore.getState().featureFallback?.kind ?? null)
-              : featureLayer.replace(/s$/, ''))
+          : wikiLayer?.startsWith('knowledge-')
+            ? null
+            : featureLayer.replace(/s$/, ''))
       }
       body={body}
       facts={facts}
       sources={{ chips: cr?.sources, extra: sourcesExtra }}
       links={
         <>
-          <DetailLink href={wiki.wikipediaUrl} label="Wikipedia" book />
+          {wikipediaUrl && <DetailLink href={wikipediaUrl} label="Wikipedia" book />}
           {wiki.wikidataUrl && <DetailLink href={wiki.wikidataUrl} label="Wikidata" />}
           {/* per-record provenance links (vici.org page, Pleiades place, ...) */}
           <RecordSourceLinks
@@ -799,6 +803,21 @@ function WikiDetailContent({
       connectionsEntityId={featureEntityId}
     />
   )
+}
+
+/** What the popup said: the panel keeps its name, and shows this much even
+ *  where no knowledge entry exists. */
+function cardOf(btn: HTMLElement): FeatureFallback {
+  const say = (part: string) =>
+    btn.closest('.leaflet-popup-content')?.querySelector(`.map-tooltip-${part}`)?.textContent ??
+    undefined
+  return {
+    title: say('title'),
+    kind: say('sub'),
+    dates: say('detail')
+      ?.match(/(from )?\d+ (BC|AD)[^·]*/)?.[0]
+      .trim(),
+  }
 }
 
 /** Global click delegate for "Read more" buttons in map popups.
@@ -813,12 +832,7 @@ function useReadMoreDelegate() {
       if (!btn) return
       const id = btn.dataset.wikiId
       const layer = btn.dataset.wikiLayer
-      if (id && layer)
-        openFeature(id, layer, btn.dataset.entityId, {
-          title: btn.dataset.fbTitle,
-          kind: btn.dataset.fbKind,
-          dates: btn.dataset.fbDates,
-        })
+      if (id && layer) openFeature(id, layer, btn.dataset.entityId, cardOf(btn))
     }
     document.addEventListener('click', handleClick, true)
     return () => document.removeEventListener('click', handleClick, true)

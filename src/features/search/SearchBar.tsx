@@ -177,6 +177,7 @@ interface SearchItem {
   zoom?: number // flyTo zoom override (empires want ~4, not 9)
   sub?: string // right-aligned secondary line (reign, year, role) — eight Constantines need telling apart
   siteType?: string // parent entity type — resolves the dot layer regardless of display subtype
+  detail?: string // whose record the side panel opens
   alt?: string // alternative names from cross-reference (Colosseum for Flavian Amphitheater)
 }
 
@@ -415,6 +416,7 @@ export function SearchBar() {
     for (const s of siteSearch) {
       const entry: SearchItem = {
         id: `site-${s.k}`,
+        detail: s.k,
         name: s.n,
         category: siteLabels[s.st ?? s.t] ?? siteLabels[s.t] ?? s.t,
         color:
@@ -488,21 +490,13 @@ export function SearchBar() {
     if (layerData.placesData) {
       for (const p of layerData.placesData) {
         if (p.populations) continue
-        // Encode the cross-ref detail key up front — places ids ('dare-23403',
-        // 'pl-...', 'wd-Q...') do not match cross-reference keys directly
-        const detailKey = p.pid
-          ? `pleiades:${p.pid}`
-          : p.id.startsWith('wd-')
-            ? p.id
-            : p.id.startsWith('dare-')
-              ? `settlement:${p.id.slice(5)}`
-              : `settlement:${p.id}`
         // structural DARE nodes render through the atlas — route their
         // layer toggle by kind so selecting one turns on the right Sites
         // category instead of Settlements
         const structural = p.dare?.type != null && !SETTLEMENT_DARE_TYPES.has(p.dare.type)
         const entry: SearchItem = {
-          id: `settlement-${detailKey}`,
+          id: `settlement-${p.id}`,
+          detail: p.id,
           name: p.name,
           category: 'Settlement',
           color: CATEGORY_COLORS.settlement,
@@ -780,23 +774,15 @@ export function SearchBar() {
       useFeatureDetailStore.getState().openFeature(qid, 'people', qid)
     }
 
-    // Sites: the item id embeds the cross-reference detail key directly
-    // (e.g. site-building:687917, site-port:apa-...) from the entity table
-    if (item.id.startsWith('site-')) {
-      const crKey = item.id.slice(5) // strip 'site-'
-      if (crKey) {
-        useFeatureDetailStore.getState().openFeature(crKey, 'crossref')
-      }
-    }
+    // sites and settlements: their record in the side panel
+    if (item.detail)
+      useFeatureDetailStore.getState().openFeature(item.detail, 'crossref', undefined, {
+        title: item.name,
+        kind: item.category,
+        dates: / (BC|AD)/.test(item.sub ?? '') ? item.sub : undefined,
+      })
 
     useUIStore.getState().setPlanTarget(item.id.startsWith('plan-') ? item.name : null)
-
-    // Settlements: the item id embeds the cross-ref detail key
-    // (settlement:<dareId> | pleiades:<pid> | wd-Q<id>) from index build
-    if (item.id.startsWith('settlement-')) {
-      const crKey = item.id.replace('settlement-', '')
-      useFeatureDetailStore.getState().openFeature(crKey, 'crossref')
-    }
 
     // If it has coordinates, fly there
     if (item.lat != null && item.lng != null) {

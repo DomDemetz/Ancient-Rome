@@ -13,7 +13,12 @@ import type { WikiLookup } from '@/data/wiki'
  * (the old `isNode` regex in AtlasLayer).
  */
 
-const NODE_KEY = /^(dare|pl|wd)-/
+export const NODE_KEY = /^(dare|pl|wd|ch|chgis)-/
+
+/** The full record behind an id, whichever popup or search row it came from:
+ *  which store holds it follows from the id, not from who asks. */
+export const detailStoreOf = (id: string) =>
+  NODE_KEY.test(id) ? 'knowledge-places-detail' : 'knowledge-features-detail'
 
 export interface KnowledgeHit {
   entry: WikiLookup[string] | undefined

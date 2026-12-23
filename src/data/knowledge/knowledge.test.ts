@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { detailStoreOf } from '@/hooks/useEntityKnowledge'
 import { appendWikiTooltip } from '@/lib/wiki-popup'
 import type { WikiLookup } from '@/data/wiki'
 import placesRaw from './places.json?raw'
@@ -31,6 +34,18 @@ describe('knowledge/places.json', () => {
     expect(html).toContain('map-tooltip-extract')
     expect(html).toContain('data-wiki-layer="knowledge-places"')
     expect(html).toContain('data-wiki-id="pl-423025"')
+  })
+})
+
+describe('the side panel', () => {
+  // "Details" on 24,000 towns said "No record found": the popup sent their node
+  // ids to a store keyed by something else
+  it('looks for every record in the store that holds it', () => {
+    for (const store of ['places-detail', 'features-detail']) {
+      const ids = Object.keys(JSON.parse(readFileSync(join(__dirname, `${store}.json`), 'utf8')))
+      expect(ids.length).toBeGreaterThan(5000)
+      expect(ids.filter((id) => detailStoreOf(id) !== `knowledge-${store}`)).toEqual([])
+    }
   })
 })
 
