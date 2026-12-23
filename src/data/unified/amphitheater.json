@@ -85,7 +85,6 @@
   "name": "Poitiers",
   "lat": 46.5782,
   "lng": 0.3396,
-  "qid": "Q6616",
   "startYear": 30,
   "source": "roman-amphitheaters",
   "props": {
@@ -93,7 +92,8 @@
    "dimensions": "156x130m",
    "city": "Limonum Pictonum"
   },
-  "category": "entertainment"
+  "category": "entertainment",
+  "containedInQid": "Q6616"
  },
  {
   "id": "amphitheater:milan",
@@ -585,7 +585,6 @@
   "name": "Utica",
   "lat": 37.0525,
   "lng": 10.0572,
-  "qid": "Q166523",
   "startYear": 125,
   "source": "roman-amphitheaters",
   "props": {
@@ -2908,7 +2907,6 @@
   "name": "Paphos",
   "lat": 34.7549,
   "lng": 32.4053,
-  "qid": "Q138830470",
   "startYear": 100,
   "source": "roman-amphitheaters",
   "props": {
@@ -3067,14 +3065,14 @@
   "name": "Narbonne",
   "lat": 43.1849,
   "lng": 3.0102,
-  "qid": "Q6555",
   "startYear": 75,
   "source": "roman-amphitheaters",
   "props": {
    "dimensions": "121.6x93.2m",
    "city": "Narbo"
   },
-  "category": "entertainment"
+  "category": "entertainment",
+  "containedInQid": "Q6555"
  },
  {
   "id": "amphitheater:meaux",
@@ -3674,7 +3672,6 @@
   "name": "Geyre (Aphrodisias)",
   "lat": 37.7126,
   "lng": 28.7231,
-  "qid": "Q3761560",
   "startYear": null,
   "source": "roman-amphitheaters",
   "props": {
@@ -4170,7 +4167,6 @@
   "name": "Toledo",
   "lat": 39.8653,
   "lng": -4.0229,
-  "qid": "Q5836",
   "startYear": 100,
   "source": "roman-amphitheaters",
   "props": {

@@ -108,18 +108,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-allia-river",
-    "name": "Battle of Allia River",
-    "year": -390,
-    "lat": 41.9785,
-    "lng": 12.5123,
-    "outcome": "defeat",
-    "combatants": "Roman Republic vs Gauls",
-    "commander": "Quintus Sulpicius",
-    "description": "Battle of Allia River (390 BC) near Allia River, near Rome",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Battle of the Allia",
     "year": -390,
     "lat": 41.9785,
@@ -145,14 +133,14 @@
   },
   {
     "id": "battle-of-suessola",
-    "name": "Battle of Suessola",
-    "year": -341,
+    "name": "Battle of Suessula",
+    "year": -343,
     "lat": 40.983,
     "lng": 14.4,
     "outcome": "unknown",
     "combatants": "Unknown",
     "commander": "Unknown",
-    "description": "Battle of Suessola (341 BC)",
+    "description": "Battle of Suessula (343 BC). Third Roman victory of the First Samnite War.",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -370,18 +358,6 @@
     "description": "Battle of Asculum (279 BC). Another Pyrrhic victory for Pyrrhus against Rome.",
     "id": "battle-of-asculum",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-ausculum",
-    "name": "Battle of Ausculum",
-    "year": -279,
-    "lat": 41.22,
-    "lng": 15.56,
-    "outcome": "defeat",
-    "combatants": "Roman Republic vs Epirus",
-    "commander": "Publius Decius Mus",
-    "description": "Battle of Ausculum (279 BC). Second costly Pyrrhic victory, draining Pyrrhus of his best troops.",
-    "source": "expansion"
   },
   {
     "name": "Battle of Beneventum",
@@ -648,18 +624,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-lilybaeum-naval",
-    "name": "Battle of Lilybaeum (Naval)",
-    "year": -218,
-    "lat": 37.82,
-    "lng": 12.43,
-    "outcome": "victory",
-    "combatants": "Roman Republic vs Carthage",
-    "commander": "Roman naval commander",
-    "description": "Battle of Lilybaeum naval (218 BC). Minor Roman naval victory at the start of the Second Punic War.",
-    "source": "expansion"
-  },
-  {
     "id": "battle-of-ebro-river",
     "name": "Battle of Ebro River",
     "year": -217,
@@ -807,12 +771,12 @@
     "id": "battle-of-the-upper-baetis",
     "name": "Battle of the Upper Baetis",
     "year": -211,
-    "lat": 36.783,
-    "lng": -6.35,
+    "lat": 38.03,
+    "lng": -3.62,
     "outcome": "defeat",
     "combatants": "Carthage vs Roman Republic",
     "commander": "Hasdrubal Barca Mago Barca Hasdrubal Gisco",
-    "description": "Battle of the Upper Baetis (211 BC) near Near Upper Baetis River",
+    "description": "Battle of the Upper Baetis (211 BC). The brothers Publius and Gnaeus Scipio are defeated and killed in Spain.",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -843,8 +807,8 @@
     "id": "battle-of-numistro",
     "name": "Battle of Numistro",
     "year": -210,
-    "lat": 38.9756,
-    "lng": 16.3198,
+    "lat": 40.75,
+    "lng": 15.49,
     "outcome": "draw",
     "combatants": "Carthage vs Roman Republic",
     "commander": "Hannibal",
@@ -969,18 +933,6 @@
     "combatants": "Carthage vs Roman Republic",
     "commander": "Hannibal",
     "description": "Battle of Crotona (204 BC) near Crotone, Calabria, present-day Italy",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-bagbrades",
-    "name": "Battle of Bagbrades",
-    "year": -203,
-    "lat": 37.0579,
-    "lng": 10.0626,
-    "outcome": "victory",
-    "combatants": "Roman Republic vs Carthage",
-    "commander": "Scipio Africanus Masinissa Gaius Laelius",
-    "description": "Battle of Bagbrades (203 BC) near Near Utica, North Africa",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -1152,18 +1104,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-callicinus",
-    "name": "Battle of Callicinus",
-    "year": -171,
-    "lat": 39.6321,
-    "lng": 22.4199,
-    "outcome": "defeat",
-    "combatants": "Macedon vs Roman Republic",
-    "commander": "Perseus of Macedon",
-    "description": "Battle of Callicinus (171 BC) near Near Larissa",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "id": "battle-of-callinicus",
     "name": "Battle of Callinicus",
     "year": -171,
@@ -1274,7 +1214,7 @@
   {
     "id": "battle-of-castrum-album",
     "name": "Battle of Castrum Album",
-    "year": -131,
+    "year": -141,
     "lat": 38.5,
     "lng": -8.2,
     "outcome": "defeat",
@@ -1286,21 +1226,21 @@
   {
     "id": "battle-of-noreia",
     "name": "Battle of Noreia",
-    "year": -112,
+    "year": -113,
     "lat": 46.7,
     "lng": 14.4333,
     "outcome": "defeat",
     "combatants": "Unknown",
     "commander": "Unknown",
-    "description": "Battle of Noreia (112 BC) near Noreia",
+    "description": "Battle of Noreia (113 BC). The Cimbri and Teutones defeat a consular army in the eastern Alps.",
     "source": "Roman-Battles-Droid"
   },
   {
     "id": "battle-of-suthul",
     "name": "Battle of Suthul",
     "year": -110,
-    "lat": 36.5,
-    "lng": 5.7,
+    "lat": 36.467,
+    "lng": 7.433,
     "outcome": "defeat",
     "combatants": "Roman Republic vs Numidia",
     "commander": "Aulus Postumius Albinus",
@@ -1500,18 +1440,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-colline-gate",
-    "name": "Battle of Colline Gate",
-    "year": -82,
-    "lat": 41.9073,
-    "lng": 12.4987,
-    "outcome": "victory",
-    "combatants": "Optimates vs Populares",
-    "commander": "Lucius Cornelius Sulla, Marcus Licinius Crassus",
-    "description": "Battle of Colline Gate (82 BC) near Rome, Italy",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Battle of the Colline Gate",
     "year": -82,
     "lat": 41.9073,
@@ -1563,8 +1491,8 @@
     "id": "battle-of-cyzicus",
     "name": "Battle of Cyzicus",
     "year": -73,
-    "lat": 39.7408,
-    "lng": 27.8192,
+    "lat": 40.388,
+    "lng": 27.87,
     "outcome": "victory",
     "combatants": "Roman Republic vs Pontus",
     "commander": "Lucullus",
@@ -1695,25 +1623,13 @@
     "id": "battle-of-the-lycus",
     "name": "Battle of the Lycus",
     "year": -66,
-    "lat": 38.4844,
-    "lng": 27.1406,
+    "lat": 40.305,
+    "lng": 37.831,
     "outcome": "victory",
     "combatants": "Roman Republic vs Pontus",
     "commander": "Pompey",
-    "description": "Battle of the Lycus (66 BC) near Lycus River, Ionia (modern Turkey)",
+    "description": "Battle of the Lycus (66 BC). Pompey's night attack destroys the last army of Mithridates in Pontus.",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-nicopolis-pontic",
-    "name": "Battle of Nicopolis",
-    "year": -66,
-    "lat": 40.25,
-    "lng": 43.48,
-    "outcome": "victory",
-    "combatants": "Roman Republic vs Pontus",
-    "commander": "Pompey",
-    "description": "Battle of Nicopolis (66 BC). Pompey's decisive night attack destroys Mithridates' last army.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-the-arar",
@@ -1752,18 +1668,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "name": "Battle of Argentoratum",
-    "year": -58,
-    "lat": 48.5734,
-    "lng": 7.7521,
-    "outcome": "victory",
-    "combatants": "Roman Republic vs Germanic Suebi",
-    "commander": "Julius Caesar",
-    "description": "Battle of Argentoratum (58 BC). Caesar drives Ariovistus back across the Rhine.",
-    "id": "battle-of-argentoratum",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "id": "battle-of-the-axona",
     "name": "Battle of the Axona",
     "year": -57,
@@ -1798,18 +1702,6 @@
     "commander": "Servius Galba",
     "description": "Battle of Octodurus (57 BC) near Gaul",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-sabis-river",
-    "name": "Battle on the Sabis (detailed)",
-    "year": -57,
-    "lat": 50.31,
-    "lng": 3.91,
-    "outcome": "victory",
-    "combatants": "Roman Republic vs Nervii",
-    "commander": "Julius Caesar",
-    "description": "Battle of the Sabis River (57 BC). Nervii nearly overwhelm Caesar's army before a dramatic Roman recovery.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-the-veneti",
@@ -2006,8 +1898,8 @@
   {
     "name": "Battle of the Nile",
     "year": -47,
-    "lat": 31.2,
-    "lng": 29.9167,
+    "lat": 30.9,
+    "lng": 31.117,
     "outcome": "victory",
     "combatants": "Caesar and Cleopatra vs Ptolemy XIII",
     "commander": "Julius Caesar",
@@ -2121,30 +2013,6 @@
     "combatants": "Triumvirs; by Lex Titia de jure administering the Roman Republic vs Liberators; controlling the east Supported by Egypt and the Parthian Empire",
     "commander": "Octavian and Mark Antony",
     "description": "Second Battle of Philippi (42 BC) near Philippi",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "name": "Battle of Philippi",
-    "year": -42,
-    "lat": 41.0131,
-    "lng": 24.2864,
-    "outcome": "victory",
-    "combatants": "Triumvirs vs Liberators",
-    "commander": "Mark Antony and Octavian",
-    "description": "Battle of Philippi (42 BC). Antony and Octavian avenge Caesar by defeating Brutus and Cassius.",
-    "id": "battle-of-philippi",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-perugia",
-    "name": "Battle of Perugia",
-    "year": -41,
-    "lat": 43.1107,
-    "lng": 12.3892,
-    "outcome": "victory",
-    "combatants": "Octavian's forces vs allies of Mark Antony",
-    "commander": "Octavian",
-    "description": "Battle of Perugia (41 BC) near Perugia",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -2268,18 +2136,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-the-weser-river",
-    "name": "Battle of the Weser River",
-    "year": 16,
-    "lat": 53.5356,
-    "lng": 8.5656,
-    "outcome": "victory",
-    "combatants": "Roman Empire vs Germanic tribes",
-    "commander": "Germanicus",
-    "description": "Battle of the Weser River (16 AD) near On the Weser River",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Battle of Idistaviso",
     "year": 16,
     "lat": 52.1,
@@ -2396,7 +2252,7 @@
     "outcome": "defeat",
     "combatants": "Roman Empire vs Boudica's Rebels",
     "commander": "Gaius Suetonius Paulinus (evacuated)",
-    "description": "Sack of Londinium (61 AD). Boudica burns the Roman settlement before her defeat at Watling Street.",
+    "description": "Boudica burns Londinium (61 AD) before her defeat at Watling Street.",
     "source": "expansion"
   },
   {
@@ -2460,30 +2316,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-bedriacum",
-    "name": "Battle of Bedriacum",
-    "year": 69,
-    "lat": 45.1333,
-    "lng": 10.45,
-    "outcome": "unknown",
-    "combatants": "Unknown",
-    "commander": "Unknown",
-    "description": "Battle of Bedriacum (69 AD)",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "second-battle-of-bedriacum",
-    "name": "Second Battle of Bedriacum",
-    "year": 69,
-    "lat": 45.1333,
-    "lng": 10.45,
-    "outcome": "unknown",
-    "combatants": "Unknown",
-    "commander": "Unknown",
-    "description": "Second Battle of Bedriacum (69 AD)",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "id": "first-battle-of-bedriacum",
     "name": "First Battle of Bedriacum",
     "year": 69,
@@ -2497,7 +2329,7 @@
   },
   {
     "id": "second-battle-of-bedriacum-69",
-    "name": "Second Battle of Bedriacum (detailed)",
+    "name": "Second Battle of Bedriacum",
     "year": 69,
     "lat": 45.13,
     "lng": 10.45,
@@ -2545,7 +2377,7 @@
   },
   {
     "id": "battle-of-tapae-87",
-    "name": "Battle of Tapae (87 AD)",
+    "name": "First Battle of Tapae",
     "year": 87,
     "lat": 45.51,
     "lng": 22.72,
@@ -2557,7 +2389,7 @@
   },
   {
     "id": "first-battle-of-tapae",
-    "name": "First Battle of Tapae",
+    "name": "Second Battle of Tapae",
     "year": 88,
     "lat": 45.51,
     "lng": 22.72,
@@ -2569,14 +2401,14 @@
   },
   {
     "id": "second-battle-of-tapae",
-    "name": "Second Battle of Tapae",
+    "name": "Battle of Tapae (101 AD)",
     "year": 101,
     "lat": 45.5056,
     "lng": 22.7247,
     "outcome": "victory",
     "combatants": "Dacia vs Roman Empire",
     "commander": "Decebalus",
-    "description": "Second Battle of Tapae (101 AD) near Transylvania, Romania",
+    "description": "Battle of Tapae (101 AD). Trajan pushes into Dacia through the pass of the Iron Gates of Transylvania.",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -2589,30 +2421,6 @@
     "combatants": "Dacia and its allies vs Roman Empire",
     "commander": "unknown",
     "description": "Battle of Tropheum Traiani - Adamclisi (102 AD) near Adamclisi, Dobruja, Romania",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-sarmisegetuza",
-    "name": "Battle of Sarmisegetuza",
-    "year": 106,
-    "lat": 45.6225,
-    "lng": 23.31,
-    "outcome": "victory",
-    "combatants": "Dacia vs Roman Empire",
-    "commander": "Decebalus",
-    "description": "Battle of Sarmisegetuza (106 AD) near Transylvania, Romania",
-    "source": "Roman-Battles-Droid"
-  },
-  {
-    "name": "Battle of Sarmizegetusa",
-    "year": 106,
-    "lat": 45.6225,
-    "lng": 23.31,
-    "outcome": "victory",
-    "combatants": "Roman Empire vs Dacia",
-    "commander": "Trajan",
-    "description": "Battle of Sarmizegetusa (106 AD). Trajan conquers the Dacian capital, annexing the province.",
-    "id": "battle-of-sarmizegetusa",
     "source": "Roman-Battles-Droid"
   },
   {
@@ -2844,18 +2652,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-cyzicus-193-actual",
-    "name": "Battle near Cyzicus (193 AD)",
-    "year": 193,
-    "lat": 40.43,
-    "lng": 27.82,
-    "outcome": "victory",
-    "combatants": "Septimius Severus vs Pescennius Niger",
-    "commander": "Septimius Severus",
-    "description": "Battle near Cyzicus (193 AD). First major clash between Severus and Niger for control of the empire.",
-    "source": "expansion"
-  },
-  {
     "name": "Battle of Issus",
     "year": 194,
     "lat": 36.8383,
@@ -2952,18 +2748,6 @@
     "source": "Roman-Battles-Droid"
   },
   {
-    "id": "battle-of-immae-218",
-    "name": "Battle of Immae (218 AD)",
-    "year": 218,
-    "lat": 36.35,
-    "lng": 36.47,
-    "outcome": "victory",
-    "combatants": "Elagabalus vs Macrinus",
-    "commander": "Elagabalus",
-    "description": "Battle of Immae (218 AD). The teenage pretender Elagabalus defeats Emperor Macrinus near Antioch.",
-    "source": "expansion"
-  },
-  {
     "id": "battle-of-hormuz",
     "name": "Battle at Hormuz",
     "year": 224,
@@ -3015,25 +2799,13 @@
     "id": "battle-of-resaena",
     "name": "Battle of Resaena",
     "year": 243,
-    "lat": 32.0833,
-    "lng": 34.95,
+    "lat": 36.85,
+    "lng": 40.067,
     "outcome": "victory",
     "combatants": "Roman Empire vs Sassanid Empire",
     "commander": "Timesitheus",
     "description": "Battle of Resaena (243 AD) near Resaena, Mesopotamia (Ras al-Ayn, Syria)",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-resaena-243",
-    "name": "Battle of Resaena (243 AD)",
-    "year": 243,
-    "lat": 36.85,
-    "lng": 40.07,
-    "outcome": "victory",
-    "combatants": "Roman Empire vs Sassanid Empire",
-    "commander": "Timesitheus",
-    "description": "Battle of Resaena (243 AD). Roman victory against the Sassanids under the able prefect Timesitheus.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-misiche",
@@ -3060,18 +2832,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-philippopolis",
-    "name": "Battle of Philippopolis",
-    "year": 250,
-    "lat": 42.15,
-    "lng": 24.75,
-    "outcome": "unknown",
-    "combatants": "Unknown",
-    "commander": "Unknown",
-    "description": "Battle of Philippopolis (250 AD)",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "id": "battle-of-philippopolis-250",
     "name": "Siege of Philippopolis (250 AD)",
     "year": 250,
@@ -3084,18 +2844,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-abrittus",
-    "name": "Battle of Abrittus",
-    "year": 251,
-    "lat": 43.51,
-    "lng": 26.54,
-    "outcome": "defeat",
-    "combatants": "Roman Empire vs Goths",
-    "commander": "Decius† Herennius Etruscus†",
-    "description": "Battle of Abrittus (251 AD) near Moesia Inferior (modern Razgrad, Bulgaria)",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Battle of Abritus",
     "year": 251,
     "lat": 43.51,
@@ -3106,18 +2854,6 @@
     "description": "Battle of Abritus (251 AD). Emperor Decius killed, first Roman emperor to die in battle against barbarians.",
     "id": "battle-of-abritus",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-forum-terebronii",
-    "name": "Battle of Forum Terebronii",
-    "year": 251,
-    "lat": 43.6,
-    "lng": 26.4,
-    "outcome": "defeat",
-    "combatants": "Roman Empire vs Goths",
-    "commander": "Decius",
-    "description": "Battle of Abrittus/Forum Terebronii (251 AD). Emperor Decius killed in battle, the first emperor to fall to barbarians.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-barbalissos",
@@ -3201,18 +2937,6 @@
     "combatants": "Gallic Empire (Postumus) vs Saloninus",
     "commander": "Postumus",
     "description": "Battle of Cologne (260 AD). Postumus defeats and kills Saloninus, establishing the breakaway Gallic Empire.",
-    "source": "expansion"
-  },
-  {
-    "id": "battle-of-milan-260",
-    "name": "Battle of Milan (260 AD)",
-    "year": 260,
-    "lat": 45.46,
-    "lng": 9.19,
-    "outcome": "victory",
-    "combatants": "Gallienus vs Ingenuus (usurper)",
-    "commander": "Gallienus",
-    "description": "Battle near Milan (260 AD). Gallienus defeats the usurper Ingenuus on the Danube frontier.",
     "source": "expansion"
   },
   {
@@ -3444,20 +3168,8 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-margum",
-    "name": "Battle of Margum",
-    "year": 285,
-    "lat": 44.74,
-    "lng": 21.57,
-    "outcome": "victory",
-    "combatants": "Diocletian vs Carinus",
-    "commander": "Diocletian",
-    "description": "Battle of Margum (285 AD). Diocletian defeats Carinus (who is killed by his own officers) to become emperor.",
-    "source": "expansion"
-  },
-  {
     "id": "battle-of-margum-285",
-    "name": "Battle of the Margus (285 AD)",
+    "name": "Battle of the Margus",
     "year": 285,
     "lat": 44.74,
     "lng": 21.57,
@@ -3564,18 +3276,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-milvian-bridge",
-    "name": "Battle of Milvian Bridge",
-    "year": 312,
-    "lat": 41.9356,
-    "lng": 12.4669,
-    "outcome": "victory",
-    "combatants": "Constantinian forces vs Maxentian forces",
-    "commander": "Constantine I",
-    "description": "Battle of Milvian Bridge (312 AD) near Ponte Milvio, Rome",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Battle of the Milvian Bridge",
     "year": 312,
     "lat": 41.9356,
@@ -3615,25 +3315,13 @@
     "id": "battle-of-tzirallum",
     "name": "Battle of Tzirallum",
     "year": 313,
-    "lat": 41.2847,
-    "lng": 31.4147,
+    "lat": 41.15,
+    "lng": 27.8,
     "outcome": "victory",
     "combatants": "forces of Licinius vs forces of Maximinus",
     "commander": "Licinius",
-    "description": "Battle of Tzirallum (313 AD) near Heraclea Sintica",
+    "description": "Battle of Tzirallum (313 AD). Licinius defeats Maximinus Daia near Heraclea in Thrace.",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-campus-ergenus",
-    "name": "Battle of Campus Ergenus",
-    "year": 313,
-    "lat": 41.28,
-    "lng": 27.84,
-    "outcome": "victory",
-    "combatants": "Licinius vs Maximinus Daia",
-    "commander": "Licinius",
-    "description": "Battle of Campus Ergenus (313 AD). Licinius defeats Maximinus Daia, consolidating the eastern empire.",
-    "source": "expansion"
   },
   {
     "name": "Battle of Cibalae",
@@ -3658,18 +3346,6 @@
     "commander": "Constantine I",
     "description": "Battle of Mardia (316 AD) near the basin of Ardas River, Greece or Harmanli, Bulgaria",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-campus-ardiensis",
-    "name": "Battle of Campus Ardiensis",
-    "year": 316,
-    "lat": 42.1,
-    "lng": 23.5,
-    "outcome": "draw",
-    "combatants": "Constantine vs Licinius",
-    "commander": "Constantine I",
-    "description": "Battle of Campus Ardiensis (316 AD). Inconclusive engagement leading to a temporary peace between Constantine and Licinius.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-the-hellespont",
@@ -3723,8 +3399,8 @@
     "id": "battle-of-singara",
     "name": "Battle of Singara",
     "year": 344,
-    "lat": 37.0667,
-    "lng": 41.2167,
+    "lat": 36.323,
+    "lng": 41.864,
     "outcome": "victory",
     "combatants": "Sassanid Empire vs Roman Empire",
     "commander": "Shapur II",
@@ -3987,8 +3663,8 @@
     "id": "battle-of-the-save",
     "name": "Battle of the Save",
     "year": 388,
-    "lat": 44.8242,
-    "lng": 20.4439,
+    "lat": 45.48,
+    "lng": 16.37,
     "outcome": "victory",
     "combatants": "Eastern Roman Empire vs forces of Magnus Maximus",
     "commander": "Theodosius I",
@@ -4128,18 +3804,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-ravenna",
-    "name": "Battle of Ravenna",
-    "year": 432,
-    "lat": 44.417,
-    "lng": 12.2,
-    "outcome": "victory",
-    "combatants": "forces of Bonifacius vs forces of Flavius Aëtius",
-    "commander": "Bonifacius",
-    "description": "Battle of Ravenna (432 AD) near Rimini, present-day Italy",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "id": "battle-of-rimini-432",
     "name": "Battle of Rimini",
     "year": 432,
@@ -4166,13 +3830,13 @@
   {
     "id": "battle-of-mons-colubrarius",
     "name": "Battle of Mons Colubrarius",
-    "year": 436,
+    "year": 438,
     "lat": 43.18,
     "lng": 3,
     "outcome": "victory",
     "combatants": "Western Roman Empire vs Visigoths",
     "commander": "Litorius",
-    "description": "Battle of Mons Colubrarius (436 AD). Roman-Hunnic forces relieve the siege of Narbonne.",
+    "description": "Battle of Mons Colubrarius (438 AD). Aetius defeats the Visigoths.",
     "source": "expansion"
   },
   {
@@ -4224,18 +3888,6 @@
     "source": "expansion"
   },
   {
-    "id": "battle-of-campus-mauriacus",
-    "name": "Battle of the Catalaunian Fields (detail)",
-    "year": 451,
-    "lat": 48.97,
-    "lng": 4.37,
-    "outcome": "victory",
-    "combatants": "Roman-Visigothic-Frankish alliance vs Hunnic Empire",
-    "commander": "Flavius Aetius",
-    "description": "Battle of the Catalaunian Fields (451 AD). Last great Roman victory; Aetius and allies halt Attila in Gaul.",
-    "source": "expansion"
-  },
-  {
     "id": "battle-of-nedao",
     "name": "Battle of Nedao",
     "year": 454,
@@ -4248,18 +3900,6 @@
     "source": "expansion"
   },
   {
-    "id": "sack-of-rome",
-    "name": "Sack of Rome",
-    "year": 455,
-    "lat": 41.9,
-    "lng": 12.5,
-    "outcome": "defeat",
-    "combatants": "Western Roman Empire vs Vandals",
-    "commander": "Petronius Maximus",
-    "description": "Sack of Rome (455 AD) near Rome",
-    "source": "Roman-Battles-Droid"
-  },
-  {
     "name": "Sack of Rome by Vandals",
     "year": 455,
     "lat": 41.9,
@@ -4270,18 +3910,6 @@
     "description": "Sack of Rome (455 AD). Genseric's Vandals plunder Rome for two weeks.",
     "id": "sack-of-rome-by-vandals",
     "source": "Roman-Battles-Droid"
-  },
-  {
-    "id": "battle-of-nedao-455",
-    "name": "Hunnic Collapse at Nedao",
-    "year": 455,
-    "lat": 46.8,
-    "lng": 17.8,
-    "outcome": "victory",
-    "combatants": "Germanic coalition vs Huns",
-    "commander": "Ardaric of the Gepids",
-    "description": "Battle of Nedao (455 AD). Germanic tribes destroy Hunnic power, freeing central Europe from Hunnic domination.",
-    "source": "expansion"
   },
   {
     "id": "battle-of-placentia-456",

@@ -64,6 +64,61 @@ describe('the texts of the cities', () => {
   })
 })
 
+describe('the encyclopedia articles', () => {
+  const read = (file: string) => JSON.parse(readFileSync(join(__dirname, '..', file), 'utf8'))
+  type Entry = { wikiTitle?: string; wikipediaUrl?: string; crossRef?: { wikiUrl?: string } }
+  type Fix = { not?: string[]; in?: string[]; picture?: boolean; article?: { title: string } }
+  const features = read('knowledge/features-detail.json') as Record<string, Entry>
+  const places = read('knowledge/places-detail.json') as Record<string, Entry>
+  const fixes = read('wiki/article-fixes.json') as Record<string, Fix>
+  const titles = (e: Entry) =>
+    [e.wikipediaUrl, e.crossRef?.wikiUrl]
+      .filter((u): u is string => !!u?.includes('en.wikipedia.org'))
+      .map((u) => decodeURIComponent(u.split('/wiki/')[1]!).replaceAll('_', ' '))
+      .concat(e.wikiTitle ?? [])
+
+  it('that were thrown out stay out', () => {
+    const back = Object.entries(fixes).flatMap(([id, fix]) =>
+      titles(features[id] ?? places[id] ?? {})
+        .filter((t) => fix.not?.includes(t))
+        .map((t) => `${id}: ${t}`),
+    )
+    expect(back).toEqual([])
+  })
+
+  it('about a battle belong to a battle, not to the aqueduct or the port next to it', () => {
+    const wrong = Object.entries({ ...features, ...places })
+      .filter(([id]) => !id.startsWith('battle:'))
+      .flatMap(([id, e]) => titles(e).map((t) => `${id}: ${t}`))
+      .filter((t) => /: (Battle|Siege|Sack|Capture|Fall|Conquest) of /.test(t))
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('the battles', () => {
+  type Row = { id: string; name: string; startYear: number }
+  const battles = JSON.parse(
+    readFileSync(join(__dirname, '../unified/battle.json'), 'utf8'),
+  ) as Row[]
+
+  it('are on the map once', () => {
+    // two of one name a year apart can both be real (Ramla in 1101 and 1102); the
+    // atlas's own list has them under one year
+    const same = (a: Row, b: Row) =>
+      a !== b && a.name === b.name && Math.abs(a.startYear - b.startYear) <= 1
+    const own = battles.filter((b) => !b.id.startsWith('battle:wd-'))
+    const twice = own.filter((a) => battles.some((b) => same(a, b))).map((b) => b.id)
+    expect(twice).toEqual([])
+  })
+
+  it('before our era are in the year they are known for', () => {
+    const year = (id: string) => battles.find((b) => b.id.startsWith(`battle:${id}`))?.startYear
+    expect(year('wd-battle-of-salamis--479')).toBe(-480)
+    expect(year('wd-battle-of-marathon')).toBe(-490)
+    expect(year('battle-of-cannae')).toBe(-216)
+  })
+})
+
 describe('vici chunks', () => {
   it('fort chunk matches the ViciSiteRecord contract', () => {
     const forts = JSON.parse(fortsRaw) as Record<string, unknown>[]

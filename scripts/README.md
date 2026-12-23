@@ -15,6 +15,9 @@ place it by family; when a one-shot patch has been applied and committed,
    `enforce-qid-tombstones.py` → `floor-estimated-dates.py` →
    `floor-era-named-dates.py` → `apply-event-caps.py` →
    `attach-nodes-to-unified.py`
+   Then `fix-articles.py` (takes out the encyclopedia articles listed in
+   `src/data/wiki/article-fixes.json`: matched by name, about something else) and
+   `clean-battles.py` (one battle, one point, in the right year and place).
 3. `clean-places.py` (one node per city, populations with their sources' limits),
    `pack-shapes.ts` (territories and empires as TopoJSON), `integrate-orbis-nodes.py`
 4. **Derived stores** (STEP 2b): `build-entity-table.py` →

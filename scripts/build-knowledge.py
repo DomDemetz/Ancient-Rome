@@ -27,6 +27,7 @@ from collections import defaultdict
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'lib'))
 from atomic_json import dump_atomic
+import articles
 
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "src", "data")
@@ -165,6 +166,12 @@ for name, store in [("places", k_places), ("features", k_feat)]:
             print(f"  {name}: preserved {preserved} enriched entries not in build sources")
         if merged:
             print(f"  {name}: merged {merged} fetched fields into rebuilt entries")
+
+# ---- articles about something else ----
+for k, fix in articles.load().items():
+    store = k_places if k in node_ids else k_feat
+    if fix.get("article") or k in store:
+        articles.clean_entry(store.setdefault(k, {"sources": []}), fix)
 
 # ---- the ancient town, not the modern one ----
 # "Rome is the capital city and most populated comune of Italy": an encyclopedia

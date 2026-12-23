@@ -212,14 +212,14 @@ function CrossRefDetailContent({
           {cr.wikiUrl && (
             <DetailLink
               href={cr.wikiUrl}
-              label={cr.containedInQid ? 'Wikipedia (city)' : 'Wikipedia'}
+              label={cr.containedInQid ? 'Wikipedia (the place)' : 'Wikipedia'}
               book
             />
           )}
           {(cr.qid || cr.containedInQid) && (
             <DetailLink
               href={`https://www.wikidata.org/wiki/${cr.qid ?? cr.containedInQid}`}
-              label={cr.containedInQid && !cr.qid ? 'Wikidata (city)' : 'Wikidata'}
+              label={cr.containedInQid && !cr.qid ? 'Wikidata (the place)' : 'Wikidata'}
             />
           )}
           {pid && <DetailLink href={`https://pleiades.stoa.org/places/${pid}`} label="Pleiades" />}

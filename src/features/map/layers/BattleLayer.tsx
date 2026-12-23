@@ -7,7 +7,7 @@ import { useWikiEnrichment } from '@/hooks/useWikiEnrichment'
 import { appendWikiTooltip, appendCrossRefTooltip, buildPopup } from '@/lib/wiki-popup'
 import { formatYear } from '@/lib/geo'
 import { useMapViewport } from '@/hooks/useMapViewport'
-import { battleVisibilityWindow } from './battleWindow'
+import { battleOffsets, battleVisibilityWindow } from './battleWindow'
 
 interface BattleLayerProps {
   data: Battle[]
@@ -34,12 +34,13 @@ function battleSlots(b: Battle): { title: string; sub: string; details: string[]
   return { title, sub: `${formatYear(b.year)} · ${b.combatants}`, details }
 }
 
-const flashIcon = L.divIcon({
-  className: '',
-  html: '<div class="battle-flash" style="width:12px;height:12px;background:rgba(192,85,72,0.9);border-radius:50%;"></div>',
-  iconSize: [12, 12],
-  iconAnchor: [6, 6],
-})
+const flashIcon = (dx: number) =>
+  L.divIcon({
+    className: '',
+    html: '<div class="battle-flash" style="width:12px;height:12px;background:rgba(192,85,72,0.9);border-radius:50%;"></div>',
+    iconSize: [12, 12],
+    iconAnchor: [6 - dx, 6],
+  })
 
 /** Compute opacity for a past battle based on age relative to visibility window */
 function battleOpacity(age: number, window: number): number {
@@ -87,6 +88,7 @@ export function BattleLayer({ data }: BattleLayerProps) {
   }, [visible, currentYear])
 
   const baseRadius = zoom >= 7 ? 6 : zoom >= 5 ? 5 : 4
+  const offsets = useMemo(() => battleOffsets(visible, baseRadius * 3), [visible, baseRadius])
 
   return (
     <>
@@ -99,6 +101,7 @@ export function BattleLayer({ data }: BattleLayerProps) {
         // whole screenshot session once misread the Cimbrian-War markers
         // as military settlements. Footprint matches the old circle.
         const side = baseRadius * 2 - 1
+        const dx = offsets.get(b.id) ?? 0
         return (
           <Marker
             key={b.id}
@@ -107,10 +110,10 @@ export function BattleLayer({ data }: BattleLayerProps) {
               className: '',
               html: `<div style="width:${side}px;height:${side}px;transform:rotate(45deg);background:${color};opacity:${opacity};border:1px solid rgba(26,18,12,0.85);border-radius:1px"></div>`,
               iconSize: [side, side],
-              iconAnchor: [side / 2, side / 2],
+              iconAnchor: [side / 2 - dx, side / 2],
             })}
           >
-            <Popup key={featKnowledge ? 'w' : 'p'} offset={[0, -4]} closeButton={false}>
+            <Popup key={featKnowledge ? 'w' : 'p'} offset={[dx, -4]} closeButton={false}>
               <span
                 dangerouslySetInnerHTML={{
                   __html: (() => {
@@ -140,7 +143,7 @@ export function BattleLayer({ data }: BattleLayerProps) {
         <Marker
           key={`flash-${b.id}-${currentYear}`}
           position={[b.lat, b.lng]}
-          icon={flashIcon}
+          icon={flashIcon(offsets.get(b.id) ?? 0)}
           interactive={false}
         />
       ))}

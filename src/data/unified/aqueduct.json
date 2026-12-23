@@ -720,7 +720,6 @@
    "description": "Aqueduct serving the important Gallic colony of Arelate, drawing water from the Alpilles hills."
   },
   "category": "infrastructure",
-  "containedInQid": "Q20431158",
   "description": "Aqueduct serving the important Gallic colony of Arelate, drawing water from the Alpilles hills."
  },
  {
@@ -770,8 +769,8 @@
    "description": "Aqueduct with a surviving arcaded bridge at Jouy-aux-Arches, serving the capital of the Mediomatrici in Belgica."
   },
   "category": "infrastructure",
-  "qid": "Q22690",
-  "description": "Aqueduct with a surviving arcaded bridge at Jouy-aux-Arches, serving the capital of the Mediomatrici in Belgica."
+  "description": "Aqueduct with a surviving arcaded bridge at Jouy-aux-Arches, serving the capital of the Mediomatrici in Belgica.",
+  "containedInQid": "Q22690"
  },
  {
   "id": "aqueduct:aq-lincoln",
@@ -787,7 +786,6 @@
    "description": "Aqueduct supplying the hilltop colony of Lindum from springs to the northeast, with pipeline sections along the Roaring Meg."
   },
   "category": "infrastructure",
-  "containedInQid": "Q288345",
   "description": "Aqueduct supplying the hilltop colony of Lindum from springs to the northeast, with pipeline sections along the Roaring Meg."
  },
  {
@@ -804,8 +802,8 @@
    "description": "Aqueduct bringing water from the River Frome to Durnovaria, one of the best-documented aqueducts in Roman Britain."
   },
   "category": "infrastructure",
-  "qid": "Q503331",
-  "description": "Aqueduct bringing water from the River Frome to Durnovaria, one of the best-documented aqueducts in Roman Britain."
+  "description": "Aqueduct bringing water from the River Frome to Durnovaria, one of the best-documented aqueducts in Roman Britain.",
+  "containedInQid": "Q503331"
  },
  {
   "id": "aqueduct:aq-termini-imerese",
@@ -1023,7 +1021,6 @@
    "description": "Stone-pipe aqueduct with distinctive travertine-encrusted pipes. The lukewarm water referenced in the Book of Revelation."
   },
   "category": "infrastructure",
-  "containedInQid": "Q3485920",
   "description": "Stone-pipe aqueduct with distinctive travertine-encrusted pipes. The lukewarm water referenced in the Book of Revelation."
  },
  {
@@ -1221,7 +1218,6 @@
    "description": "Aqueduct supplying the city of St. Augustine from Taurus mountain springs, feeding its baths and forum fountains."
   },
   "category": "infrastructure",
-  "containedInQid": "Q7510087",
   "description": "Aqueduct supplying the city of St. Augustine from Taurus mountain springs, feeding its baths and forum fountains."
  },
  {
@@ -1810,7 +1806,6 @@
    "description": "Aqueduct built by Augustus for the Adriatic naval base at Ravenna, later capital of the Western Empire."
   },
   "category": "infrastructure",
-  "containedInQid": "Q3625516",
   "description": "Aqueduct built by Augustus for the Adriatic naval base at Ravenna, later capital of the Western Empire."
  },
  {
@@ -1858,7 +1853,6 @@
    "description": "Aqueduct serving Rome's harbour city of Ostia, built as the city expanded from a military colony to a major commercial port."
   },
   "category": "infrastructure",
-  "containedInQid": "Q1268954",
   "description": "Aqueduct serving Rome's harbour city of Ostia, built as the city expanded from a military colony to a major commercial port."
  },
  {
@@ -1943,7 +1937,6 @@
    "description": "Aqueduct serving the capital of Dalmatia from the Jadro springs, later also supplying Diocletian's nearby palace."
   },
   "category": "infrastructure",
-  "containedInQid": "Q138010777",
   "description": "Aqueduct serving the capital of Dalmatia from the Jadro springs, later also supplying Diocletian's nearby palace."
  },
  {
@@ -1959,7 +1952,6 @@
    "description": "Aqueduct supplying the major Macedonian city of Thessalonica, capital of the province, from Chortiatis mountain springs."
   },
   "category": "infrastructure",
-  "containedInQid": "Q12289085",
   "description": "Aqueduct supplying the major Macedonian city of Thessalonica, capital of the province, from Chortiatis mountain springs."
  },
  {
@@ -1975,7 +1967,6 @@
    "description": "Aqueduct supplying the Thracian capital of Philippopolis from Rhodope mountain springs, feeding its stadium and baths."
   },
   "category": "infrastructure",
-  "containedInQid": "Q625406",
   "description": "Aqueduct supplying the Thracian capital of Philippopolis from Rhodope mountain springs, feeding its stadium and baths."
  },
  {
@@ -2159,7 +2150,6 @@
    "description": "Aqueduct from Efqa spring supplemented by qanats, supplying Zenobia's desert caravan city with its monumental colonnaded street."
   },
   "category": "infrastructure",
-  "containedInQid": "Q4671597",
   "description": "Aqueduct from Efqa spring supplemented by qanats, supplying Zenobia's desert caravan city with its monumental colonnaded street."
  },
  {
@@ -2275,7 +2265,6 @@
    "description": "Aqueduct from the Ras el-Ain springs to the island city of Tyre, the Phoenician metropolis, crossing a causeway built by Alexander."
   },
   "category": "infrastructure",
-  "containedInQid": "Q11794916",
   "description": "Aqueduct from the Ras el-Ain springs to the island city of Tyre, the Phoenician metropolis, crossing a causeway built by Alexander."
  },
  {
@@ -2309,7 +2298,6 @@
    "description": "Roman-era expansion of Alexandria's canal-fed water system, supplementing the city's famous underground cisterns."
   },
   "category": "infrastructure",
-  "containedInQid": "Q815105",
   "description": "Roman-era expansion of Alexandria's canal-fed water system, supplementing the city's famous underground cisterns."
  },
  {
@@ -2458,7 +2446,6 @@
    "description": "Aqueduct supplying the clifftop Numidian capital of Cirta, rebuilt after Caesar's colonization of the city."
   },
   "category": "infrastructure",
-  "containedInQid": "Q11949529",
   "description": "Aqueduct supplying the clifftop Numidian capital of Cirta, rebuilt after Caesar's colonization of the city."
  },
  {
@@ -2474,7 +2461,6 @@
    "description": "Aqueduct serving the Syrian city of Emesa, home of the sun god Elagabal and birthplace of the Severan dynasty."
   },
   "category": "infrastructure",
-  "qid": "Q3625476",
   "description": "Aqueduct serving the Syrian city of Emesa, home of the sun god Elagabal and birthplace of the Severan dynasty."
  },
  {
@@ -8172,7 +8158,6 @@
   "name": "Untitled",
   "lat": 43.75,
   "lng": 11.25,
-  "qid": "Q7510002",
   "source": "Pleiades",
   "props": {
    "description": "An ancient place, cited: BAtlas 42 A1 unnamed aqueduct (Florentia)"
